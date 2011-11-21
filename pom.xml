@@ -5,4 +5,16 @@
   <version>0.0.1</version>
   <name>org.openmarkov.io.probmodel</name>
   <description>Read and write probabilistic models in XML</description>
+  <dependencies>
+  	<dependency>
+  		<groupId>jdom</groupId>
+  		<artifactId>jdom</artifactId>
+  		<version>1.1</version>
+  	</dependency>
+  	<dependency>
+  		<groupId>org.openmarkov</groupId>
+  		<artifactId>org.openmarkov.core</artifactId>
+  		<version>0.0.1</version>
+  	</dependency>
+  </dependencies>
 </project>

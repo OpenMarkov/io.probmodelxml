@@ -1,0 +1,73 @@
+package openmarkov.io.networks.xml2.strings;
+
+import java.io.Serializable;
+
+public enum XMLTags implements Serializable {
+	ADDITIONAL_CONSTRAINTS("AdditionalConstraints"),
+	ADDITIONAL_PROPERTIES("AdditionalProperties"),
+	ARGUMENT("Argument"),
+	BRANCH("Branch"),
+	COEFFICIENTS("Coefficients"),
+	COVARIANCE_MATRIX("CovarianceMatrix"),
+	COMMENT("Comment"),
+	COORDINATES("Coordinates"),
+	COORDINATES_SHIFT("CoordinatesShift"),
+	CONSTRAINT("Constraint"),
+	CONSTRAINTS("Constraints"),
+	CYCLE_LENGTH("CycleLength"),
+	DISCOUNT_RATE("DiscountRate"),
+	EVIDENCE("Evidence"),
+	EVIDENCE_CASE("EvidenceCase"),	
+	HORIZON("Horizon"),
+	INFERENCE_OPTIONS("InferenceOptions"),
+	INTERVAL("Interval"),
+	LABEL("Label"),
+	LANGUAGE("Language"),
+	LINK("Link"),
+	LINKS("Links"),
+	NUMERIC_VARIABLES("NumericVariables"),
+	OPEN_MARKOV_XML("OpenMarkov"),
+	POLICIES("Policies"),
+	POTENTIAL("Potential"),
+	POTENTIALS("Potentials"),
+	PRECISION("Precision"),
+	PROB_NET("ProbNet"),
+	PROPERTY("Property"),
+	STATE("State"),
+	STATES("States"),
+	SUBPOTENTIALS("Subpotentials"),
+	THRESHOLD("Threshold"),
+	THRESHOLDS("Thresholds"),
+	TIME_UNIT("TimeUnit"),
+	TIME_VARIABLE("TimeVariable"),
+	TOP_VARIABLE("TopVariable"),
+	UNIT("Unit"),
+	UTILITY_VARIABLE("UtilityVariable"),
+	VALUE("Value"),
+	VALUES("Values"),
+	VARIABLE("Variable"),
+	VARIABLES("Variables"), 
+	PURPOSE("Purpose"),
+	RELEVANCE("Relevance"),
+	BRANCHES("Branches"),
+	UNCERTAIN_VALUES("UncertainValues"),
+	;
+	
+	private int type;
+	
+	private String name;
+	
+	XMLTags(String name) {
+		this.name = name;
+		this.type = this.ordinal();
+	}
+	
+	public String toString() {
+		return name;
+	}
+	
+	public int getType() {
+		return type;
+	}
+	
+}

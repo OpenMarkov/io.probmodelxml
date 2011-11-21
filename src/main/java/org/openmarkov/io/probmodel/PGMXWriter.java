@@ -7,17 +7,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 
-
 import org.jdom.CDATA;
 import org.jdom.Document;
 import org.jdom.output.Format;
 import org.jdom.output.XMLOutputter;
 import org.jdom.Element;
 
-import openmarkov.graphs.LabelledLink;
-import openmarkov.graphs.Link;
-import openmarkov.graphs.Node;
-import openmarkov.io.networks.Writer;
+import org.openmarkov.core.model.graph.LabelledLink;
+import org.openmarkov.core.model.graph.Link;
+import org.openmarkov.core.model.graph.Node;
+import org.openmarkov.core.io.ProbModelWriter;
 import openmarkov.io.networks.xml2.strings.XMLAttributes;
 import openmarkov.io.networks.xml2.strings.XMLNetworkType;
 import openmarkov.io.networks.xml2.strings.XMLTags;
