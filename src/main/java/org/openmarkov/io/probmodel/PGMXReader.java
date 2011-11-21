@@ -9,48 +9,37 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import openmarkov.exceptions.ConstraintViolationException;
-import openmarkov.exceptions.ExceptionsHandler;
-import openmarkov.exceptions.InvalidStateException;
-import openmarkov.exceptions.NodeNotFoundException;
-import openmarkov.exceptions.ParserException;
-import openmarkov.exceptions.ProbNodeNotFoundException;
-import openmarkov.graphs.Graph;
-import openmarkov.graphs.LabelledLink;
-import openmarkov.graphs.Node;
-import openmarkov.io.networks.Reader;
-import openmarkov.io.networks.xml2.strings.XMLAttributes;
-import openmarkov.io.networks.xml2.strings.XMLNetworkType;
-import openmarkov.io.networks.xml2.strings.XMLTags;
-import openmarkov.io.networks.xml2.strings.XMLValues;
-import openmarkov.networks.NodeType;
-import openmarkov.networks.PartitionedInterval;
-import openmarkov.networks.ProbNet;
-import openmarkov.networks.ProbNode;
-import openmarkov.networks.State;
-import openmarkov.networks.UncertainValue;
-import openmarkov.networks.Variable;
-import openmarkov.networks.VariableType;
-import openmarkov.networks.constraints.PNConstraint;
-import openmarkov.networks.constraints.compound.BNConstraint;
-import openmarkov.networks.constraints.compound.IDConstraint;
-import openmarkov.networks.constraints.compound.MDPConstraint;
-import openmarkov.networks.constraints.compound.NetworkTypeConstraint;
-import openmarkov.networks.constraints.compound.POMDPConstraint;
-import openmarkov.networks.constraints.compound.SMMConstraint;
-import openmarkov.networks.potentials.CycleLengthShift;
-import openmarkov.networks.potentials.Potential;
-import openmarkov.networks.potentials.PotentialRole;
-import openmarkov.networks.potentials.PotentialType;
-import openmarkov.networks.potentials.ProductPotential;
-import openmarkov.networks.potentials.SameAsPrevious;
-import openmarkov.networks.potentials.SumPotential;
-import openmarkov.networks.potentials.TablePotential;
-import openmarkov.networks.potentials.TreeADDPotential;
-import openmarkov.networks.potentials.UniformPotential;
-import openmarkov.networks.sensitivityanalysis.TypeProbDensityFunction;
-import openmarkov.treeadd.BranchData;
-import openmarkov.treeadd.BranchInterval;
+import org.openmarkov.core.exception.ConstraintViolationException;
+import org.openmarkov.core.exception.InvalidStateException;
+import org.openmarkov.core.exception.NodeNotFoundException;
+import org.openmarkov.core.exception.ParserException;
+import org.openmarkov.core.exception.ProbNodeNotFoundException;
+import org.openmarkov.core.model.graph.Graph;
+import org.openmarkov.core.model.graph.LabelledLink;
+import org.openmarkov.core.model.graph.Node;
+import org.openmarkov.core.io.ProbNetReader;
+import org.openmarkov.io.probmodel.strings.XMLAttributes;
+import org.openmarkov.io.probmodel.strings.XMLNetworkType;
+import org.openmarkov.io.probmodel.strings.XMLTags;
+import org.openmarkov.io.probmodel.strings.XMLValues;
+import org.openmarkov.core.model.network.NodeType;
+import org.openmarkov.core.model.network.PartitionedInterval;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.ProbNode;
+import org.openmarkov.core.model.network.State;
+import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.constraint.PNConstraint;
+import org.openmarkov.core.model.network.potential.CycleLengthShift;
+import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.PotentialType;
+import org.openmarkov.core.model.network.potential.ProductPotential;
+import org.openmarkov.core.model.network.potential.SameAsPrevious;
+import org.openmarkov.core.model.network.potential.SumPotential;
+import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.potential.UniformPotential;
+import org.openmarkov.core.model.network.type.BayesianNetworkType;
 
 import org.jdom.DataConversionException;
 import org.jdom.Document;
@@ -58,21 +47,17 @@ import org.jdom.Element;
 import org.jdom.JDOMException;
 import org.jdom.input.SAXBuilder;
 
-/**
- * @author manuel 1.0
+/** @author manuel
  * @author mpalacios
- * @version 1.2 Properties object was deprecated for basic adittionalProperties.
- *  ProbNet initialization was fixed. Method to get network comments was added.
- **/
-
-public class PGMXReader implements Reader {
+ * Properties object was deprecated for basic adittionalProperties.
+ *  ProbNet initialization was fixed. 
+ *  Method to get network comments was added. */
+public class PGMXReader implements ProbNetReader {
 
 	// Attributes
-	/**
-	 * Attribute that points to the unique instance of this object (singleton
-	 * pattern)
-	 */
-	protected static Reader reader = null;
+	/** Attribute that points to the unique instance of this object (singleton
+	 * pattern) */
+	protected static PGMXReader reader = null;
 	
 	protected String version;
 
@@ -87,7 +72,7 @@ public class PGMXReader implements Reader {
 	 * 
 	 * @return <code>Reader</code>
 	 */
-	public static Reader getUniqueInstance() {
+	public static PGMXReader getUniqueInstance() {
 		if (reader == null) {
 			reader = new PGMXReader();
 		}
@@ -97,7 +82,7 @@ public class PGMXReader implements Reader {
 	@Override
 	/** @param netName = path + network name + extension. <code>String</code>
 	 * @return The <code>ProbNet</code> readed or <code>null</code> */
-	public ProbNet loadProbNet(String netName) throws NullPointerException, JDOMException, IOException, ParserException {
+	public ProbNet loadProbNet(String netName) throws ParserException {
 		SAXBuilder builder = new SAXBuilder();
 		Document document = null;
 		ProbNet probNet = null;
@@ -148,7 +133,7 @@ public class PGMXReader implements Reader {
 		for (XMLNetworkType candidateType : XMLNetworkType.values()) {
 			if (candidateType.toString().contentEquals(sType)) {
 				if (candidateType == XMLNetworkType.BAYESIAN_NETWORK) {
-					return BNConstraint.getUniqueInstance();
+					return BayesianNetworkType.getUniqueInstance();
 				} else if (candidateType == XMLNetworkType.INFLUENCE_DIAGRAM) {
 					return IDConstraint.getUniqueInstance();
 				} else if (candidateType == XMLNetworkType.SMM) {
@@ -166,45 +151,24 @@ public class PGMXReader implements Reader {
 	@SuppressWarnings("unchecked")
 	/** @param root. <code>Element</code>
 	 * @param probNet. <code>ProbNet</code> */
-	private ProbNet getConstraints(Element root, ProbNet probNet) {
+	private ProbNet getConstraints(Element root, ProbNet probNet) 
+			throws ParserException {
 		//ProbNet network = null;
-		Element xmlConstraintsRoot = root.getChild(XMLTags.ADDITIONAL_CONSTRAINTS
-				.toString());
+		Element xmlConstraintsRoot = 
+				root.getChild(XMLTags.ADDITIONAL_CONSTRAINTS.toString());
 		if (xmlConstraintsRoot != null) {
 			List<Element> xmlConstraints = xmlConstraintsRoot.getChildren();
 			for (Element constraintElement : xmlConstraints) {
-				String constraintName = constraintElement.getText();
-				String constraintName2 = constraintElement.getAttributeValue(
+				String constraintName = constraintElement.getAttributeValue(
 						XMLAttributes.NAME.toString());
 				try {
-					Method getUniqueInstance = Class.forName(constraintName2)
+					Method getUniqueInstance = Class.forName(constraintName)
 							.getDeclaredMethod("getUniqueInstance");
-
-					/*if ((PNConstraint) getUniqueInstance.invoke((Object) null,
-							(Object[]) null) instanceof NetworkTypeConstraint) {
-
-						network = new ProbNet(
-								(NetworkTypeConstraint) getUniqueInstance
-										.invoke((Object) null, (Object[]) null));
-
-					} else {*/
-						probNet.addConstraint((PNConstraint) getUniqueInstance
-								.invoke((Object) null, (Object[]) null), true);
-					//
-				} catch (SecurityException e) {
-					ExceptionsHandler.handleException(e, null, false);
-				} catch (NoSuchMethodException e) {
-					ExceptionsHandler.handleException(e, null, false);
-				} catch (IllegalArgumentException e) {
-					ExceptionsHandler.handleException(e, null, false);
-				} catch (IllegalAccessException e) {
-					ExceptionsHandler.handleException(e, null, false);
-				} catch (InvocationTargetException e) {
-					ExceptionsHandler.handleException(e, null, false);
-				} catch (ClassNotFoundException e) {
-					ExceptionsHandler.handleException(e, null, false);
-				} catch (ConstraintViolationException e) {
-					ExceptionsHandler.handleException(e, null, false);
+					probNet.addConstraint((PNConstraint) getUniqueInstance
+							.invoke((Object) null, (Object[]) null), true);
+				} catch (Exception e) {
+					throw new ParserException("Can not create an instance " +
+							"of constraint: " + constraintName);
 				}
 			}
 
