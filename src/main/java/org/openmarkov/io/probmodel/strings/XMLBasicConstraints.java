@@ -1,4 +1,4 @@
-package openmarkov.io.networks.xml2.strings;
+package org.openmarkov.io.probmodel.strings;
 
 public enum XMLBasicConstraints {
 	DISTINCT_VARIABLE_NAMES(0, "DistinctVariableNames"),

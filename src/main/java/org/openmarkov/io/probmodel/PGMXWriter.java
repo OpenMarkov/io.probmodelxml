@@ -1,5 +1,6 @@
 package org.openmarkov.io.probmodel;
 
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
@@ -16,49 +17,46 @@ import org.jdom.Element;
 import org.openmarkov.core.model.graph.LabelledLink;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.graph.Node;
-import org.openmarkov.core.io.ProbModelWriter;
-import openmarkov.io.networks.xml2.strings.XMLAttributes;
-import openmarkov.io.networks.xml2.strings.XMLNetworkType;
-import openmarkov.io.networks.xml2.strings.XMLTags;
-import openmarkov.io.networks.xml2.strings.XMLValues;
-import openmarkov.networks.NodeType;
-import openmarkov.networks.PartitionedInterval;
-import openmarkov.networks.ProbNet;
-import openmarkov.networks.ProbNode;
-import openmarkov.networks.State;
-import openmarkov.networks.UncertainValue;
-import openmarkov.networks.Variable;
-import openmarkov.networks.VariableType;
-import openmarkov.networks.constraints.PNConstraint;
-import openmarkov.networks.constraints.compound.BNConstraint;
-import openmarkov.networks.constraints.compound.IDConstraint;
-import openmarkov.networks.constraints.compound.MDPConstraint;
-import openmarkov.networks.constraints.compound.NetworkTypeConstraint;
-import openmarkov.networks.constraints.compound.POMDPConstraint;
-import openmarkov.networks.constraints.compound.SMMConstraint;
-import openmarkov.networks.potentials.CycleLengthShift;
-import openmarkov.networks.potentials.Potential;
-import openmarkov.networks.potentials.PotentialRole;
-import openmarkov.networks.potentials.PotentialType;
-import openmarkov.networks.potentials.ProductPotential;
-import openmarkov.networks.potentials.SameAsPrevious;
-import openmarkov.networks.potentials.SumPotential;
-import openmarkov.networks.potentials.TablePotential;
-import openmarkov.networks.potentials.TreeADDPotential;
-import openmarkov.networks.potentials.UniformPotential;
-import openmarkov.networks.potentials.canonical.MaxPotential;
-import openmarkov.networks.potentials.canonical.MinPotential;
-import openmarkov.treeadd.BranchData;
-import openmarkov.treeadd.BranchInterval;
+import org.openmarkov.core.io.ProbNetWriter;
+import org.openmarkov.io.probmodel.strings.XMLAttributes;
+import org.openmarkov.io.probmodel.strings.XMLNetworkType;
+import org.openmarkov.io.probmodel.strings.XMLTags;
+import org.openmarkov.io.probmodel.strings.XMLValues;
+import org.openmarkov.core.model.network.NodeType;
+import org.openmarkov.core.model.network.PartitionedInterval;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.ProbNode;
+import org.openmarkov.core.model.network.State;
+import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.constraint.PNConstraint;
+import org.openmarkov.core.exception.WriterException;
+import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
+import org.openmarkov.core.model.network.potential.CycleLengthShift;
+import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.PotentialType;
+import org.openmarkov.core.model.network.potential.ProductPotential;
+import org.openmarkov.core.model.network.potential.SameAsPrevious;
+import org.openmarkov.core.model.network.potential.SumPotential;
+import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.potential.UniformPotential;
+import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
+import org.openmarkov.core.model.network.potential.canonical.MinPotential;
+import org.openmarkov.core.model.network.potential.treeadd.BranchData;
+import org.openmarkov.core.model.network.potential.treeadd.BranchInterval;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.type.NetworkType;
 
 /** @author mkpalacio
+ * @author marias
  * @version 1.0 */
-public class PGMXWriter implements Writer {
+public class PGMXWriter implements ProbNetWriter {
 
 	// Attributes
 	/** Attribute that points to the unique instance of this object (singleton
 	 *  pattern) */
-	protected static Writer writer = null;
+	protected static PGMXWriter writer = null;
 	/**
 	 * The version format
 	 */
@@ -72,21 +70,26 @@ public class PGMXWriter implements Writer {
 	// Methods
 	/** Singleton pattern.
 	 * @return <code>Reader</code> */
-	public static Writer getUniqueInstance() {
+	public static PGMXWriter getUniqueInstance() {
 		if (writer == null) {
 			writer = new PGMXWriter();
 		}
 		return writer;
 	}
 	
-	@Override
 	/** @param netName = path + network name + extension.
 	 * @param probNet. <code>ProbNet</code> <code>String</code> */ 
 	public void writeProbNet(String netName, ProbNet probNet) 
-	throws IOException {
-		if (probNet != null){
+	throws WriterException {
+		if (probNet != null) {
 			//PrintWriter out = new PrintWriter(new FileOutputStream(netName));
-			FileOutputStream out = new FileOutputStream(netName);
+			FileOutputStream out;
+			try {
+				out = new FileOutputStream(netName);
+			} catch (FileNotFoundException e) {
+				throw new 
+				WriterException("Can not create: " + netName + " file.");
+			}
 			this.probNet = probNet;
 			Element root = new Element("ProbModelXML");
 			root.setAttribute(XMLAttributes.FORMAT_VERSION.toString(), 
@@ -95,9 +98,14 @@ public class PGMXWriter implements Writer {
 			
 			Document document = new Document(root);
 			XMLOutputter xmlOutputter = new XMLOutputter(Format.getPrettyFormat());
-			xmlOutputter.output(document, out);
-			out.flush();
-			out.close();
+			try {
+				xmlOutputter.output(document, out);
+				out.flush();
+				out.close();
+			} catch (IOException e) {
+				throw new WriterException("General Input/Output error writing: "
+						+ netName + ".");
+			}
 		}
 	}
 
@@ -807,8 +815,7 @@ public class PGMXWriter implements Writer {
 	 * @return <code>XMLNetworkType</code> */
 	private XMLNetworkType getXMLNetworkTypeConstraint(ProbNet probNet) {
 		XMLNetworkType xMLNetworkConstraint = null;
-		NetworkTypeConstraint networkConstraint = 
-			probNet.getNetworkTypeConstraint();
+		NetworkType networkConstraint =	probNet.getNetworkType();
 		if (networkConstraint != null) {
 			@SuppressWarnings("rawtypes")
 			Class networkConstraintClass = networkConstraint.getClass();

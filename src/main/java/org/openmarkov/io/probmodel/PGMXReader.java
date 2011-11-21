@@ -1,4 +1,4 @@
-package openmarkov.io.networks.xml2;
+package org.openmarkov.io.probmodel;
 
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;

@@ -1,4 +1,4 @@
-package openmarkov.io.networks.xml2.strings;
+package org.openmarkov.io.probmodel.strings;
 
 public enum XMLCompoundConstraints {
 	BAYESIAN_NETWORK(0, "BayesianNetwork"),
