@@ -46,7 +46,12 @@ import org.openmarkov.core.model.network.potential.canonical.MinPotential;
 import org.openmarkov.core.model.network.potential.treeadd.BranchData;
 import org.openmarkov.core.model.network.potential.treeadd.BranchInterval;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.type.BayesianNetworkType;
+import org.openmarkov.core.model.network.type.InfluenceDiagramType;
+import org.openmarkov.core.model.network.type.MDPType;
 import org.openmarkov.core.model.network.type.NetworkType;
+import org.openmarkov.core.model.network.type.POMDPType;
+import org.openmarkov.core.model.network.type.SimpleMarkovModelType;
 
 /** @author mkpalacio
  * @author marias
@@ -815,19 +820,19 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @return <code>XMLNetworkType</code> */
 	private XMLNetworkType getXMLNetworkTypeConstraint(ProbNet probNet) {
 		XMLNetworkType xMLNetworkConstraint = null;
-		NetworkType networkConstraint =	probNet.getNetworkType();
-		if (networkConstraint != null) {
+		NetworkType networkType =	probNet.getNetworkType();
+		if (networkType != null) {
 			@SuppressWarnings("rawtypes")
-			Class networkConstraintClass = networkConstraint.getClass();
-			if (networkConstraintClass == BNConstraint.class) {
+			Class networkTypeClass = networkType.getClass();
+			if (networkTypeClass == BayesianNetworkType.class) {
 				xMLNetworkConstraint = XMLNetworkType.BAYESIAN_NETWORK;
-			} else if (networkConstraintClass == IDConstraint.class) {
+			} else if (networkTypeClass == InfluenceDiagramType.class) {
 				xMLNetworkConstraint = XMLNetworkType.INFLUENCE_DIAGRAM;
-			} else if (networkConstraintClass == SMMConstraint.class) {
+			} else if (networkTypeClass == SimpleMarkovModelType.class) {
 				xMLNetworkConstraint = XMLNetworkType.SMM;
-			} else if (networkConstraintClass == MDPConstraint.class) {
+			} else if (networkTypeClass == MDPType.class) {
 				xMLNetworkConstraint = XMLNetworkType.MDP;
-			} else if (networkConstraintClass == POMDPConstraint.class) {
+			} else if (networkTypeClass == POMDPType.class) {
 				xMLNetworkConstraint = XMLNetworkType.POMDP;
 			} 
 		}
