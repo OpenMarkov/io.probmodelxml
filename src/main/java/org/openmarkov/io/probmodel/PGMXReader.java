@@ -30,6 +30,7 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
+import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
@@ -39,7 +40,16 @@ import org.openmarkov.core.model.network.potential.SameAsPrevious;
 import org.openmarkov.core.model.network.potential.SumPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
+import org.openmarkov.core.model.network.potential.treeadd.BranchData;
+import org.openmarkov.core.model.network.potential.treeadd.BranchInterval;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
+import org.openmarkov.core.model.network.type.InfluenceDiagramType;
+import org.openmarkov.core.model.network.type.MDPType;
+import org.openmarkov.core.model.network.type.NetworkType;
+import org.openmarkov.core.model.network.type.POMDPType;
+import org.openmarkov.core.model.network.type.SimpleMarkovModelType;
+import org.openmarkov.core.model.network.modelUncertainty.TypeProbDensityFunction;
 
 import org.jdom.DataConversionException;
 import org.jdom.Document;
@@ -79,24 +89,36 @@ public class PGMXReader implements ProbNetReader {
 		return reader;
 	}
 
-	@Override
+	
 	/** @param netName = path + network name + extension. <code>String</code>
 	 * @return The <code>ProbNet</code> readed or <code>null</code> */
 	public ProbNet loadProbNet(String netName) throws ParserException {
 		SAXBuilder builder = new SAXBuilder();
 		Document document = null;
 		ProbNet probNet = null;
-			FileInputStream file = new FileInputStream(netName);
-			document = builder.build(file);
+			FileInputStream file;
+			try {
+				file = new FileInputStream(netName);
+			} catch (FileNotFoundException e) {
+				throw new ParserException("File " + netName + " not found.");
+			}
+			try {
+				document = builder.build(file);
+			} catch (JDOMException e) {
+				throw new ParserException("Can not parse XML document " + 
+						netName + "."); 
+			} catch (IOException e) {
+				throw new ParserException("General Input/Output error reading "
+						+ netName + ".");
+			}
 			Element root = document.getRootElement();
 			version = root.getAttributeValue(XMLAttributes.FORMAT_VERSION.toString());
 			// Read ProbNet
 			Element xMLProbNet = root.getChild(XMLTags.PROB_NET.toString());
 			if (xMLProbNet != null) {// Read prob net
 				//= xMLProbNet.getAttribute(XMLAttributes.TYPE.toString());
-				PNConstraint networkConstraint = 
-					getNetworkConstraint(xMLProbNet);
-				probNet = new ProbNet((NetworkTypeConstraint) networkConstraint);
+				NetworkType networkType = getNetworkType(xMLProbNet);
+				probNet = new ProbNet(networkType);
 				getAdditionalConstraints(probNet, xMLProbNet);
 			}
 
@@ -126,7 +148,7 @@ public class PGMXReader implements ProbNetReader {
 		return false;
 	}
 
-	private PNConstraint getNetworkConstraint(Element xMLProbNet)
+	private NetworkType getNetworkType(Element xMLProbNet)
 			throws ParserException {
 		String sType = xMLProbNet.getAttributeValue(XMLAttributes.TYPE
 				.toString());
@@ -135,13 +157,13 @@ public class PGMXReader implements ProbNetReader {
 				if (candidateType == XMLNetworkType.BAYESIAN_NETWORK) {
 					return BayesianNetworkType.getUniqueInstance();
 				} else if (candidateType == XMLNetworkType.INFLUENCE_DIAGRAM) {
-					return IDConstraint.getUniqueInstance();
+					return InfluenceDiagramType.getUniqueInstance();
 				} else if (candidateType == XMLNetworkType.SMM) {
-					return SMMConstraint.getUniqueInstance();
+					return SimpleMarkovModelType.getUniqueInstance();
 				}  else if (candidateType == XMLNetworkType.MDP) {
-					return MDPConstraint.getUniqueInstance();
+					return MDPType.getUniqueInstance();
 				} else if (candidateType == XMLNetworkType.POMDP) {
-					return POMDPConstraint.getUniqueInstance();
+					return POMDPType.getUniqueInstance();
 				}  
 			}
 		}
@@ -200,7 +222,8 @@ public class PGMXReader implements ProbNetReader {
 	 * @throws Exception
 	 */
 	@SuppressWarnings("unchecked")
-	private void getVariables(Element root, ProbNet probNet) throws ParserException, DataConversionException {
+	private void getVariables(Element root, ProbNet probNet) 
+			throws ParserException {
 		Element xmlVariablesRoot = root.getChild(XMLTags.VARIABLES.toString());
 		if (xmlVariablesRoot != null) {
 			List<Element> xmlVariables = xmlVariablesRoot.getChildren();
@@ -244,15 +267,23 @@ public class PGMXReader implements ProbNetReader {
 						// Common part to CONTINUOUS and DISCRETIZED
 						/*Element intervalElement = variableElement
 								.getChild(XMLTags.INTERVAL.toString());*/
-						if (variableType == VariableType.NUMERIC ) {
-							variable = getXMLContinuousVariable(
-									variableElement, variableName);
-						} else { // DISCRETIZED variable. Read sub-intervals
-							Element thresholdsElement = variableElement
-							.getChild(XMLTags.THRESHOLDS.toString());
-							variable = getXMLDiscretizedVariable(
-									thresholdsElement, states, variableName);
+						try {
+							if (variableType == VariableType.NUMERIC ) {
+								variable = getXMLContinuousVariable(
+										variableElement, variableName);
+							} else { // DISCRETIZED variable. Read sub-intervals
+								Element thresholdsElement = variableElement
+										.getChild(
+												XMLTags.THRESHOLDS.toString());
+								variable = getXMLDiscretizedVariable(
+										thresholdsElement, states, 
+										variableName);
 
+							}
+						} catch (DataConversionException e) {
+							throw new ParserException("Data conversion " +
+									"problem with variable " + 
+									variableName + ".");
 						}
 					}
 				} else { // utility only??
@@ -817,6 +848,7 @@ public class PGMXReader implements ProbNetReader {
 		
 		return productPotential;
 	}
+	
 	private TablePotential getTablePotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, ArrayList<Variable> variables) throws ParserException {
 		TablePotential tablePotential= null;
 		Variable utilityVariable = null;
