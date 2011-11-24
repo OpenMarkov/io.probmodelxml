@@ -92,8 +92,8 @@ public class PGMXWriter implements ProbNetWriter {
 			try {
 				out = new FileOutputStream(netName);
 			} catch (FileNotFoundException e) {
-				throw new 
-				WriterException("Can not create: " + netName + " file.");
+				throw new WriterException(
+						"Can not create: " + netName + " file.");
 			}
 			this.probNet = probNet;
 			Element root = new Element("ProbModelXML");
