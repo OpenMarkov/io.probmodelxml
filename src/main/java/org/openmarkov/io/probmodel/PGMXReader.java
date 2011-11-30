@@ -182,10 +182,7 @@ public class PGMXReader implements ProbNetReader {
 				String constraintName = constraintElement.getAttributeValue(
 						XMLAttributes.NAME.toString());
 				try {
-					Method getUniqueInstance = Class.forName(constraintName)
-							.getDeclaredMethod("getUniqueInstance");
-					probNet.addConstraint((PNConstraint) getUniqueInstance
-							.invoke((Object) null, (Object[]) null), true);
+					probNet.addConstraint((PNConstraint)Class.forName(constraintName).newInstance ());
 				} catch (Exception e) {
 					throw new ParserException("Can not create an instance " +
 							"of constraint: " + constraintName);

@@ -43,7 +43,7 @@ public class XMLWriterTest {
 		try {
 			trivialNetReaded = reader.loadProbNet(testNetworkName);
 		} catch (ParserException e) {
-			fail("Can not read network.");
+			fail("Can not read network:" + e.getLocalizedMessage ());
 		}
 		
 		// Compare both networks
