@@ -18,6 +18,7 @@ import org.openmarkov.core.model.graph.LabelledLink;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.io.ProbNetWriter;
+import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLNetworkType;
 import org.openmarkov.io.probmodel.strings.XMLTags;
@@ -56,6 +57,7 @@ import org.openmarkov.core.model.network.type.SimpleMarkovModelType;
 /** @author mkpalacio
  * @author marias
  * @version 1.0 */
+@FormatType( name="PGMXWriter", extension = "pgmx", role="Writer")
 public class PGMXWriter implements ProbNetWriter {
 
 	// Attributes

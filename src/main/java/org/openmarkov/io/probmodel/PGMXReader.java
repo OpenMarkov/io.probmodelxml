@@ -16,6 +16,7 @@ import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.graph.LabelledLink;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.io.ProbNetReader;
+import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLNetworkType;
 import org.openmarkov.io.probmodel.strings.XMLTags;
@@ -60,6 +61,7 @@ import org.jdom.input.SAXBuilder;
  * Properties object was deprecated for basic adittionalProperties.
  *  ProbNet initialization was fixed. 
  *  Method to get network comments was added. */
+@FormatType( name="PGMXReader", extension = "pgmx", role="Reader")
 public class PGMXReader implements ProbNetReader {
 
 	// Attributes
