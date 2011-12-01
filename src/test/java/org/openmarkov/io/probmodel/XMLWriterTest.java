@@ -2,6 +2,7 @@ package org.openmarkov.io.probmodel;
 
 import static org.junit.Assert.*;
 
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashSet;
 
@@ -48,6 +49,23 @@ public class XMLWriterTest {
 		
 		// Compare both networks
 		compareNetworks(trivialNetWrited, trivialNetReaded);
+	}
+	
+	@Test
+	public void readHPVNetwork() { 
+		String testFile = "HPV-model-0.1.0.pgmx";
+		ProbNet probNet;
+		try {
+			URL url = this.getClass().getClassLoader().getResource(testFile);
+			probNet = PGMXReader.getUniqueInstance().loadProbNet(url.getFile());
+			assertNotNull(probNet);
+			PGMXWriter.getUniqueInstance().
+					writeProbNet("test-HPV-model-0.1.0.pgmx", probNet);
+		} catch (ParserException e) {
+			fail("Parser exception: " + e.getLocalizedMessage());
+		} catch (WriterException e) {
+			fail("Writer exception: " + e.getLocalizedMessage());
+		}
 	}
 	
 	/** Compares to probNets: number of nodes, variables, links and potentials. 
@@ -122,25 +140,6 @@ public class XMLWriterTest {
 		}
 	}
 
-	@Test
-	public void readHPVNetwork() { 
-		//version format 0.1.0 
-//		String modelNetwork = "HPV-model-0.1.0.pgmx";
-//		ProbNet probNet = PGMXReader.getUniqueInstance().
-//				loadProbNet(modelNetwork);
-//		assertNotNull(probNet);
-//		PGMXWriter.getUniqueInstance().
-//				writeProbNet("test-HPV-model-0.1.0.pgmx", probNet);
-//		
-//		//version format 0.0.1 
-//		modelNetwork = "HPV-model-0.0.1.pgmx";
-//		probNet = PGMXReader.getUniqueInstance().loadProbNet(modelNetwork);
-//		assertNotNull(probNet);
-//		PGMXWriter.getUniqueInstance().
-//				writeProbNet("test-HPV-model-0.0.1.pgmx", probNet);
-//		
-	}
-	
 	/** Auxiliary method for method writeReadNetwork.
 	 * @return An influence diagram with two chance nodes (X and Y), one 
 	 * decision (D) and one utility (U). Links: X->Y, Y->D, X->U and D->U.
