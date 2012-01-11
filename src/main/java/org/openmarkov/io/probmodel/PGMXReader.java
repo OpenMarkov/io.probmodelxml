@@ -900,7 +900,7 @@ public class PGMXReader implements ProbNetReader {
 			
 			break;
 				
-		case JOIN_PROBABILITY:
+		case JOINT_PROBABILITY:
 			break;
 		case POLICY:
 			break;
