@@ -837,8 +837,7 @@ public class PGMXReader implements ProbNetReader {
 				utilityVariable = probNode1.getVariable();
 			}
 			
-			productPotential = new ProductPotential( 
-					variables, probNet.getProbNodes(variables), xmlRole);
+			productPotential = new ProductPotential(variables, xmlRole);
 			
 			if ( utilityVariable != null ) {
 				productPotential.setUtilityVariable(utilityVariable);
@@ -1125,8 +1124,7 @@ public class PGMXReader implements ProbNetReader {
 				utilityVariable = probNode1.getVariable();
 			}
 			
-			sumPotential = new SumPotential( 
-					variables, probNet.getProbNodes(variables), xmlRole);
+			sumPotential = new SumPotential(variables, xmlRole);
 			
 			if ( utilityVariable != null ) {
 				sumPotential.setUtilityVariable(utilityVariable);
@@ -1174,8 +1172,7 @@ public class PGMXReader implements ProbNetReader {
 		//TODO revisar si el orden en que se cargan los potenciales no afecta
 		// a la siguiente línea
 			try {
-				sameAsPrevious = new SameAsPrevious( SameAsPrevious.getPotential
-						(probNet, variable), 1, probNet);
+				sameAsPrevious = new SameAsPrevious(probNet, variable, 1);
 			} catch (NodeNotFoundException e) {
 				// TODO Auto-generated catch block
 				throw new ParserException("XMLReader exception: " +
