@@ -12,24 +12,25 @@ package org.openmarkov.io.probmodel;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 
+import org.jdom.DataConversionException;
+import org.jdom.Document;
+import org.jdom.Element;
+import org.jdom.JDOMException;
+import org.jdom.input.SAXBuilder;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
+import org.openmarkov.core.io.ProbNetReader;
+import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.graph.LabelledLink;
 import org.openmarkov.core.model.graph.Node;
-import org.openmarkov.core.io.ProbNetReader;
-import org.openmarkov.core.io.format.annotation.FormatType;
-import org.openmarkov.io.probmodel.strings.XMLAttributes;
-import org.openmarkov.io.probmodel.strings.XMLNetworkType;
-import org.openmarkov.io.probmodel.strings.XMLTags;
-import org.openmarkov.io.probmodel.strings.XMLValues;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
@@ -38,6 +39,7 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
+import org.openmarkov.core.model.network.modelUncertainty.TypeProbDensityFunction;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -48,6 +50,10 @@ import org.openmarkov.core.model.network.potential.SameAsPrevious;
 import org.openmarkov.core.model.network.potential.SumPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
+import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
+import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
+import org.openmarkov.core.model.network.potential.canonical.MinPotential;
+import org.openmarkov.core.model.network.potential.canonical.TuningModelPotential;
 import org.openmarkov.core.model.network.potential.treeadd.BranchData;
 import org.openmarkov.core.model.network.potential.treeadd.BranchInterval;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
@@ -57,13 +63,10 @@ import org.openmarkov.core.model.network.type.MDPType;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.POMDPType;
 import org.openmarkov.core.model.network.type.SimpleMarkovModelType;
-import org.openmarkov.core.model.network.modelUncertainty.TypeProbDensityFunction;
-
-import org.jdom.DataConversionException;
-import org.jdom.Document;
-import org.jdom.Element;
-import org.jdom.JDOMException;
-import org.jdom.input.SAXBuilder;
+import org.openmarkov.io.probmodel.strings.XMLAttributes;
+import org.openmarkov.io.probmodel.strings.XMLNetworkType;
+import org.openmarkov.io.probmodel.strings.XMLTags;
+import org.openmarkov.io.probmodel.strings.XMLValues;
 
 /** @author manuel
  * @author mpalacios
@@ -1094,6 +1097,10 @@ public class PGMXReader implements ProbNetReader {
 			potential = getProductPotential( xmlPotential, probNet, 
 					xmlRole, variables ); 
 			break;
+        case ICIMODEL:
+            potential = getICIPotential( xmlPotential, probNet, 
+                    xmlRole, variables ); 
+            break;
 		default:
 			throw new ParserException("XMLReader exception: Potential type " +
 					 xmlType.toString() + " not supported");
@@ -1101,7 +1108,68 @@ public class PGMXReader implements ProbNetReader {
 			
 		return potential;
 	}
-	private Potential getSumPotential(Element xmlPotential, ProbNet probNet,
+
+    private Potential getICIPotential (Element xmlPotential,
+                                       ProbNet probNet,
+                                       PotentialRole xmlRole,
+                                       ArrayList<Variable> variables) throws ParserException
+    {
+        Element xmlModel = xmlPotential.getChild (XMLTags.MODEL.toString ());
+        
+        Iterator itr = (xmlPotential.getChild (XMLTags.SUBPOTENTIALS.toString ()).getChildren()).iterator();
+        int varIndex = 1;
+        ArrayList<Variable> iciVariables = new ArrayList<Variable>();
+        ArrayList<double[]> noisyParameters = new ArrayList<double[]> ();
+        double[] leakyParameters = null;
+        while(itr.hasNext()) {
+          Element subpotential = (Element)itr.next();
+          List subpotentialVariables = subpotential.getChild (XMLTags.VARIABLES.toString ()).getChildren ();
+          double[] values = parseDoubles(subpotential.getChild (XMLTags.VALUES.toString ()).getTextNormalize().split(" "));
+          if(subpotentialVariables.size ()>1)
+          {
+              String variableName = ((Element)subpotentialVariables.get (1)).getAttribute ("name").getValue ();
+              ProbNode probNode= null;
+              try {
+                  probNode = probNet.getProbNode(variableName);
+              } catch (ProbNodeNotFoundException e) {
+                  throw new ParserException("Wrong variable name: " + variableName);
+              }              
+              iciVariables.add (probNode.getVariable());
+              variables.add(probNode.getVariable());
+              noisyParameters.add(values);
+          }else
+          {
+              String variableName = ((Element)subpotentialVariables.get (0)).getAttribute ("name").getValue ();
+              ProbNode probNode= null;
+              try {
+                  probNode = probNet.getProbNode(variableName);
+              } catch (ProbNodeNotFoundException e) {
+                  throw new ParserException("Wrong variable name: " + variableName);
+              }              
+              variables.add (0, probNode.getVariable());
+              leakyParameters = values;
+          }
+        }
+        
+        ICIPotential iciPotential = null;
+        if(xmlModel.getText ().equals (PotentialType.MAX.toString ())){
+            iciPotential = new MaxPotential (variables);
+        }else if(xmlModel.getText ().equals (PotentialType.MIN.toString ())){
+            iciPotential = new MinPotential (variables);
+        }else if(xmlModel.getText ().equals (PotentialType.TUNING.toString ())){
+            iciPotential = new TuningModelPotential (variables); 
+        }        
+        for(int i = 0; i< iciVariables.size (); ++i)
+        {
+            iciPotential.setNoisyParameters (iciVariables.get(i), noisyParameters.get (i));
+        }
+        iciPotential.setLeakyParameters (leakyParameters);
+        
+        
+        return iciPotential;
+    }
+
+    private Potential getSumPotential(Element xmlPotential, ProbNet probNet,
 			PotentialRole xmlRole, ArrayList<Variable> variables) 
 		throws ParserException {
 		Variable utilityVariable = null;

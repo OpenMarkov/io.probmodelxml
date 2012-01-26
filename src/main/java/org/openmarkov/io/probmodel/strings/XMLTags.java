@@ -35,6 +35,7 @@ public enum XMLTags implements Serializable {
 	LINK("Link"),
 	LINKS("Links"),
 	NUMERIC_VARIABLES("NumericVariables"),
+    MODEL("Model"),
 	OPEN_MARKOV_XML("OpenMarkov"),
 	POLICIES("Policies"),
 	POTENTIAL("Potential"),

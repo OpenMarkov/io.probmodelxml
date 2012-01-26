@@ -12,26 +12,21 @@ package org.openmarkov.io.probmodel;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 
 import org.jdom.CDATA;
 import org.jdom.Document;
+import org.jdom.Element;
 import org.jdom.output.Format;
 import org.jdom.output.XMLOutputter;
-import org.jdom.Element;
-
+import org.openmarkov.core.exception.WriterException;
+import org.openmarkov.core.io.ProbNetWriter;
+import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.LabelledLink;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.graph.Node;
-import org.openmarkov.core.io.ProbNetWriter;
-import org.openmarkov.core.io.format.annotation.FormatType;
-import org.openmarkov.io.probmodel.strings.XMLAttributes;
-import org.openmarkov.io.probmodel.strings.XMLNetworkType;
-import org.openmarkov.io.probmodel.strings.XMLTags;
-import org.openmarkov.io.probmodel.strings.XMLValues;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
@@ -40,7 +35,6 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
-import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -51,8 +45,10 @@ import org.openmarkov.core.model.network.potential.SameAsPrevious;
 import org.openmarkov.core.model.network.potential.SumPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
+import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
+import org.openmarkov.core.model.network.potential.canonical.TuningModelPotential;
 import org.openmarkov.core.model.network.potential.treeadd.BranchData;
 import org.openmarkov.core.model.network.potential.treeadd.BranchInterval;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
@@ -62,6 +58,10 @@ import org.openmarkov.core.model.network.type.MDPType;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.POMDPType;
 import org.openmarkov.core.model.network.type.SimpleMarkovModelType;
+import org.openmarkov.io.probmodel.strings.XMLAttributes;
+import org.openmarkov.io.probmodel.strings.XMLNetworkType;
+import org.openmarkov.io.probmodel.strings.XMLTags;
+import org.openmarkov.io.probmodel.strings.XMLValues;
 
 /** @author mkpalacio
  * @author marias
@@ -551,8 +551,53 @@ public class PGMXWriter implements ProbNetWriter {
 			// Write var names of the table potential to the XML file
 			potentialElement.addContent (branchesElement);
 			break;
-		
 			
+		case ICIMODEL:
+		    ICIPotential iciPotential = (ICIPotential) potential;
+		    // Model Element
+            Element modelElement = new Element (XMLTags.MODEL.toString ());
+            modelElement.setText (getICIPotentialType (iciPotential).toString ());		
+            potentialElement.addContent (modelElement);
+            
+            //Subpotentials element
+            Element subpotentialsElement = new Element (XMLTags.SUBPOTENTIALS.toString ());
+            Variable conditionedVariable = iciPotential.getVariables ().get (0);
+            
+            //Noisy parameters
+            for(int i=1; i< iciPotential.getNumVariables (); ++i)
+            {
+                Variable parentVariable = iciPotential.getVariables ().get (i);
+                Element potentialChildElement = new Element (XMLTags.POTENTIAL.toString ());
+                potentialChildElement.setAttribute ("type", "Table");
+                Element variablesElement = new Element (XMLTags.VARIABLES.toString ());
+                Element conditionedVariableElement = new Element (XMLTags.VARIABLE.toString ());
+                conditionedVariableElement.setAttribute ("name", conditionedVariable.getName ());
+                Element parentVariableElement = new Element (XMLTags.VARIABLE.toString ());
+                parentVariableElement.setAttribute ("name", parentVariable.getName ());
+                variablesElement.addContent (conditionedVariableElement);
+                variablesElement.addContent (parentVariableElement);
+                Element parameterValuesElement = new Element (XMLTags.VALUES.toString ());
+                parameterValuesElement.setText (getString(iciPotential.getNoisyParameters (parentVariable)));
+                potentialChildElement.addContent (variablesElement);
+                potentialChildElement.addContent (parameterValuesElement);
+                subpotentialsElement.addContent (potentialChildElement);
+            }
+            
+            //Leaky parameters
+            Element potentialChildElement = new Element (XMLTags.POTENTIAL.toString ());
+            potentialChildElement.setAttribute ("type", "Table");
+            Element variablesElement = new Element (XMLTags.VARIABLES.toString ());
+            Element conditionedVariableElement = new Element (XMLTags.VARIABLE.toString ());
+            conditionedVariableElement.setAttribute ("name", conditionedVariable.getName ());
+            variablesElement.addContent (conditionedVariableElement);
+            Element parameterValuesElement = new Element (XMLTags.VALUES.toString ());
+            parameterValuesElement.setText (getString(iciPotential.getLeakyParameters ()));
+            potentialChildElement.addContent (variablesElement);
+            potentialChildElement.addContent (parameterValuesElement);
+            subpotentialsElement.addContent (potentialChildElement);
+            
+            potentialElement.addContent (subpotentialsElement);
+		    break;
 		}
 		
 		potentialsElement.addContent (potentialElement);
@@ -895,6 +940,25 @@ public class PGMXWriter implements ProbNetWriter {
 		// TODO To be extended with more potentials types
 		return null;
 	}
+	
+
+    /**
+     * @return PotentialType
+     * @version 1.0
+     */
+    private PotentialType getICIPotentialType(Potential potential) {
+        @SuppressWarnings("rawtypes")
+        Class potentialClass = potential.getClass();
+        if (potentialClass == MinPotential.class) {
+            return PotentialType.MIN;
+        }else if (potentialClass == MaxPotential.class) {
+            return PotentialType.MAX;
+        }else if (potentialClass == TuningModelPotential.class) {
+            return PotentialType.TUNING;
+        }
+        // TODO To be extended with more ICI potentials types
+        return null;
+    }	
 
 
 	/** transform a HTML string in a pure String by a full substitution of the 
