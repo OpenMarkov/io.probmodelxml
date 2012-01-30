@@ -947,7 +947,73 @@ public class PGMXReader implements ProbNetReader {
 		return auxUncertainValue;
 	}
 
-	private TreeADDPotential getTreeADDPotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, ArrayList<Variable> variables, HashMap<String, Node> mapPotentialRefs) throws ParserException {
+	/**
+     * @param probNet
+     *            . <code>ProbNet</code>
+     * @param xmlPotential
+     *            . <code>Element</code>
+     * @param mapPotentialRefs
+     *            A <code>HashMap</code> used as cache of names for the 
+     *            declared potentials of the net.
+     * @return <code>Potential</code>
+     * @throws ParserException
+     */
+    private Potential getPotential(Element xmlPotential, ProbNet probNet, 
+    		HashMap<String, Node> mapPotentialRefs)
+    		throws ParserException {
+    	Potential potential = null;
+    	//get type and role of potential
+    	String sXmlPotentialType = xmlPotential.getAttributeValue(
+    			XMLAttributes.TYPE.toString());
+    	String sXmlPotentialRole = xmlPotential.getAttributeValue(
+    			XMLAttributes.ROLE.toString());
+    	
+    	PotentialType xmlType =  PotentialType.getEnumMember(
+    			sXmlPotentialType );
+    	PotentialRole xmlRole =  PotentialRole.getEnumMember(
+    			sXmlPotentialRole );
+    	
+    	ArrayList<Variable> variables = getReferencedVariables(xmlPotential, probNet);
+    	
+    	switch (xmlType){
+    	case UNIFORM:
+    		potential= getUniformPotential(xmlPotential, probNet, xmlRole, variables);
+    		break;
+    	case TABLE:
+    		potential= getTablePotential(xmlPotential, probNet, xmlRole, variables);
+    		break;
+    	case TREE_ADD:
+    		potential= getTreeADDPotential(xmlPotential, probNet, xmlRole, variables, mapPotentialRefs);
+    		break;
+    	case CYCLE_LENGTH_SHIFT	:
+    		potential= getCycleLengthShiftPotential( xmlPotential, probNet, 
+    				xmlRole, variables );
+    		break;
+    	case SAME_AS_PREVIOUS:
+    		potential= getSameAsPrevious( xmlPotential, probNet, 
+    				xmlRole, variables );
+    		break;
+    	case SUM:
+    		potential = getSumPotential( xmlPotential, probNet, 
+    				xmlRole, variables ); 
+    		break;
+    	case PRODUCT:
+    		potential = getProductPotential( xmlPotential, probNet, 
+    				xmlRole, variables ); 
+    		break;
+        case ICIMODEL:
+            potential = getICIPotential( xmlPotential, probNet, 
+                    xmlRole, variables ); 
+            break;
+    	default:
+    		throw new ParserException("XMLReader exception: Potential type " +
+    				 xmlType.toString() + " not supported");
+    	}
+    		
+    	return potential;
+    }
+
+    private TreeADDPotential getTreeADDPotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, ArrayList<Variable> variables, HashMap<String, Node> mapPotentialRefs) throws ParserException {
 		TreeADDPotential treePotential= null;
 		Variable utilityVariable = null;
 		
@@ -1043,83 +1109,34 @@ public class PGMXReader implements ProbNetReader {
 		return treePotential;
 	}
 	
-	/**
-	 * @param probNet
-	 *            . <code>ProbNet</code>
-	 * @param xmlPotential
-	 *            . <code>Element</code>
-	 * @param mapPotentialRefs
-	 *            A <code>HashMap</code> used as cache of names for the 
-	 *            declared potentials of the net.
-	 * @return <code>Potential</code>
-	 * @throws ParserException
-	 */
-	private Potential getPotential(Element xmlPotential, ProbNet probNet, 
-			HashMap<String, Node> mapPotentialRefs)
-			throws ParserException {
-		Potential potential = null;
-		//get type and role of potential
-		String sXmlPotentialType = xmlPotential.getAttributeValue(
-				XMLAttributes.TYPE.toString());
-		String sXmlPotentialRole = xmlPotential.getAttributeValue(
-				XMLAttributes.ROLE.toString());
-		
-		PotentialType xmlType =  PotentialType.getEnumMember(
-				sXmlPotentialType );
-		PotentialRole xmlRole =  PotentialRole.getEnumMember(
-				sXmlPotentialRole );
-		
-		ArrayList<Variable> variables = getReferencedVariables(xmlPotential, probNet);
-		
-		switch (xmlType){
-		case UNIFORM:
-			potential= getUniformPotential(xmlPotential, probNet, xmlRole, variables);
-			break;
-		case TABLE:
-			potential= getTablePotential(xmlPotential, probNet, xmlRole, variables);
-			break;
-		case TREE_ADD:
-			potential= getTreeADDPotential(xmlPotential, probNet, xmlRole, variables, mapPotentialRefs);
-			break;
-		case CYCLE_LENGTH_SHIFT	:
-			potential= getCycleLengthShiftPotential( xmlPotential, probNet, 
-					xmlRole, variables );
-			break;
-		case SAME_AS_PREVIOUS:
-			potential= getSameAsPrevious( xmlPotential, probNet, 
-					xmlRole, variables );
-			break;
-		case SUM:
-			potential = getSumPotential( xmlPotential, probNet, 
-					xmlRole, variables ); 
-			break;
-		case PRODUCT:
-			potential = getProductPotential( xmlPotential, probNet, 
-					xmlRole, variables ); 
-			break;
-        case ICIMODEL:
-            potential = getICIPotential( xmlPotential, probNet, 
-                    xmlRole, variables ); 
-            break;
-		default:
-			throw new ParserException("XMLReader exception: Potential type " +
-					 xmlType.toString() + " not supported");
-		}
-			
-		return potential;
-	}
-
-    private Potential getICIPotential (Element xmlPotential,
+    /**
+     * Creates an instance of ICIPotential given an XML node
+     * @param xmlPotential
+     * @param probNet
+     * @param xmlRole
+     * @param variables
+     * @return
+     * @throws ParserException
+     */
+	private Potential getICIPotential (Element xmlPotential,
                                        ProbNet probNet,
                                        PotentialRole xmlRole,
                                        ArrayList<Variable> variables) throws ParserException
     {
-        Element xmlModel = xmlPotential.getChild (XMLTags.MODEL.toString ());
+
+	    Element xmlModel = xmlPotential.getChild (XMLTags.MODEL.toString ());
+	    
+        ICIPotential iciPotential = null;
+        if(xmlModel.getText ().equals (PotentialType.MAX.toString ())){
+            iciPotential = new MaxPotential (variables);
+        }else if(xmlModel.getText ().equals (PotentialType.MIN.toString ())){
+            iciPotential = new MinPotential (variables);
+        }else if(xmlModel.getText ().equals (PotentialType.TUNING.toString ())){
+            iciPotential = new TuningModelPotential (variables); 
+        } 	    
         
         Iterator itr = (xmlPotential.getChild (XMLTags.SUBPOTENTIALS.toString ()).getChildren()).iterator();
         int varIndex = 1;
-        ArrayList<Variable> iciVariables = new ArrayList<Variable>();
-        ArrayList<double[]> noisyParameters = new ArrayList<double[]> ();
         double[] leakyParameters = null;
         while(itr.hasNext()) {
           Element subpotential = (Element)itr.next();
@@ -1128,43 +1145,25 @@ public class PGMXReader implements ProbNetReader {
           if(subpotentialVariables.size ()>1)
           {
               String variableName = ((Element)subpotentialVariables.get (1)).getAttribute ("name").getValue ();
-              ProbNode probNode= null;
+              Variable variable= null;
               try {
-                  probNode = probNet.getProbNode(variableName);
+                  variable = probNet.getVariable (variableName);
               } catch (ProbNodeNotFoundException e) {
                   throw new ParserException("Wrong variable name: " + variableName);
-              }              
-              iciVariables.add (probNode.getVariable());
-              variables.add(probNode.getVariable());
-              noisyParameters.add(values);
+              }
+              iciPotential.setNoisyParameters (variable, values);
           }else
           {
               String variableName = ((Element)subpotentialVariables.get (0)).getAttribute ("name").getValue ();
-              ProbNode probNode= null;
+              Variable variable= null;
               try {
-                  probNode = probNet.getProbNode(variableName);
+                  variable = probNet.getVariable (variableName);
               } catch (ProbNodeNotFoundException e) {
                   throw new ParserException("Wrong variable name: " + variableName);
-              }              
-              variables.add (0, probNode.getVariable());
-              leakyParameters = values;
+              }
+              iciPotential.setLeakyParameters (values);
           }
         }
-        
-        ICIPotential iciPotential = null;
-        if(xmlModel.getText ().equals (PotentialType.MAX.toString ())){
-            iciPotential = new MaxPotential (variables);
-        }else if(xmlModel.getText ().equals (PotentialType.MIN.toString ())){
-            iciPotential = new MinPotential (variables);
-        }else if(xmlModel.getText ().equals (PotentialType.TUNING.toString ())){
-            iciPotential = new TuningModelPotential (variables); 
-        }        
-        for(int i = 0; i< iciVariables.size (); ++i)
-        {
-            iciPotential.setNoisyParameters (iciVariables.get(i), noisyParameters.get (i));
-        }
-        iciPotential.setLeakyParameters (leakyParameters);
-        
         
         return iciPotential;
     }

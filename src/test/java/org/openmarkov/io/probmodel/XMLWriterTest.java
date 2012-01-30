@@ -30,6 +30,8 @@ import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
+import org.openmarkov.core.model.network.potential.canonical.MinPotential;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 
 public class XMLWriterTest {
@@ -127,21 +129,7 @@ public class XMLWriterTest {
 				assertEquals(numPotentials1, potentials2.size());
 				// Until now (24-11-2011) a node has 0 or 1 potentials
 				if (numPotentials1 == 1) { 
-					Potential potential10 = potentials1.get(0);
-					Potential potential20 = potentials2.get(0);
-					ArrayList<Variable> variables10 = 
-							potential10.getVariables();
-					ArrayList<Variable> variables20 = 
-							potential20.getVariables();
-					int numVariables10 = variables10.size();
-					assertEquals(numVariables10, variables20.size());
-					// Assumption: same variables are at the same position in 
-					// both potentials.
-					for (int i = 0; i < numVariables10; i++) {
-						Variable variable10i = variables10.get(i);
-						Variable variable20i = variables20.get(i);
-						// TODO Terminar
-					}
+					assertEquals(potentials1.get(0) , potentials2.get(0));
 				}
 			} catch (ProbNodeNotFoundException e) {
 				fail("Node " + variableName1 + " not found.");
@@ -210,5 +198,85 @@ public class XMLWriterTest {
 		
 		return probNet;
 	}
+	
+    @Test
+    public void iciPotentialsTest() {
+        ProbNet probNet = buildNetWithICI ();
+        
+        // Write test network
+        PGMXWriter writer = PGMXWriter.getUniqueInstance();
+        String testNetworkName = "test-ici.pgmx";
+        try {
+            writer.writeProbNet(testNetworkName, probNet);
+        } catch (WriterException e) {
+            fail("Can not write network.");
+        }
+        
+        // Read the preceding network
+        PGMXReader reader = PGMXReader.getUniqueInstance();
+        ProbNet readProbNet = null;
+        try {
+            readProbNet = reader.loadProbNet(testNetworkName);
+        } catch (ParserException e) {
+            fail("Can not read network:" + e.getLocalizedMessage ());
+        }
+        
+        // Compare both networks
+        compareNetworks(probNet, readProbNet);        
+    }
+    
+    private ProbNet buildNetWithICI()
+    {
+        ProbNet probNet = new ProbNet();
+
+        // Variables
+        Variable A = new Variable("A", 2);
+        Variable B = new Variable("B", 2); 
+        Variable C = new Variable("C", 2);
+
+        // Create potentials
+        // TablePotential A
+        ArrayList<Variable> aVariable = new ArrayList<Variable>(1);
+        aVariable.add(A);
+        TablePotential pA = null;
+        try {
+            pA = new TablePotential(
+                    aVariable, PotentialRole.CONDITIONAL_PROBABILITY);
+            pA.values[0] = 0.9;  pA.values[1] = 0.1;
+        } catch (NotEnoughMemoryException e) {
+            fail(e.getMessage());
+        }
+        
+        // TablePotential B
+        ArrayList<Variable> bVariable = new ArrayList<Variable>(1);
+        bVariable.add(B);
+        TablePotential pB = null;
+        try {
+            pB = new TablePotential(
+                    aVariable, PotentialRole.CONDITIONAL_PROBABILITY);
+            pB.values[0] = 0.8;  pB.values[1] = 0.2;
+        } catch (NotEnoughMemoryException e) {
+            fail(e.getMessage());
+        }
+        
+        //ICI Potential
+        ArrayList<Variable> iciVariables = new ArrayList<Variable>(3);
+        iciVariables.add(C);
+        iciVariables.add(A);
+        iciVariables.add(B);
+        
+        ICIPotential iciPotential = new MinPotential (iciVariables);
+        iciPotential.setNoisyParameters (A, new double[] {0.8, 0.2, 0.1, 0.9});
+        iciPotential.setNoisyParameters (B, new double[] {0.7, 0.3, 0.2, 0.8});
+        iciPotential.setLeakyParameters (new double[] {0.1, 0.9});
+        
+        // Add potentials. Do not add links because addPotential does it.
+        
+        probNet.addPotential(pA);
+        probNet.addPotential(pB);
+        probNet.addPotential(iciPotential);
+        
+        return probNet;
+    }
 	
 }
