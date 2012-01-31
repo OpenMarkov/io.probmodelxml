@@ -45,10 +45,12 @@ import org.openmarkov.core.model.network.potential.SameAsPrevious;
 import org.openmarkov.core.model.network.potential.SumPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
+import org.openmarkov.core.model.network.potential.canonical.ICIModelType;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
 import org.openmarkov.core.model.network.potential.canonical.TuningModelPotential;
+import org.openmarkov.core.model.network.potential.plugin.RelationType;
 import org.openmarkov.core.model.network.potential.treeadd.BranchData;
 import org.openmarkov.core.model.network.potential.treeadd.BranchInterval;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
@@ -556,7 +558,7 @@ public class PGMXWriter implements ProbNetWriter {
 		    ICIPotential iciPotential = (ICIPotential) potential;
 		    // Model Element
             Element modelElement = new Element (XMLTags.MODEL.toString ());
-            modelElement.setText (getICIPotentialType (iciPotential).toString ());		
+            modelElement.setText (iciPotential.getClass().getAnnotation (RelationType.class).name ());		
             potentialElement.addContent (modelElement);
             
             //Variables element
@@ -956,15 +958,15 @@ public class PGMXWriter implements ProbNetWriter {
      * @return PotentialType
      * @version 1.0
      */
-    private PotentialType getICIPotentialType(Potential potential) {
+    private String getICIPotentialType(ICIPotential potential) {
         @SuppressWarnings("rawtypes")
         Class potentialClass = potential.getClass();
         if (potentialClass == MinPotential.class) {
-            return PotentialType.MIN;
+            return "GeneralizedMin";
         }else if (potentialClass == MaxPotential.class) {
-            return PotentialType.MAX;
+            return "GeneralizedMax";
         }else if (potentialClass == TuningModelPotential.class) {
-            return PotentialType.TUNING;
+            return "Tuning";
         }
         // TODO To be extended with more ICI potentials types
         return null;

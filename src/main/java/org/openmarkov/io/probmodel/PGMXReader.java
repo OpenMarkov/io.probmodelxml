@@ -54,6 +54,7 @@ import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
 import org.openmarkov.core.model.network.potential.canonical.TuningModelPotential;
+import org.openmarkov.core.model.network.potential.plugin.RelationType;
 import org.openmarkov.core.model.network.potential.treeadd.BranchData;
 import org.openmarkov.core.model.network.potential.treeadd.BranchInterval;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
@@ -1127,17 +1128,16 @@ public class PGMXReader implements ProbNetReader {
 	    Element xmlModel = xmlPotential.getChild (XMLTags.MODEL.toString ());
 	    
         ICIPotential iciPotential = null;
-        if(xmlModel.getText ().equals (PotentialType.MAX.toString ())){
+        if(xmlModel.getText().equals (MaxPotential.class.getAnnotation (RelationType.class).name ())){
             iciPotential = new MaxPotential (variables);
-        }else if(xmlModel.getText ().equals (PotentialType.MIN.toString ())){
+        }else if(xmlModel.getText().equals (MinPotential.class.getAnnotation (RelationType.class).name ())){
             iciPotential = new MinPotential (variables);
-        }else if(xmlModel.getText ().equals (PotentialType.TUNING.toString ())){
+        }else if(xmlModel.getText().equals (TuningModelPotential.class.getAnnotation (RelationType.class).name ())){
             iciPotential = new TuningModelPotential (variables); 
         } 	    
         
         Iterator itr = (xmlPotential.getChild (XMLTags.SUBPOTENTIALS.toString ()).getChildren()).iterator();
         int varIndex = 1;
-        double[] leakyParameters = null;
         while(itr.hasNext()) {
           Element subpotential = (Element)itr.next();
           List subpotentialVariables = subpotential.getChild (XMLTags.VARIABLES.toString ()).getChildren ();
