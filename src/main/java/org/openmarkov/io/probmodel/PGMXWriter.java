@@ -112,46 +112,50 @@ public class PGMXWriter implements ProbNetWriter {
 			throws WriterException {
 		if (probNet != null) {
 			// PrintWriter out = new PrintWriter(new FileOutputStream(netName));
-			FileOutputStream out;
-			try {
-				out = new FileOutputStream(netName);
-			} catch (FileNotFoundException e) {
-				throw new WriterException("Can not create: " + netName
-						+ " file.");
-			}
 			this.probNet = probNet;
 			Element root = new Element("ProbModelXML");
 			root.setAttribute(XMLAttributes.FORMAT_VERSION.toString(),
 					FORMAT_VERSION_NUMBER.toString());
-			writeXMLProbNet(root);
+			
+			try
+			{
+			
+    			writeXMLProbNet(root);
+    
+    			Document document = new Document(root);
+    			XMLOutputter xmlOutputter = new XMLOutputter(
+    					Format.getPrettyFormat());
+                FileOutputStream out;
+                try {
+                    out = new FileOutputStream(netName);
+                } catch (FileNotFoundException e) {
+                    throw new WriterException("Can not create: " + netName
+                            + " file.");
+                }
 
-			Document document = new Document(root);
-			XMLOutputter xmlOutputter = new XMLOutputter(
-					Format.getPrettyFormat());
-			try {
-				xmlOutputter.output(document, out);
-				out.flush();
-				out.close();
-			} catch (IOException e) {
-				throw new WriterException(
-						"General Input/Output error writing: " + netName + ".");
-			}
+                try {
+    				xmlOutputter.output(document, out);
+    				out.flush();
+    				out.close();
+    			} catch (IOException e) {
+    				throw new WriterException(
+    						"General Input/Output error writing: " + netName + ".");
+    			}
+            }
+            catch (Exception e)
+            {
+                e.printStackTrace ();
+                throw new WriterException (e.getMessage ());
+            }
 		}
 	}
 
-	private void writeXMLProbNet(Element root) {
-		try {
-
-			Element probNetElement = new Element("ProbNet");
-			probNetElement.setAttribute(XMLAttributes.TYPE.toString(),
-					getXMLNetworkTypeConstraint(probNet).toString());
-			getProbNetChilds(probNetElement);
-			root.addContent(probNetElement);
-
-		} catch (Exception e) {
-			System.err.println(e.getStackTrace());
-		}
-
+	private void writeXMLProbNet(Element root) throws Exception{
+        Element probNetElement = new Element ("ProbNet");
+        probNetElement.setAttribute (XMLAttributes.TYPE.toString (),
+                                     getXMLNetworkTypeConstraint (probNet).toString ());
+        getProbNetChilds (probNetElement);
+        root.addContent (probNetElement);
 	}
 
 	private void getProbNetChilds(Element probNetElement) {
@@ -223,9 +227,7 @@ public class PGMXWriter implements ProbNetWriter {
 
 	private void getVariables(Element probNetElement, Element variablesElement) {
 		if (probNet.getNumNodes() > 0) {
-			for (Variable variable : probNet.getVariables()) {
-				ProbNode probNode = probNet.getProbNode(variable);
-
+			for (ProbNode probNode : probNet.getProbNodes ()) {
 				getVariable(variablesElement,
 						new Element(XMLTags.VARIABLE.toString()), probNode);
 			}
@@ -1010,24 +1012,6 @@ public class PGMXWriter implements ProbNetWriter {
 			return PotentialType.PRODUCT;
 		}
 		// TODO To be extended with more potentials types
-		return null;
-	}
-
-	/**
-	 * @return PotentialType
-	 * @version 1.0
-	 */
-	private String getICIPotentialType(ICIPotential potential) {
-		@SuppressWarnings("rawtypes")
-		Class potentialClass = potential.getClass();
-		if (potentialClass == MinPotential.class) {
-			return "GeneralizedMin";
-		} else if (potentialClass == MaxPotential.class) {
-			return "GeneralizedMax";
-		} else if (potentialClass == TuningModelPotential.class) {
-			return "Tuning";
-		}
-		// TODO To be extended with more ICI potentials types
 		return null;
 	}
 
