@@ -9,14 +9,15 @@
 
 package org.openmarkov.io.probmodel;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.HashSet;
 
 import org.junit.Test;
-
 import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
@@ -38,13 +39,13 @@ public class XMLWriterTest {
 
 	@Test
 	public void readWriteNetwork() {
-		ProbNet trivialNetWrited = createTrivialNet();
+		ProbNet trivialNetWritten = createTrivialNet();
 		
 		// Write test network
 		PGMXWriter writer = PGMXWriter.getUniqueInstance();
 		String testNetworkName = "test";
 		try {
-			writer.writeProbNet(testNetworkName, trivialNetWrited);
+			writer.writeProbNet(testNetworkName, trivialNetWritten);
 		} catch (WriterException e) {
 			fail("Can not write network.");
 		}
@@ -59,7 +60,7 @@ public class XMLWriterTest {
 		}
 		
 		// Compare both networks
-		compareNetworks(trivialNetWrited, trivialNetReaded);
+		compareNetworks(trivialNetWritten, trivialNetReaded);
 	}
 	
 	@Test
@@ -86,11 +87,12 @@ public class XMLWriterTest {
 		// Compare network type restrictions
 		assertEquals(probNet1.getNetworkType(), probNet2.getNetworkType());
 		// Compare constraints
-		HashSet<PNConstraint> constraints1 = 
-				new HashSet<PNConstraint>(probNet1.getConstraints());
-		ArrayList<PNConstraint> constraints2 = probNet2.getConstraints();
-		for (PNConstraint constraint : constraints2) {
-			assertTrue(constraints1.contains(constraint));
+		for (PNConstraint constraint2 : probNet2.getConstraints()) {
+		    boolean found = true;
+		    for (PNConstraint constraint1 : probNet1.getConstraints()) {
+		        found |= constraint1.getClass () == constraint2.getClass();
+		    }
+			assertTrue(found);
 		}
 		// Compare variables
 		// Number of nodes of each node type
