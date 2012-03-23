@@ -26,11 +26,14 @@ import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
+import org.openmarkov.core.io.ProbNetInfo;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.graph.LabelledLink;
 import org.openmarkov.core.model.graph.Node;
+import org.openmarkov.core.model.network.EvidenceCase;
+import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
@@ -105,10 +108,11 @@ public class PGMXReader implements ProbNetReader {
 	
 	/** @param netName = path + network name + extension. <code>String</code>
 	 * @return The <code>ProbNet</code> readed or <code>null</code> */
-	public ProbNet loadProbNet(String netName) throws ParserException {
+	public ProbNetInfo loadProbNet(String netName) throws ParserException {
 		SAXBuilder builder = new SAXBuilder();
 		Document document = null;
 		ProbNet probNet = null;
+		ArrayList<EvidenceCase> evidence = null;
 			FileInputStream file;
 			try {
 				file = new FileInputStream(netName);
@@ -137,7 +141,6 @@ public class PGMXReader implements ProbNetReader {
 
 			// TODO Read Inference options
 
-			// TODO Read Evidence
 
 			// TODO Read Policies
 			probNet = getConstraints(xMLProbNet, probNet);
@@ -145,11 +148,58 @@ public class PGMXReader implements ProbNetReader {
 			getVariables(xMLProbNet, probNet);
 			getLinks(xMLProbNet, probNet);
 			getPotentials(xMLProbNet, probNet);
+
+            // Read Evidence
+            Element xMLEvidence = root.getChild(XMLTags.EVIDENCE.toString());
+            evidence = getEvidence(xMLEvidence, probNet);
 			
-		return probNet;
+		return new ProbNetInfo (probNet, evidence);
 	}
 
-	private void getAdditionalConstraints(ProbNet probNet, Element xMLProbNet) {
+	@SuppressWarnings("unchecked")
+    private ArrayList<EvidenceCase> getEvidence (Element xmlEvidence, ProbNet probNet)
+    {
+        ArrayList<EvidenceCase> evidence = new ArrayList<EvidenceCase> ();
+        if(xmlEvidence != null)
+        {
+            try
+            {
+                List<Element> xmlEvidenceCases = xmlEvidence.getChildren ();
+                for (Element xmlEvidenceCase : xmlEvidenceCases)
+                {
+                    EvidenceCase evidenceCase = new EvidenceCase ();
+                    List<Element> xmlFindings = xmlEvidenceCase.getChildren ();
+                    for (Element xmlFinding : xmlFindings)
+                    {
+                        Variable variable;
+                        variable = probNet.getVariable (xmlFinding.getAttributeValue ("variable"));
+                        Finding finding = null;
+                        if (variable.getVariableType () == VariableType.DISCRETIZED
+                        || variable.getVariableType () == VariableType.FINITE_STATES)
+                    {
+                        String stateName = xmlFinding.getAttributeValue ("state");
+                        finding = new Finding (variable, variable.getStateIndex (stateName));
+                    }else
+                    {
+                        double numericalValue = Double.parseDouble (xmlFinding.getAttributeValue ("numericalValue"));
+                        finding = new Finding (variable, numericalValue);
+                    }
+                        evidenceCase.addFinding (finding);
+                    }
+                    evidence.add (evidenceCase);
+                }
+            }
+            catch (Exception e)
+            {
+                // TODO Auto-generated catch block
+                e.printStackTrace ();
+            }
+        }
+        
+        return evidence;
+    }
+
+    private void getAdditionalConstraints(ProbNet probNet, Element xMLProbNet) {
 		if (parseXMLElement(xMLProbNet, XMLTags.ADDITIONAL_CONSTRAINTS)) {
 
 		}
@@ -778,8 +828,10 @@ public class PGMXReader implements ProbNetReader {
 					// TODO Poner línea de error y explicar variable
 					throw new ParserException("XMLReader exception in file line: ");
 				}
-				
-				variables.add(probNode.getVariable());
+				if(!variables.contains (probNode.getVariable()))
+				{
+				    variables.add(probNode.getVariable());
+				}
 			}
 		}
 		

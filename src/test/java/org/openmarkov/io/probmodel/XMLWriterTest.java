@@ -54,7 +54,7 @@ public class XMLWriterTest {
 		PGMXReader reader = PGMXReader.getUniqueInstance();
 		ProbNet trivialNetReaded = null;
 		try {
-			trivialNetReaded = reader.loadProbNet(testNetworkName);
+			trivialNetReaded = reader.loadProbNet(testNetworkName).getProbNet ();
 		} catch (ParserException e) {
 			fail("Can not read network:" + e.getLocalizedMessage ());
 		}
@@ -69,7 +69,7 @@ public class XMLWriterTest {
 		ProbNet probNet;
 		try {
 			URL url = this.getClass().getClassLoader().getResource(testFile);
-			probNet = PGMXReader.getUniqueInstance().loadProbNet(url.getFile());
+			probNet = PGMXReader.getUniqueInstance().loadProbNet(url.getFile()).getProbNet ();
 			assertNotNull(probNet);
 			PGMXWriter.getUniqueInstance().
 					writeProbNet("test-HPV-model-0.1.0.pgmx", probNet);
@@ -218,7 +218,7 @@ public class XMLWriterTest {
         PGMXReader reader = PGMXReader.getUniqueInstance();
         ProbNet readProbNet = null;
         try {
-            readProbNet = reader.loadProbNet(testNetworkName);
+            readProbNet = reader.loadProbNet(testNetworkName).getProbNet ();
         } catch (ParserException e) {
             fail("Can not read network:" + e.getLocalizedMessage ());
         }
