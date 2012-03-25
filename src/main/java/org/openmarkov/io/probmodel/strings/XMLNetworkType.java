@@ -18,8 +18,8 @@ public enum XMLNetworkType implements Serializable {
 	INFLUENCE_DIAGRAM(2, "InfluenceDiagram"),
 	MDP(3, "MDP"), // Markov Decision Process
 	POMDP(4, "POMDP"), // Partially Observable Markov Decision Process
-	SMM(5,"SMM");// Simple Markov Model
-	
+	SMM(5,"SMM"),// Simple Markov Model
+	DECISION_ANALYSIS_NETWORK(6,"DAN");// Decision Analysis Network Type
 	private int type;
 	
 	private String name;
