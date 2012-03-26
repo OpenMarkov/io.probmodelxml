@@ -16,16 +16,20 @@ import static org.junit.Assert.fail;
 
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Iterator;
 
+import org.junit.Ignore;
 import org.junit.Test;
 import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
 import org.openmarkov.core.exception.WriterException;
+import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
+import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -33,11 +37,13 @@ import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
+import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 
 public class XMLWriterTest {
 
 	@Test
+	@Ignore
 	public void readWriteNetwork() {
 		ProbNet trivialNetWritten = createTrivialNet();
 		
@@ -124,6 +130,22 @@ public class XMLWriterTest {
 					assertTrue(variable1.getStateName(i).contentEquals(
 							variable2.getStateName(i)));
 				}
+				// checks the links
+				assertEquals(node1.getLinks().size(),node2.getLinks().size());
+				Iterator<Link> it1= node1.getLinks().iterator();
+				Iterator<Link> it2= node2.getLinks().iterator();
+				while(it1.hasNext() && it2.hasNext())
+				{
+					Link link1=(Link) it1.next();
+					Link link2= (Link) it2.next();
+					 assertEquals(((ProbNode)link1.getNode1().getObject()).getVariable().getName()
+							 ,((ProbNode)link2.getNode1().getObject()).getVariable().getName());
+					 assertEquals(((ProbNode)link1.getNode2().getObject()).getVariable().getName()
+							 ,((ProbNode)link2.getNode2().getObject()).getVariable().getName());
+					assertEquals(link1.hasRestrictions(),link2.hasRestrictions());
+					
+				}
+				
 				// Check that the potentials are the same
 				ArrayList<Potential> potentials1 = probNode1.getPotentials();
 				ArrayList<Potential> potentials2 = probNode2.getPotentials();
@@ -280,5 +302,72 @@ public class XMLWriterTest {
         
         return probNet;
     }
+    
+    @Test
+	public void decisionAnalysisNetTest() {
+		ProbNet probNet = createDecisionAnalysisNet();
+
+		// Write test network
+		PGMXWriter writer = PGMXWriter.getUniqueInstance();
+		String testNetworkName = "test-dan.pgmx";
+		try {
+			writer.writeProbNet(testNetworkName, probNet);
+		} catch (WriterException e) {
+			fail("Can not write network.");
+		}
+
+		// Read the preceding network
+		PGMXReader reader = PGMXReader.getUniqueInstance();
+		ProbNet readProbNet = null;
+		try {
+			readProbNet = reader.loadProbNet(testNetworkName).getProbNet();
+		} catch (ParserException e) {
+			fail("Can not read network:" + e.getLocalizedMessage());
+		}
+
+		// Compare both networks
+		compareNetworks(probNet, readProbNet);
+	}
+
+	private ProbNet createDecisionAnalysisNet() {
+		ProbNet probNet = new ProbNet(
+				DecisionAnalysisNetworkType.getUniqueInstance());
+		probNet.getGraph().makeLinksExplicit(true);
+		try {
+			State[] stateA = new State[] { new State("A1"), new State("A2"),
+					new State("A3") };
+			State[] stateB = new State[] { new State("B1"), new State("B2") };
+			State[] stateC = new State[] { new State("C1"), new State("C2") };
+			Variable varA = new Variable("A", stateA);
+			Variable varB = new Variable("B", stateB);
+			Variable varC = new Variable("C", stateC);
+			ArrayList<Variable> variables = new ArrayList<Variable>();
+			variables.add(varB);
+			variables.add(varA);
+			variables.add(varC);
+			probNet.addVariable(varA, NodeType.CHANCE);
+			probNet.addVariable(varB, NodeType.CHANCE);
+			probNet.addVariable(varC, NodeType.CHANCE);
+			ProbNode nodeB = new ProbNode(probNet, varB, NodeType.CHANCE);
+			ArrayList<Link> links = probNet.getGraph().getLinks();
+			links = probNet.getGraph().getLinks();
+			TablePotential potential = new TablePotential(variables,
+					PotentialRole.CONDITIONAL_PROBABILITY);
+			nodeB.addPotential(potential);
+			probNet.addPotential(potential);
+			links = probNet.getGraph().getLinks();
+			for (Link link : links) {
+				if (((ProbNode) link.getNode1().getObject()).getVariable()
+						.equals(varA)) {
+					link.initializesRestrictionsPotential();
+					link.setCompatibilityValue(stateA[0], stateB[0], 0);
+				}
+			}
+
+		} catch (NotEnoughMemoryException e) {
+			e.printStackTrace();
+		}
+		return probNet;
+	}
 	
 }
