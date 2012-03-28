@@ -18,7 +18,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Iterator;
 
-import org.junit.Ignore;
+import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.ParserException;
@@ -42,13 +42,21 @@ import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 
 public class XMLWriterTest {
 
+    private String rootPath = "";
+    
+    @Before
+    public void setUp() throws Exception {
+        rootPath = getClass().getClassLoader ().getResource (".").getPath ();
+    }
+    
+    
 	@Test
 	public void readWriteNetwork() {
 		ProbNet trivialNetWritten = createTrivialNet();
 		
 		// Write test network
 		PGMXWriter writer = PGMXWriter.getUniqueInstance();
-		String testNetworkName = "test";
+		String testNetworkName =  rootPath +  "/test.pgmx";
 		try {
 			writer.writeProbNet(testNetworkName, trivialNetWritten);
 		} catch (WriterException e) {
@@ -57,15 +65,15 @@ public class XMLWriterTest {
 		
 		// Read the preceding network
 		PGMXReader reader = PGMXReader.getUniqueInstance();
-		ProbNet trivialNetReaded = null;
+		ProbNet trivialNetRead = null;
 		try {
-			trivialNetReaded = reader.loadProbNet(testNetworkName).getProbNet ();
+			trivialNetRead = reader.loadProbNet(testNetworkName).getProbNet ();
 		} catch (ParserException e) {
 			fail("Can not read network:" + e.getLocalizedMessage ());
 		}
 		
 		// Compare both networks
-		compareNetworks(trivialNetWritten, trivialNetReaded);
+		compareNetworks(trivialNetWritten, trivialNetRead);
 	}
 	
 	@Test
@@ -77,7 +85,7 @@ public class XMLWriterTest {
 			probNet = PGMXReader.getUniqueInstance().loadProbNet(url.getFile()).getProbNet ();
 			assertNotNull(probNet);
 			PGMXWriter.getUniqueInstance().
-					writeProbNet("test-HPV-model-0.1.0.pgmx", probNet);
+					writeProbNet(rootPath +  "/test-HPV-model-0.1.0.pgmx", probNet);
 		} catch (ParserException e) {
 			fail("Parser exception: " + e.getLocalizedMessage());
 		} catch (WriterException e) {
@@ -228,7 +236,7 @@ public class XMLWriterTest {
         
         // Write test network
         PGMXWriter writer = PGMXWriter.getUniqueInstance();
-        String testNetworkName = "test-ici.pgmx";
+        String testNetworkName = rootPath +  "/test-ici.pgmx";
         try {
             writer.writeProbNet(testNetworkName, probNet);
         } catch (WriterException e) {
@@ -308,7 +316,7 @@ public class XMLWriterTest {
 
 		// Write test network
 		PGMXWriter writer = PGMXWriter.getUniqueInstance();
-		String testNetworkName = "test-dan.pgmx";
+		String testNetworkName = rootPath +  "/test-dan.pgmx";
 		try {
 			writer.writeProbNet(testNetworkName, probNet);
 		} catch (WriterException e) {
