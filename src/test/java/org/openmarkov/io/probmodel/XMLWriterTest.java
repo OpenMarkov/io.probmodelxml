@@ -43,7 +43,6 @@ import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 public class XMLWriterTest {
 
 	@Test
-	@Ignore
 	public void readWriteNetwork() {
 		ProbNet trivialNetWritten = createTrivialNet();
 		
