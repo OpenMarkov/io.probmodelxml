@@ -287,6 +287,7 @@ public class PGMXWriter implements ProbNetWriter {
 			variableElement.addContent(new Element(XMLTags.UNIT.toString())
 					.setText(String.valueOf(probNode.additionalProperties
 							.get(XMLTags.UNIT.toString()))));
+		getAlwaysObservedAttribute(variableElement, probNode);
 		variableElement
 				.addContent(new Element(XMLTags.PRECISION.toString())
 						.setText(String.valueOf(probNode.getVariable()
@@ -376,6 +377,14 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
+	private void getAlwaysObservedAttribute(Element variableElement,
+			ProbNode probNode) {
+		if (probNode.getVariable().isAlwaysObserved()) {
+			variableElement.addContent(new Element(XMLTags.ALWAYS_OBSERVED
+					.toString()));
+		}
+	}
+
 	private void getLinks(ProbNet probNet, Element probNetElement,
 			Element linksElement) {
 		if (probNet.getGraph().getLinks().size() > 0) {
@@ -428,12 +437,13 @@ public class PGMXWriter implements ProbNetWriter {
 
 	/*****
 	 * Writes the link restriction
+	 * 
 	 * @param link
 	 * @param linkElement
 	 */
 	private void getLinkRestriction(Link link, Element linkElement) {
 		double[] table = ((TablePotential) link.getRestrictionsPotential()).values;
-		
+
 		boolean hasRestriction = false;
 		for (int i = 0; i < table.length; i++) {
 			if (table[i] == 0.0) {

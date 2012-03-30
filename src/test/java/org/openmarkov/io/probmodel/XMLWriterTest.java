@@ -130,6 +130,7 @@ public class XMLWriterTest {
 				// Checks the variable name
 				Variable variable2 = probNode2.getVariable();
 				assertTrue(variableName1.contentEquals(variable2.getName()));
+				assertEquals(variable1.isAlwaysObserved(),variable2.isAlwaysObserved());
 				// Check that the states are the same
 				int numStates1 = variable1.getNumStates();
 				assertEquals(numStates1, variable2.getNumStates());
@@ -346,6 +347,7 @@ public class XMLWriterTest {
 			State[] stateB = new State[] { new State("B1"), new State("B2") };
 			State[] stateC = new State[] { new State("C1"), new State("C2") };
 			Variable varA = new Variable("A", stateA);
+			varA.setAlwaysObserved(true);
 			Variable varB = new Variable("B", stateB);
 			Variable varC = new Variable("C", stateC);
 			ArrayList<Variable> variables = new ArrayList<Variable>();

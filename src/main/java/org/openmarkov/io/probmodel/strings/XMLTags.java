@@ -14,6 +14,7 @@ import java.io.Serializable;
 public enum XMLTags implements Serializable {
 	ADDITIONAL_CONSTRAINTS("AdditionalConstraints"),
 	ADDITIONAL_PROPERTIES("AdditionalProperties"),
+	ALWAYS_OBSERVED("AlwaysObserved"),
 	ARGUMENT("Argument"),
 	BRANCH("Branch"),
 	COEFFICIENTS("Coefficients"),

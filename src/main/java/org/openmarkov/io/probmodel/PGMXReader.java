@@ -361,6 +361,13 @@ public class PGMXReader implements ProbNetReader {
 					variable = new Variable(variableName);
 				}
 
+				// always Observed property
+				Element alwaysObserved = variableElement
+						.getChild(XMLTags.ALWAYS_OBSERVED.toString());
+				if (alwaysObserved != null) {
+					variable.setAlwaysObserved(true);
+				}
+
 				// other adittionalProperties
 				HashMap<String, String> properties = getProperties(variableElement);
 				// comment
