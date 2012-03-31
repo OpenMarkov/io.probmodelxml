@@ -46,4 +46,5 @@ public enum XMLAttributes {
 		return type;
 	}
 
+	
 }
