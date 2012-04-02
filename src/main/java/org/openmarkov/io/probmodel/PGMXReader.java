@@ -914,12 +914,13 @@ public class PGMXReader implements ProbNetReader {
 						for (int i = 0; i < numBranches; i++) {
 							Element xmlbranch = xmlBranches.get(i);
 							ArrayList<Threshold> thresholds = getThresholds(xmlbranch);
+							Threshold[] limits= {thresholds.get(0), thresholds.get(1)};
 							Element xmlpotential = xmlbranch.getChild(XMLTags.POTENTIAL
 									.toString());
 							// Pool of names for those potentials declared in this net
 							HashMap<String, Node> mapPotentialRefs = new HashMap<String, Node>();
 							Potential potential = getPotential(xmlpotential, probNet, mapPotentialRefs);
-							TreeADDBranch branch = new TreeADDBranch(thresholds, potential);
+							TreeADDBranch branch = new TreeADDBranch(limits, potential, topVariable);
 							branches.add(branch);
 						}
 					}
@@ -951,7 +952,13 @@ public class PGMXReader implements ProbNetReader {
 			for (int i = 0; i < numThresholds; i++) {
 				Element xmlThreshold = xmlThresholds.get(i);
 				Float value =  Float.parseFloat(xmlThreshold.getAttributeValue(XMLAttributes.VALUE.toString()));
-				boolean belongsToLeft =Boolean.parseBoolean(xmlThreshold.getAttributeValue(XMLAttributes.BELONGS_TO.toString()));
+				String belongsTo = xmlThreshold.getAttributeValue(XMLAttributes.BELONGS_TO.toString());
+				boolean belongsToLeft = false;
+				if (belongsTo.equals("left")) {
+					belongsToLeft = true;
+				} else if (belongsTo.equals("right")) {
+					belongsToLeft = false;
+				}
 				Threshold threshold = new Threshold(value, belongsToLeft);
 				thresholds.add(threshold);
 			}

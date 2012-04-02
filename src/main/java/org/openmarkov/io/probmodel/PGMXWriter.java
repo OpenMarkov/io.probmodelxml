@@ -515,7 +515,7 @@ public class PGMXWriter implements ProbNetWriter {
 		// TODO add function attribute
 		// TODO add comment child
 		// TODO add aditionalProperties child
-		getPotentialLabel (potential, potentialElement);
+		getPotentialLabel (potential, potentialElement, probNet);
 		
 		/*switch (potentialRole) {
 		case UTILITY:
@@ -697,7 +697,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param potential
 	 * @param potentialElement
 	 */
-	private void getPotentialLabel (Potential potential, Element potentialElement) {
+	private void getPotentialLabel (Potential potential, Element potentialElement, ProbNet probNet) {
 		
 		switch (potential.getPotentialRole()) {
 		case UTILITY:
@@ -751,16 +751,16 @@ public class PGMXWriter implements ProbNetWriter {
 				boolean isRightClosed = topVariable.getPartitionedInterval().isRightClosed();
 				boolean minBelongsToLeftDomain = !isLeftClosed;
 				boolean maxBelongsToLeftDomain = isRightClosed;
+				ArrayList<TreeADDBranch> branches = treePotential.getBranches();
 				//Checking limits of the domain interval
-				if (!(treePotential.getBranches().get(0).getMinThreshold().getLimit() == minDomainLimit 
-						&& treePotential.getBranches().get(0).getMinThreshold().belongsToLeft() == minBelongsToLeftDomain)) {
+				if (!(branches.get(0).getMinThreshold().getLimit() == minDomainLimit 
+						&& branches.get(0).getMinThreshold().belongsToLeft() == minBelongsToLeftDomain)) {
 					throw new RuntimeException("Minimum limit of top variable domain doesn´t match with first minimun limit of first branch");
-				}else if (!(treePotential.getBranches().get(0).getMaxThreshold().getLimit() == maxDomainLimit 
-						&& treePotential.getBranches().get(0).getMaxThreshold().belongsToLeft() == maxBelongsToLeftDomain)) {
+				}else if (!(branches.get(branches.size() -1).getMaxThreshold().getLimit() == maxDomainLimit 
+						&& branches.get(branches.size() -1).getMaxThreshold().belongsToLeft() == maxBelongsToLeftDomain)) {
 					throw new RuntimeException("Maximum limit of top variable domain doesn´t match with first maximun limit of last branch");
 				}
 				//Checkeing branch´s limits
-				ArrayList<TreeADDBranch> branches = treePotential.getBranches();
 				for (int i = 1; i < branches.size() ; i++) {
 					if (!(branches.get(i-1).getMaxThreshold().equals(branches.get(i).getMinThreshold()))) {
 						throw new RuntimeException("union of intervals must cover the whole range of the top variables");
@@ -780,7 +780,7 @@ public class PGMXWriter implements ProbNetWriter {
 			for (TreeADDBranch branch : treePotential.getBranches()) {
 				// Recursive writing of every branch in the treeADD
 				// structure
-				branchesElement.addContent(getBranchElement(branch, topVariable));
+				branchesElement.addContent(getBranchElement(branch, topVariable, probNet));
 			}
 			// Write var names of the table potential to the XML file
 			potentialElement.addContent(branchesElement);
@@ -1115,7 +1115,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param topVariable
 	 * @return
 	 */
-	private Element getBranchElement(TreeADDBranch branch, Variable topVariable) {
+	private Element getBranchElement(TreeADDBranch branch, Variable topVariable, ProbNet probNet) {
 		Element branchElement = new Element(XMLTags.BRANCH.toString());
 		// Read the branch element
 		
@@ -1163,7 +1163,13 @@ public class PGMXWriter implements ProbNetWriter {
 			
 			Potential potential = branch.getPotential();
 			Element potentialElement = new Element(XMLTags.POTENTIAL.toString());
-			getPotentialLabel(potential, potentialElement);//adds to potentialElement all related to it
+			PotentialType potentialType = getPotentialType(potential);
+			PotentialRole potentialRole = getPotentialRole(probNet, potential);
+			potentialElement.setAttribute(XMLAttributes.TYPE.toString(),
+					potentialType.toString());
+			potentialElement.setAttribute(XMLAttributes.ROLE.toString(),
+					potentialRole.toString());
+			getPotentialLabel(potential, potentialElement, probNet);//adds to potentialElement all related to it
 			branchElement.addContent(potentialElement);
 		
 		return branchElement;
