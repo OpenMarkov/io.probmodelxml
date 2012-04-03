@@ -699,7 +699,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 */
 	private void getPotentialLabel (Potential potential, Element potentialElement, ProbNet probNet) {
 		
-		switch (potential.getPotentialRole()) {
+		switch (getPotentialRole(probNet, potential)) {
 		case UTILITY:
 			Variable utilityVariable = potential.getUtilityVariable();
 			if (utilityVariable != null) {
@@ -716,7 +716,7 @@ public class PGMXWriter implements ProbNetWriter {
 			}
 		}
 		Element valuesElement = null;
-		switch (potential.getPotentialType()) {
+		switch (getPotentialType (potential)) {
 		case TABLE:
 			valuesElement = new Element(XMLTags.VALUES.toString())
 					.setText(getString(((TablePotential) potential).values));
