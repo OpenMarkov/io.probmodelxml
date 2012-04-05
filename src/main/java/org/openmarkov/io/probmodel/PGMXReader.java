@@ -906,7 +906,6 @@ public class PGMXReader implements ProbNetReader {
 
 		return variables;
 	}
-
 	/**
 	 * @author myebra
 	 * 
@@ -916,52 +915,45 @@ public class PGMXReader implements ProbNetReader {
 	 * @throws ParserException
 	 */
 	private ArrayList<TreeADDBranch> getPotentialBranches(Element xmlPotential,
-			ProbNet probNet, Variable topVariable) throws ParserException {
+	ProbNet probNet, Variable topVariable, ArrayList<Variable> parentVariables) throws ParserException {
 		// get branches
-		Element xmlRootBranches = xmlPotential.getChild(XMLTags.BRANCHES
-				.toString());
+		Element xmlRootBranches = xmlPotential.getChild(XMLTags.BRANCHES.toString());
 		ArrayList<TreeADDBranch> branches = new ArrayList<TreeADDBranch>();
 		// List of variables referenced in this potential
-		if (xmlRootBranches != null) {
-			List<Element> xmlBranches = xmlRootBranches.getChildren();
-			int numBranches = xmlBranches.size();
-			if (topVariable.getVariableType() == VariableType.FINITE_STATES
-					|| topVariable.getVariableType() == VariableType.DISCRETIZED) {
-				for (int i = 0; i < numBranches; i++) {
-					Element xmlbranch = xmlBranches.get(i);
-					ArrayList<State> states = getBrancheStates(xmlbranch,
-							topVariable);
-					Element xmlpotential = xmlbranch.getChild(XMLTags.POTENTIAL
-							.toString());
-					// Pool of names for those potentials declared in this net
-					HashMap<String, Node> mapPotentialRefs = new HashMap<String, Node>();
-					Potential potential = getPotential(xmlpotential, probNet,
-							mapPotentialRefs);
-					TreeADDBranch branch = new TreeADDBranch(states, potential,
-							topVariable);
-					branches.add(branch);
+				if (xmlRootBranches != null) {
+					List<Element> xmlBranches = xmlRootBranches.getChildren();
+					int numBranches = xmlBranches.size();
+					if (topVariable.getVariableType() == VariableType.FINITE_STATES || topVariable.getVariableType() == VariableType.DISCRETIZED) {
+						for (int i = 0; i < numBranches; i++) {
+							Element xmlbranch = xmlBranches.get(i);
+							ArrayList<State> states = getBrancheStates(xmlbranch, topVariable);
+							Element xmlpotential = xmlbranch.getChild(XMLTags.POTENTIAL
+									.toString());
+							// Pool of names for those potentials declared in this net
+							HashMap<String, Node> mapPotentialRefs = new HashMap<String, Node>();
+							Potential potential = getPotential(xmlpotential, probNet, mapPotentialRefs);
+							TreeADDBranch branch = new TreeADDBranch(states, potential, topVariable, parentVariables);
+							branches.add(branch);
+						}
+					}else if (topVariable.getVariableType() == VariableType.NUMERIC) {
+						for (int i = 0; i < numBranches; i++) {
+							Element xmlbranch = xmlBranches.get(i);
+							ArrayList<Threshold> thresholds = getThresholds(xmlbranch);
+							Threshold[] limits= {thresholds.get(0), thresholds.get(1)};
+							Element xmlpotential = xmlbranch.getChild(XMLTags.POTENTIAL
+									.toString());
+							// Pool of names for those potentials declared in this net
+							HashMap<String, Node> mapPotentialRefs = new HashMap<String, Node>();
+							Potential potential = getPotential(xmlpotential, probNet, mapPotentialRefs);
+							TreeADDBranch branch = new TreeADDBranch(limits, potential, topVariable, parentVariables);
+							branches.add(branch);
+						}
+					}
 				}
-			} else if (topVariable.getVariableType() == VariableType.NUMERIC) {
-				for (int i = 0; i < numBranches; i++) {
-					Element xmlbranch = xmlBranches.get(i);
-					ArrayList<Threshold> thresholds = getThresholds(xmlbranch);
-					Threshold[] limits = { thresholds.get(0), thresholds.get(1) };
-					Element xmlpotential = xmlbranch.getChild(XMLTags.POTENTIAL
-							.toString());
-					// Pool of names for those potentials declared in this net
-					HashMap<String, Node> mapPotentialRefs = new HashMap<String, Node>();
-					Potential potential = getPotential(xmlpotential, probNet,
-							mapPotentialRefs);
-					TreeADDBranch branch = new TreeADDBranch(limits, potential,
-							topVariable);
-					branches.add(branch);
-				}
-			}
-		}
 
 		return branches;
 	}
-
+	
 	/**
 	 * @author myebra
 	 * 
@@ -970,12 +962,11 @@ public class PGMXReader implements ProbNetReader {
 	 */
 	private ArrayList<Threshold> getThresholds(Element xmlBranch) {
 		ArrayList<Threshold> thresholds = new ArrayList<Threshold>();
-		Element xmlRootThresholds = xmlBranch.getChild(XMLTags.THRESHOLDS
-				.toString());
-		if (xmlRootThresholds != null) {
+		Element xmlRootThresholds = xmlBranch.getChild(XMLTags.THRESHOLDS.toString());
+		if (xmlRootThresholds!= null) {
 			List<Element> xmlThresholds = xmlRootThresholds.getChildren();
 			int numThresholds = xmlThresholds.size();
-			if (numThresholds != 2)
+			if ( numThresholds != 2)
 				try {
 					throw new ParserException(
 							"XMLReader exception: A branch can only have two thresholds");
@@ -985,10 +976,8 @@ public class PGMXReader implements ProbNetReader {
 				}
 			for (int i = 0; i < numThresholds; i++) {
 				Element xmlThreshold = xmlThresholds.get(i);
-				Float value = Float.parseFloat(xmlThreshold
-						.getAttributeValue(XMLAttributes.VALUE.toString()));
-				String belongsTo = xmlThreshold
-						.getAttributeValue(XMLAttributes.BELONGS_TO.toString());
+				Float value =  Float.parseFloat(xmlThreshold.getAttributeValue(XMLAttributes.VALUE.toString()));
+				String belongsTo = xmlThreshold.getAttributeValue(XMLAttributes.BELONGS_TO.toString());
 				boolean belongsToLeft = false;
 				if (belongsTo.equals("left")) {
 					belongsToLeft = true;
@@ -1001,7 +990,7 @@ public class PGMXReader implements ProbNetReader {
 		}
 		return thresholds;
 	}
-
+	
 	/**
 	 * author mayebra
 	 * 
@@ -1010,17 +999,15 @@ public class PGMXReader implements ProbNetReader {
 	 * @return
 	 * @throws ParserException
 	 */
-	private ArrayList<State> getBrancheStates(Element xmlBranch,
-			Variable topVariable) throws ParserException {
+	private ArrayList<State> getBrancheStates (Element xmlBranch, Variable topVariable) throws ParserException {
 		ArrayList<State> states = new ArrayList<State>();
 		Element xmlRootStates = xmlBranch.getChild(XMLTags.STATES.toString());
-		if (xmlRootStates != null) {
+		if (xmlRootStates!= null) {
 			List<Element> xmlStates = xmlRootStates.getChildren();
 			int numStates = xmlStates.size();
 			for (int i = 0; i < numStates; i++) {
 				Element xmlState = xmlStates.get(i);
-				String stateName = xmlState
-						.getAttributeValue(XMLAttributes.NAME.toString());
+				String stateName = xmlState.getAttributeValue(XMLAttributes.NAME.toString());
 				int stateIndex = -1;
 				try {
 					stateIndex = topVariable.getStateIndex(stateName);
@@ -1033,9 +1020,9 @@ public class PGMXReader implements ProbNetReader {
 		}
 		return states;
 	}
-
+	
 	/**
-	 * 
+	 *
 	 * @param xmlPotential
 	 * @param probNet
 	 * @param xmlRole
@@ -1291,6 +1278,30 @@ public class PGMXReader implements ProbNetReader {
 
 		return potential;
 	}
+	
+	/*private TreeADDPotential getTreeADDPotential(Element xmlPotential,
+			ProbNet probNet, PotentialRole xmlRole,
+			ArrayList<Variable> variables,
+			HashMap<String, Node> mapPotentialRefs) throws ParserException {
+		TreeADDPotential treePotential = null;
+		Variable utilityVariable = null;
+
+		// Read the PotentialRole: innerPotentials of this TreeADD must have the
+		// same PotentialRole
+		PotentialRole treeRole = null;
+		if (xmlRole == PotentialRole.UTILITY) {
+			treeRole = PotentialRole.UTILITY;
+		} else if (xmlRole == PotentialRole.CONDITIONAL_PROBABILITY) {
+			treeRole = PotentialRole.CONDITIONAL_PROBABILITY;
+		} else {
+			throw new ParserException("XMLReader exception: Potential role "
+					+ "not supported insided TreeADD potential");
+		}
+
+		switch (xmlRole) {
+		case UTILITY:
+			Element xmlUtility = xmlPotential.getChild(XMLTags.UTILITY_VARIABLE
+					.toString());
 
 	/*
 	 * private TreeADDPotential getTreeADDPotential(Element xmlPotential,
@@ -1419,8 +1430,7 @@ public class PGMXReader implements ProbNetReader {
 			Element xmlTopVariable = xmlPotential.getChild(XMLTags.TOP_VARIABLE
 					.toString());
 			if (xmlTopVariable != null) {
-				String topVariableName = xmlTopVariable
-						.getAttributeValue(XMLAttributes.NAME.toString());
+				String topVariableName = xmlTopVariable.getAttributeValue(XMLAttributes.NAME.toString());
 				try {
 					topVariable = probNet.getVariable(topVariableName);
 				} catch (ProbNodeNotFoundException e) {
@@ -1430,9 +1440,8 @@ public class PGMXReader implements ProbNetReader {
 			}
 
 			// Recursive reading of tree structure
-
-			ArrayList<TreeADDBranch> branches = getPotentialBranches(
-					xmlPotential, probNet, topVariable);
+			
+			ArrayList<TreeADDBranch> branches = getPotentialBranches(xmlPotential, probNet, topVariable, variables);
 			// Builds the tree potential from the graph
 			treePotential = new TreeADDPotential(variables, topVariable,
 					treeRole, branches);
