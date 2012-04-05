@@ -151,6 +151,7 @@ public class XMLWriterTest {
 					 assertEquals(((ProbNode)link1.getNode2().getObject()).getVariable().getName()
 							 ,((ProbNode)link2.getNode2().getObject()).getVariable().getName());
 					assertEquals(link1.hasRestrictions(),link2.hasRestrictions());
+					assertEquals(link1.hasRevealingConditions(),link2.hasRevealingConditions());
 					
 				}
 				
@@ -370,6 +371,7 @@ public class XMLWriterTest {
 						.equals(varA)) {
 					link.initializesRestrictionsPotential();
 					link.setCompatibilityValue(stateA[0], stateB[0], 0);
+					link.addRevealingState(stateA[0]);
 				}
 			}
 

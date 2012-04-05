@@ -425,6 +425,9 @@ public class PGMXWriter implements ProbNetWriter {
 				if (link.hasRestrictions()) {
 					getLinkRestriction(link, linkElement);
 				}
+				if (link.hasRevealingConditions()) {
+					getRevelationConditions(link,linkElement);
+				}
 				// linkElement.addContent(varaibleElement)
 				// TODO Write comment
 				// TODO Write label
@@ -434,6 +437,39 @@ public class PGMXWriter implements ProbNetWriter {
 			probNetElement.addContent(linksElement);
 		}
 	}
+	
+	/****
+ * Writes the revelation conditions for the link.
+ * 
+ * @param link
+ * @param linkElement
+ */
+private void getRevelationConditions(Link link, Element linkElement) {
+	ProbNode node = (ProbNode) link.getNode1().getObject();
+	VariableType varType = node.getVariable().getVariableType();
+	Element revelationConditions = new Element(
+			XMLTags.REVELATION_CONDITIONS.toString());
+	if (varType == VariableType.NUMERIC) {
+		ArrayList<PartitionedInterval> intervals = link
+				.getRevealingIntervals();
+		
+		
+		for (PartitionedInterval interval : intervals) {
+			Element intervalElement = new Element(XMLTags.THRESHOLD.toString());
+			//TODO: implement writing of intervals
+		}
+	} else {
+
+		ArrayList<State> states = link.getRevealingStates();
+		for (State state : states) {
+			Element stateElement = new Element(XMLTags.STATE.toString());
+			stateElement.setAttribute(XMLAttributes.NAME.toString(),
+					state.getName());
+			revelationConditions.addContent(stateElement);
+		}
+	}
+	linkElement.addContent(revelationConditions);
+}
 
 	/*****
 	 * Writes the link restriction
@@ -755,12 +791,12 @@ public class PGMXWriter implements ProbNetWriter {
 				//Checking limits of the domain interval
 				if (!(branches.get(0).getMinThreshold().getLimit() == minDomainLimit 
 						&& branches.get(0).getMinThreshold().belongsToLeft() == minBelongsToLeftDomain)) {
-					throw new RuntimeException("Minimum limit of top variable domain doesn´t match with first minimun limit of first branch");
+					throw new RuntimeException("Minimum limit of top variable domain doesnï¿½t match with first minimun limit of first branch");
 				}else if (!(branches.get(branches.size() -1).getMaxThreshold().getLimit() == maxDomainLimit 
 						&& branches.get(branches.size() -1).getMaxThreshold().belongsToLeft() == maxBelongsToLeftDomain)) {
-					throw new RuntimeException("Maximum limit of top variable domain doesn´t match with first maximun limit of last branch");
+					throw new RuntimeException("Maximum limit of top variable domain doesnï¿½t match with first maximun limit of last branch");
 				}
-				//Checkeing branch´s limits
+				//Checkeing branchï¿½s limits
 				for (int i = 1; i < branches.size() ; i++) {
 					if (!(branches.get(i-1).getMaxThreshold().equals(branches.get(i).getMinThreshold()))) {
 						throw new RuntimeException("union of intervals must cover the whole range of the top variables");

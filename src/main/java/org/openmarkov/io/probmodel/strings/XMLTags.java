@@ -60,6 +60,7 @@ public enum XMLTags implements Serializable {
 	VARIABLES("Variables"), 
 	PURPOSE("Purpose"),
 	RELEVANCE("Relevance"),
+	REVELATION_CONDITIONS("RevelationCondition"),
 	BRANCHES("Branches"),
 	UNCERTAIN_VALUES("UncertainValues"),
 	;
