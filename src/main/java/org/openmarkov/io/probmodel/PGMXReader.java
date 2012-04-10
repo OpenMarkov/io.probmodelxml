@@ -92,6 +92,7 @@ public class PGMXReader implements ProbNetReader {
 	protected static PGMXReader reader = null;
 
 	protected String version;
+	
 
 	// Constructor
 	/** Private constructor (singleton pattern) */
@@ -124,11 +125,13 @@ public class PGMXReader implements ProbNetReader {
 		FileInputStream file;
 		try {
 			file = new FileInputStream(netName);
+		
 		} catch (FileNotFoundException e) {
 			throw new ParserException("File " + netName + " not found.");
 		}
 		try {
 			document = builder.build(file);
+			
 		} catch (JDOMException e) {
 			throw new ParserException("Can not parse XML document " + netName
 					+ ".");
@@ -328,6 +331,7 @@ public class PGMXReader implements ProbNetReader {
 							states = getXMLStates(statesElement); // previously
 							// without null control
 						} else {
+							
 							throw new ParserException(
 									"Error en lectura de estados");
 						}
@@ -915,7 +919,7 @@ public class PGMXReader implements ProbNetReader {
 	 * @throws ParserException
 	 */
 	private ArrayList<TreeADDBranch> getPotentialBranches(Element xmlPotential,
-	ProbNet probNet, Variable topVariable, ArrayList<Variable> parentVariables) throws ParserException {
+	ProbNet probNet, Variable topVariable, ArrayList<Variable> parentVariables, PotentialRole xmlRole, Variable utilityVariable) throws ParserException {
 		// get branches
 		Element xmlRootBranches = xmlPotential.getChild(XMLTags.BRANCHES.toString());
 		ArrayList<TreeADDBranch> branches = new ArrayList<TreeADDBranch>();
@@ -931,7 +935,7 @@ public class PGMXReader implements ProbNetReader {
 									.toString());
 							// Pool of names for those potentials declared in this net
 							HashMap<String, Node> mapPotentialRefs = new HashMap<String, Node>();
-							Potential potential = getPotential(xmlpotential, probNet, mapPotentialRefs);
+							Potential potential = getBranchPotential(xmlpotential, probNet, xmlRole, mapPotentialRefs, utilityVariable);
 							TreeADDBranch branch = new TreeADDBranch(states, potential, topVariable, parentVariables);
 							branches.add(branch);
 						}
@@ -944,7 +948,7 @@ public class PGMXReader implements ProbNetReader {
 									.toString());
 							// Pool of names for those potentials declared in this net
 							HashMap<String, Node> mapPotentialRefs = new HashMap<String, Node>();
-							Potential potential = getPotential(xmlpotential, probNet, mapPotentialRefs);
+							Potential potential = getBranchPotential(xmlpotential, probNet, xmlRole, mapPotentialRefs, utilityVariable);
 							TreeADDBranch branch = new TreeADDBranch(limits, potential, topVariable, parentVariables);
 							branches.add(branch);
 						}
@@ -1063,6 +1067,18 @@ public class PGMXReader implements ProbNetReader {
 
 		return uniformPotential;
 	}
+	private UniformPotential getUniformPotentialBranch(Element xmlPotential,
+			ProbNet probNet, PotentialRole xmlRole,
+			ArrayList<Variable> variables, Variable utilityVariable) throws ParserException {
+		//Variable utilityVariable = null;
+		UniformPotential uniformPotential = new UniformPotential(variables,
+				xmlRole);
+
+		if (xmlRole == PotentialRole.UTILITY && utilityVariable != null ) {
+			uniformPotential.setUtilityVariable(utilityVariable);
+		}
+		return uniformPotential;
+	}
 
 	private ProductPotential getProductPotential(Element xmlPotential,
 			ProbNet probNet, PotentialRole xmlRole,
@@ -1103,6 +1119,8 @@ public class PGMXReader implements ProbNetReader {
 
 		return productPotential;
 	}
+	
+	
 
 	private TablePotential getTablePotential(Element xmlPotential,
 			ProbNet probNet, PotentialRole xmlRole,
@@ -1129,7 +1147,7 @@ public class PGMXReader implements ProbNetReader {
 				utilityVariable = probNode1.getVariable();
 			} else {
 				throw new ParserException(
-						"XMLReader exception: Potential type " + "undefined");
+						"XMLReader exception: Potential role " + "undefined");
 			}
 		case DECISION:
 		case CONDITIONAL_PROBABILITY:
@@ -1144,7 +1162,72 @@ public class PGMXReader implements ProbNetReader {
 			// 'CONDITIONAL_PROBABILITY' role too.
 			tablePotential = new TablePotential(variables,
 					PotentialRole.getEnumMember(xmlRole.toString()), table);
-			tablePotential.setUtilityVariable(utilityVariable);
+			//if (utilityVariable != null){//it may be null if this table potential is a  branch potential
+				tablePotential.setUtilityVariable(utilityVariable);
+			//}
+
+			Element xmlRootUncertainValues = xmlPotential
+					.getChild(XMLTags.UNCERTAIN_VALUES.toString());
+			if (xmlRootUncertainValues != null) {
+				tablePotential
+						.setUncertainTable(getUncertainValues(xmlRootUncertainValues));
+			}
+
+			break;
+
+		case JOINT_PROBABILITY:
+			break;
+		case POLICY:
+			break;
+		case LINK_RESTRICTION:
+			xmlRootTable = xmlPotential.getChild(XMLTags.VALUES.toString());
+			sValues = xmlRootTable.getTextNormalize().split(" ");
+			table = parseDoubles(sValues);
+			// Is this correct? This way, utility tables will have
+			// 'CONDITIONAL_PROBABILITY' role too.
+			tablePotential = new TablePotential(variables,
+					PotentialRole.getEnumMember(xmlRole.toString()), table);
+			break;
+		}
+
+		return tablePotential;
+	}
+	/**
+	 * TablePotential branches
+	 * @param xmlPotential
+	 * @param probNet
+	 * @param xmlRole
+	 * @param variables
+	 * @param utilityVariable
+	 * @return
+	 * @throws ParserException
+	 */
+	private TablePotential getTablePotentialBranch(Element xmlPotential,
+			ProbNet probNet, PotentialRole xmlRole,
+			ArrayList<Variable> variables, Variable utilityVariable) throws ParserException {
+		TablePotential tablePotential = null;
+		//Variable utilityVariable = null;
+
+		switch (xmlRole) {
+		case UTILITY:
+			//no tag for utility variable when is a table potential in a treeADD branch
+			//no break common code in conditional probability
+		case DECISION:
+		case CONDITIONAL_PROBABILITY:
+			// get table
+			Element xmlRootTable = xmlPotential.getChild(XMLTags.VALUES
+					.toString());
+			String[] sValues = xmlRootTable.getTextNormalize().split(" ");
+
+			double[] table = parseDoubles(sValues);
+
+			// Is this correct? This way, utility tables will have
+			// 'CONDITIONAL_PROBABILITY' role too.
+			tablePotential = new TablePotential(variables,
+					PotentialRole.getEnumMember(xmlRole.toString()), table);
+			if (xmlRole == PotentialRole.UTILITY && utilityVariable != null){// it is null only when it is not utility role
+				tablePotential.setUtilityVariable(utilityVariable);
+			}
 
 			Element xmlRootUncertainValues = xmlPotential
 					.getChild(XMLTags.UNCERTAIN_VALUES.toString());
@@ -1278,6 +1361,70 @@ public class PGMXReader implements ProbNetReader {
 
 		return potential;
 	}
+	/**
+	 * Get Branch potential, the main difference with other potentials in the probNet
+	 * is that inherit potential role from treeADD parent
+	 * @param xmlPotential
+	 * @param probNet
+	 * @param role
+	 * @param mapPotentialRefs
+	 * @return
+	 * @throws ParserException
+	 */
+	
+	private Potential getBranchPotential(Element xmlPotential, ProbNet probNet, PotentialRole role,
+			HashMap<String, Node> mapPotentialRefs, Variable utilityVariable) throws ParserException {
+		Potential potential = null;
+		// get type and role of potential
+		String sXmlPotentialType = xmlPotential
+				.getAttributeValue(XMLAttributes.TYPE.toString());
+		
+		PotentialType xmlType = PotentialType.getEnumMember(sXmlPotentialType);
+		
+		ArrayList<Variable> variables = getReferencedVariables(xmlPotential,
+				probNet);
+
+		switch (xmlType) {
+		case UNIFORM:
+			potential = getUniformPotentialBranch(xmlPotential, probNet, role,
+					variables, utilityVariable);
+			break;
+		case TABLE:
+			potential = getTablePotentialBranch(xmlPotential, probNet, role,
+					variables, utilityVariable);
+			break;
+		case TREE_ADD:
+			potential = getTreeADDPotentialBranch(xmlPotential, probNet, role,
+					variables, mapPotentialRefs, utilityVariable);
+			break;
+		case CYCLE_LENGTH_SHIFT:
+			potential = getCycleLengthShiftPotential(xmlPotential, probNet,
+					role, variables);
+			break;
+		case SAME_AS_PREVIOUS:
+			potential = getSameAsPrevious(xmlPotential, probNet, role,
+					variables);
+			break;
+		case SUM:
+			potential = getSumPotential(xmlPotential, probNet, role,
+					variables);
+			break;
+		case PRODUCT:
+			potential = getProductPotential(xmlPotential, probNet, role,
+					variables);
+			break;
+		case ICIMODEL:
+			potential = getICIPotential(xmlPotential, probNet, role,
+					variables);
+			break;
+		default:
+			throw new ParserException("XMLReader exception: Potential type "
+					+ xmlType.toString() + " not supported");
+		}
+
+		return potential;
+	}
+	
 	
 	/*private TreeADDPotential getTreeADDPotential(Element xmlPotential,
 			ProbNet probNet, PotentialRole xmlRole,
@@ -1424,6 +1571,28 @@ public class PGMXReader implements ProbNetReader {
 				}
 				utilityVariable = probNode1.getVariable();
 			}
+			
+			Element xmlTopVariableUtility = xmlPotential.getChild(XMLTags.TOP_VARIABLE
+					.toString());
+			if (xmlTopVariableUtility != null) {
+				String topVariableName = xmlTopVariableUtility.getAttributeValue(XMLAttributes.NAME.toString());
+				try {
+					topVariable = probNet.getVariable(topVariableName);
+				} catch (ProbNodeNotFoundException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+			}
+
+			// Recursive reading of tree structure
+			
+			ArrayList<TreeADDBranch> branchesUtility = getPotentialBranches(xmlPotential, probNet, topVariable, variables, xmlRole, utilityVariable );
+			// Builds the tree potential from the graph
+			treePotential = new TreeADDPotential(variables, topVariable,
+					treeRole, branchesUtility);
+			treePotential.setUtilityVariable (utilityVariable);
+
+			break;
 
 			// No break added: both cases shared the following code
 		case CONDITIONAL_PROBABILITY:
@@ -1441,7 +1610,7 @@ public class PGMXReader implements ProbNetReader {
 
 			// Recursive reading of tree structure
 			
-			ArrayList<TreeADDBranch> branches = getPotentialBranches(xmlPotential, probNet, topVariable, variables);
+			ArrayList<TreeADDBranch> branches = getPotentialBranches(xmlPotential, probNet, topVariable, variables, xmlRole, utilityVariable);
 			// Builds the tree potential from the graph
 			treePotential = new TreeADDPotential(variables, topVariable,
 					treeRole, branches);
@@ -1455,6 +1624,82 @@ public class PGMXReader implements ProbNetReader {
 
 		return treePotential;
 	}
+	private TreeADDPotential getTreeADDPotentialBranch(Element xmlPotential,
+			ProbNet probNet, PotentialRole xmlRole,
+			ArrayList<Variable> variables,
+			HashMap<String, Node> mapPotentialRefs, Variable utilityVariable) throws ParserException {
+		TreeADDPotential treePotential = null;
+		//Variable utilityVariable = null;
+		Variable topVariable = null;
+
+		// Read the PotentialRole: innerPotentials of this TreeADD must have the
+		// same PotentialRole
+		PotentialRole treeRole = null;
+		if (xmlRole == PotentialRole.UTILITY) {
+			treeRole = PotentialRole.UTILITY;
+		} else if (xmlRole == PotentialRole.CONDITIONAL_PROBABILITY) {
+			treeRole = PotentialRole.CONDITIONAL_PROBABILITY;
+		} else {
+			throw new ParserException("XMLReader exception: Potential role "
+					+ "not supported insided TreeADD potential");
+		}
+
+		switch (xmlRole) {
+		case UTILITY:
+			
+			Element xmlTopVariableUtility = xmlPotential.getChild(XMLTags.TOP_VARIABLE
+					.toString());
+			if (xmlTopVariableUtility != null) {
+				String topVariableName = xmlTopVariableUtility.getAttributeValue(XMLAttributes.NAME.toString());
+				try {
+					topVariable = probNet.getVariable(topVariableName);
+				} catch (ProbNodeNotFoundException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+			}
+
+			// Recursive reading of tree structure
+			
+			ArrayList<TreeADDBranch> branchesUtility = getPotentialBranches(xmlPotential, probNet, topVariable, variables, xmlRole, utilityVariable );
+			// Builds the tree potential from the graph
+			treePotential = new TreeADDPotential(variables, topVariable,
+					treeRole, branchesUtility);
+			treePotential.setUtilityVariable (utilityVariable);
+
+			break;
+
+			// No break added: both cases shared the following code
+		case CONDITIONAL_PROBABILITY:
+			Element xmlTopVariable = xmlPotential.getChild(XMLTags.TOP_VARIABLE
+					.toString());
+			if (xmlTopVariable != null) {
+				String topVariableName = xmlTopVariable.getAttributeValue(XMLAttributes.NAME.toString());
+				try {
+					topVariable = probNet.getVariable(topVariableName);
+				} catch (ProbNodeNotFoundException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+			}
+
+			// Recursive reading of tree structure
+			
+			ArrayList<TreeADDBranch> branches = getPotentialBranches(xmlPotential, probNet, topVariable, variables, xmlRole, utilityVariable);
+			// Builds the tree potential from the graph
+			treePotential = new TreeADDPotential(variables, topVariable,
+					treeRole, branches);
+
+			break;
+
+		default:
+			throw new ParserException(
+					"XMLReader exception: Potential type not supported in ADD/TREEs");
+		}
+
+		return treePotential;
+	}
+
 
 	/**
 	 * Creates an instance of ICIPotential given an XML node

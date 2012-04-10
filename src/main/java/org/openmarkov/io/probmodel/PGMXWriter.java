@@ -738,6 +738,7 @@ private void getRevelationConditions(Link link, Element linkElement) {
 		switch (getPotentialRole(probNet, potential)) {
 		case UTILITY:
 			Variable utilityVariable = potential.getUtilityVariable();
+			//it could be null in Branches´ potentials
 			if (utilityVariable != null) {
 				Element utilityElement = new Element(
 						XMLTags.UTILITY_VARIABLE.toString());
@@ -796,7 +797,7 @@ private void getRevelationConditions(Link link, Element linkElement) {
 						&& branches.get(branches.size() -1).getMaxThreshold().belongsToLeft() == maxBelongsToLeftDomain)) {
 					throw new RuntimeException("Maximum limit of top variable domain doesnï¿½t match with first maximun limit of last branch");
 				}
-				//Checkeing branchï¿½s limits
+				//Checkeing branch limits
 				for (int i = 1; i < branches.size() ; i++) {
 					if (!(branches.get(i-1).getMaxThreshold().equals(branches.get(i).getMinThreshold()))) {
 						throw new RuntimeException("union of intervals must cover the whole range of the top variables");
@@ -1200,11 +1201,11 @@ private void getRevelationConditions(Link link, Element linkElement) {
 			Potential potential = branch.getPotential();
 			Element potentialElement = new Element(XMLTags.POTENTIAL.toString());
 			PotentialType potentialType = getPotentialType(potential);
-			PotentialRole potentialRole = getPotentialRole(probNet, potential);
+			//PotentialRole potentialRole = getPotentialRole(probNet, potential);
 			potentialElement.setAttribute(XMLAttributes.TYPE.toString(),
 					potentialType.toString());
-			potentialElement.setAttribute(XMLAttributes.ROLE.toString(),
-					potentialRole.toString());
+			//potentialElement.setAttribute(XMLAttributes.ROLE.toString(),
+					//potentialRole.toString());
 			getPotentialLabel(potential, potentialElement, probNet);//adds to potentialElement all related to it
 			branchElement.addContent(potentialElement);
 		
