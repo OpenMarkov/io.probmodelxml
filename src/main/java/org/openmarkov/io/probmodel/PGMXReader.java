@@ -880,6 +880,7 @@ public class PGMXReader implements ProbNetReader {
 		// get variables
 		Element xmlRootVariables = xmlPotential.getChild(XMLTags.VARIABLES
 				.toString());
+		
 
 		ArrayList<Variable> variables = new ArrayList<Variable>();
 
@@ -935,8 +936,13 @@ public class PGMXReader implements ProbNetReader {
 									.toString());
 							// Pool of names for those potentials declared in this net
 							HashMap<String, Node> mapPotentialRefs = new HashMap<String, Node>();
-							Potential potential = getBranchPotential(xmlpotential, probNet, xmlRole, mapPotentialRefs, utilityVariable);
+							//variables for nested tree in a branch
+							ArrayList<Variable> nestTreeVariables = (ArrayList<Variable>) parentVariables.clone();
+							nestTreeVariables.remove(topVariable);
+							Potential potential = getBranchPotential(xmlpotential, probNet, xmlRole, mapPotentialRefs, utilityVariable, nestTreeVariables);
+							
 							TreeADDBranch branch = new TreeADDBranch(states, potential, topVariable, parentVariables);
+							
 							branches.add(branch);
 						}
 					}else if (topVariable.getVariableType() == VariableType.NUMERIC) {
@@ -948,7 +954,10 @@ public class PGMXReader implements ProbNetReader {
 									.toString());
 							// Pool of names for those potentials declared in this net
 							HashMap<String, Node> mapPotentialRefs = new HashMap<String, Node>();
-							Potential potential = getBranchPotential(xmlpotential, probNet, xmlRole, mapPotentialRefs, utilityVariable);
+							//variables for nested tree in a branch
+							ArrayList<Variable> nestTreeVariables = (ArrayList<Variable>) parentVariables.clone();
+							nestTreeVariables.remove(topVariable);
+							Potential potential = getBranchPotential(xmlpotential, probNet, xmlRole, mapPotentialRefs, utilityVariable, parentVariables);
 							TreeADDBranch branch = new TreeADDBranch(limits, potential, topVariable, parentVariables);
 							branches.add(branch);
 						}
@@ -1221,8 +1230,6 @@ public class PGMXReader implements ProbNetReader {
 
 			double[] table = parseDoubles(sValues);
 
-			// Is this correct? This way, utility tables will have
-			// 'CONDITIONAL_PROBABILITY' role too.
 			tablePotential = new TablePotential(variables,
 					PotentialRole.getEnumMember(xmlRole.toString()), table);
 			if (xmlRole == PotentialRole.UTILITY && utilityVariable != null){// it is null only when it is not utility role
@@ -1373,7 +1380,7 @@ public class PGMXReader implements ProbNetReader {
 	 */
 	
 	private Potential getBranchPotential(Element xmlPotential, ProbNet probNet, PotentialRole role,
-			HashMap<String, Node> mapPotentialRefs, Variable utilityVariable) throws ParserException {
+			HashMap<String, Node> mapPotentialRefs, Variable utilityVariable, ArrayList<Variable> parentVariables) throws ParserException {
 		Potential potential = null;
 		// get type and role of potential
 		String sXmlPotentialType = xmlPotential
@@ -1383,7 +1390,7 @@ public class PGMXReader implements ProbNetReader {
 		
 		ArrayList<Variable> variables = getReferencedVariables(xmlPotential,
 				probNet);
-
+		
 		switch (xmlType) {
 		case UNIFORM:
 			potential = getUniformPotentialBranch(xmlPotential, probNet, role,
@@ -1394,8 +1401,9 @@ public class PGMXReader implements ProbNetReader {
 					variables, utilityVariable);
 			break;
 		case TREE_ADD:
+			
 			potential = getTreeADDPotentialBranch(xmlPotential, probNet, role,
-					variables, mapPotentialRefs, utilityVariable);
+					parentVariables, mapPotentialRefs, utilityVariable);
 			break;
 		case CYCLE_LENGTH_SHIFT:
 			potential = getCycleLengthShiftPotential(xmlPotential, probNet,
