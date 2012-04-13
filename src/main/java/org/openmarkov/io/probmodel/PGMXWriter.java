@@ -762,8 +762,11 @@ private void getRevelationConditions(Link link, Element linkElement) {
 		case PRODUCT:
 		case SUM:
 		case UNIFORM:
+			//common code for table and uniform, there is no break in table
 			ArrayList<Variable> potentialVariables = potential.getVariables();
-			setXMLVariables(potentialVariables, potentialElement);
+			if (potentialVariables.size() != 0) {
+				setXMLVariables(potentialVariables, potentialElement);
+			}
 			if (valuesElement != null) {
 				// Write table values to the XML file
 				potentialElement.addContent(valuesElement);
@@ -888,6 +891,54 @@ private void getRevelationConditions(Link link, Element linkElement) {
 			potentialElement.addContent(subpotentialsElement);
 			break;
 		}
+	}
+	
+	private void getSubtreePotentialLabel (Potential potential, Element potentialElement, ProbNet probNet){
+		TreeADDPotential treePotential = (TreeADDPotential) potential;
+		// Get the root node of the TreeADD
+		Variable topVariable = treePotential.getTopVariable();
+		// union of intervals must cover the whole range of the
+		// numeric variable
+		if (topVariable.getVariableType() == VariableType.NUMERIC) {
+			Float minDomainLimit = (float) topVariable.getPartitionedInterval().getMin();
+			Float maxDomainLimit = (float) topVariable.getPartitionedInterval().getMax();
+			boolean isLeftClosed = topVariable.getPartitionedInterval().isLeftClosed(); // true -> [) 
+			boolean isRightClosed = topVariable.getPartitionedInterval().isRightClosed();
+			boolean minBelongsToLeftDomain = !isLeftClosed;
+			boolean maxBelongsToLeftDomain = isRightClosed;
+			ArrayList<TreeADDBranch> branches = treePotential.getBranches();
+			//Checking limits of the domain interval
+			if (!(branches.get(0).getMinThreshold().getLimit() == minDomainLimit 
+					&& branches.get(0).getMinThreshold().belongsToLeft() == minBelongsToLeftDomain)) {
+				throw new RuntimeException("Minimum limit of top variable domain doesn�t match with first minimun limit of first branch");
+			}else if (!(branches.get(branches.size() -1).getMaxThreshold().getLimit() == maxDomainLimit 
+					&& branches.get(branches.size() -1).getMaxThreshold().belongsToLeft() == maxBelongsToLeftDomain)) {
+				throw new RuntimeException("Maximum limit of top variable domain doesn�t match with first maximun limit of last branch");
+			}
+			//Checkeing branch limits
+			for (int i = 1; i < branches.size() ; i++) {
+				if (!(branches.get(i-1).getMaxThreshold().equals(branches.get(i).getMinThreshold()))) {
+					throw new RuntimeException("union of intervals must cover the whole range of the top variables");
+				}
+			}
+		}
+		//setXMLVariables(treePotential.getVariables(), potentialElement);
+		// Write the variable of the root node as the top variable of
+		// the
+		// potential
+		Element topVarElement = new Element(XMLTags.TOP_VARIABLE.toString());
+		topVarElement.setAttribute(XMLAttributes.NAME.toString(),
+				topVariable.getName());
+		potentialElement.addContent(topVarElement);
+		// Branches of the topVariable
+		Element branchesElement = new Element(XMLTags.BRANCHES.toString());
+		for (TreeADDBranch branch : treePotential.getBranches()) {
+			// Recursive writing of every branch in the treeADD
+			// structure
+			branchesElement.addContent(getBranchElement(branch, topVariable, probNet));
+		}
+		// Write var names of the table potential to the XML file
+		potentialElement.addContent(branchesElement);
 	}
 	/**
 	 * 
@@ -1201,12 +1252,18 @@ private void getRevelationConditions(Link link, Element linkElement) {
 			Potential potential = branch.getPotential();
 			Element potentialElement = new Element(XMLTags.POTENTIAL.toString());
 			PotentialType potentialType = getPotentialType(potential);
+			//In trees potential role is assumed to be the same as the tree role potential 
+			//so it is not necessary to indicate
 			//PotentialRole potentialRole = getPotentialRole(probNet, potential);
 			potentialElement.setAttribute(XMLAttributes.TYPE.toString(),
 					potentialType.toString());
 			//potentialElement.setAttribute(XMLAttributes.ROLE.toString(),
 					//potentialRole.toString());
-			getPotentialLabel(potential, potentialElement, probNet);//adds to potentialElement all related to it
+			if (!(potential instanceof TreeADDPotential)) {
+				getPotentialLabel(potential, potentialElement, probNet);//adds to potentialElement all related to it
+			} else if (potential instanceof TreeADDPotential) { // subtrees are treated different only shows top Variable tag
+				getSubtreePotentialLabel (potential, potentialElement, probNet);
+			}
 			branchElement.addContent(potentialElement);
 		
 		return branchElement;
