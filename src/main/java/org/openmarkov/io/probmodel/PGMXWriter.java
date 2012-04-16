@@ -80,7 +80,7 @@ public class PGMXWriter implements ProbNetWriter {
 	/**
 	 * The version format
 	 */
-	private static String FORMAT_VERSION_NUMBER = "0.1.0";
+	private static String FORMAT_VERSION_NUMBER = "0.2.0";
 
 	// Methods
 	/**
