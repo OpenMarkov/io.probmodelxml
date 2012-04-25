@@ -45,7 +45,7 @@ public class XMLWriterTest {
 
     private String rootPath;
     
-	private String networkTestName = "HPV-model-0.1.0.pgmx";
+	private String networkTestName = "HPV-model-0.2.0.pgmx";
 
 	@Before
     public void setUp() throws Exception {
@@ -83,14 +83,13 @@ public class XMLWriterTest {
 	
 	@Test
 	public void readHPVNetwork() { 
-		String testFile = "HPV-model-0.1.0.pgmx";
 		ProbNet probNet;
 		try {
-			String pathAndName = rootPath + testFile;
+			String pathAndName = rootPath + networkTestName;
 			probNet = PGMXReader.getUniqueInstance().loadProbNet(pathAndName).getProbNet ();
 			assertNotNull(probNet);
 			PGMXWriter.getUniqueInstance().
-					writeProbNet(rootPath +  "/test-HPV-model-0.1.0.pgmx", probNet);
+					writeProbNet(rootPath +  "/test-" + networkTestName, probNet);
 		} catch (ParserException e) {
 			fail("Parser exception: " + e.getLocalizedMessage());
 		} catch (WriterException e) {

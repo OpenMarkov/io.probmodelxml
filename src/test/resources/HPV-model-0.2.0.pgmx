@@ -667,10 +667,10 @@
         <TopVariable name="Age [0]" />
         <Branches>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="10.0" belongsTo="right" />
               <Threshold value="15.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Infection 16-18 [0]" />
@@ -679,10 +679,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="15.0" belongsTo="right" />
               <Threshold value="20.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Infection 16-18 [0]" />
@@ -691,10 +691,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="20.0" belongsTo="right" />
               <Threshold value="25.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Infection 16-18 [0]" />
@@ -703,10 +703,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="25.0" belongsTo="right" />
               <Threshold value="30.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Infection 16-18 [0]" />
@@ -715,10 +715,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="30.0" belongsTo="right" />
               <Threshold value="Infinity" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Infection 16-18 [0]" />
@@ -763,10 +763,10 @@
               <TopVariable name="Age [0]" />
               <Branches>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="10.0" belongsTo="right" />
                     <Threshold value="15.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -775,10 +775,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="15.0" belongsTo="right" />
                     <Threshold value="30.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -787,10 +787,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="30.0" belongsTo="right" />
                     <Threshold value="40.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -799,10 +799,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="40.0" belongsTo="right" />
                     <Threshold value="50.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -811,10 +811,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="50.0" belongsTo="right" />
                     <Threshold value="60.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -823,10 +823,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="60.0" belongsTo="right" />
                     <Threshold value="70.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -835,10 +835,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="70.0" belongsTo="right" />
                     <Threshold value="Infinity" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -855,10 +855,10 @@
               <TopVariable name="Age [0]" />
               <Branches>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="10.0" belongsTo="right" />
                     <Threshold value="15.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -867,10 +867,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="15.0" belongsTo="right" />
                     <Threshold value="30.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -879,10 +879,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="30.0" belongsTo="right" />
                     <Threshold value="40.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -891,10 +891,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="40.0" belongsTo="right" />
                     <Threshold value="50.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -903,10 +903,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="50.0" belongsTo="right" />
                     <Threshold value="60.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -915,10 +915,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="60.0" belongsTo="right" />
                     <Threshold value="70.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -927,10 +927,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="70.0" belongsTo="right" />
                     <Threshold value="Infinity" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -947,10 +947,10 @@
               <TopVariable name="Age [0]" />
               <Branches>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="10.0" belongsTo="right" />
                     <Threshold value="15.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -959,10 +959,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="15.0" belongsTo="right" />
                     <Threshold value="30.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -971,10 +971,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="30.0" belongsTo="right" />
                     <Threshold value="40.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -983,10 +983,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="40.0" belongsTo="right" />
                     <Threshold value="50.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -995,10 +995,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="50.0" belongsTo="right" />
                     <Threshold value="60.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -1007,10 +1007,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="60.0" belongsTo="right" />
                     <Threshold value="70.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -1019,10 +1019,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="70.0" belongsTo="right" />
                     <Threshold value="Infinity" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Death CC [0]" />
@@ -1043,10 +1043,10 @@
         <TopVariable name="Age [0]" />
         <Branches>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="10.0" belongsTo="right" />
               <Threshold value="15.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1055,10 +1055,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="15.0" belongsTo="right" />
               <Threshold value="20.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1067,10 +1067,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="20.0" belongsTo="right" />
               <Threshold value="25.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1079,10 +1079,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="25.0" belongsTo="right" />
               <Threshold value="30.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1091,10 +1091,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="30.0" belongsTo="right" />
               <Threshold value="35.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1103,10 +1103,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="35.0" belongsTo="right" />
               <Threshold value="40.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1115,10 +1115,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="40.0" belongsTo="right" />
               <Threshold value="45.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1127,10 +1127,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="45.0" belongsTo="right" />
               <Threshold value="50.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1139,10 +1139,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="50.0" belongsTo="right" />
               <Threshold value="55.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1151,10 +1151,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="55.0" belongsTo="right" />
               <Threshold value="60.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1163,10 +1163,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="60.0" belongsTo="right" />
               <Threshold value="65.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1175,10 +1175,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="65.0" belongsTo="right" />
               <Threshold value="70.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1187,10 +1187,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="70.0" belongsTo="right" />
               <Threshold value="75.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1199,10 +1199,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="75.0" belongsTo="right" />
               <Threshold value="80.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1211,10 +1211,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="80.0" belongsTo="right" />
               <Threshold value="85.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1223,10 +1223,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="85.0" belongsTo="right" />
               <Threshold value="90.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1235,10 +1235,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="90.0" belongsTo="right" />
               <Threshold value="95.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1247,10 +1247,10 @@
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="95.0" belongsTo="right" />
               <Threshold value="Infinity" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Variables>
                 <Variable name="Death OC [0]" />
@@ -1312,10 +1312,10 @@
               <TopVariable name="Age [0]" />
               <Branches>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="10.0" belongsTo="right" />
                     <Threshold value="20.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Screening [0]" />
@@ -1324,10 +1324,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="20.0" belongsTo="right" />
                     <Threshold value="25.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Screening [0]" />
@@ -1336,10 +1336,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="25.0" belongsTo="right" />
                     <Threshold value="35.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Screening [0]" />
@@ -1348,10 +1348,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="35.0" belongsTo="right" />
                     <Threshold value="45.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Screening [0]" />
@@ -1360,10 +1360,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="45.0" belongsTo="right" />
                     <Threshold value="55.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Screening [0]" />
@@ -1372,10 +1372,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="55.0" belongsTo="right" />
                     <Threshold value="65.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Screening [0]" />
@@ -1384,10 +1384,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="65.0" belongsTo="right" />
                     <Threshold value="75.0" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Screening [0]" />
@@ -1396,10 +1396,10 @@
                   </Potential>
                 </Branch>
                 <Branch>
-                  <Interval>
+                  <Thresholds>
                     <Threshold value="75.0" belongsTo="right" />
                     <Threshold value="Infinity" belongsTo="right" />
-                  </Interval>
+                  </Thresholds>
                   <Potential type="Table">
                     <Variables>
                       <Variable name="Screening [0]" />
@@ -2261,68 +2261,68 @@
         <TopVariable name="Age [0]" />
         <Branches>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="10.0" belongsTo="right" />
               <Threshold value="20.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Values>0.93</Values>
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="20.0" belongsTo="right" />
               <Threshold value="35.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Values>0.91</Values>
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="35.0" belongsTo="right" />
               <Threshold value="45.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Values>0.89</Values>
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="45.0" belongsTo="right" />
               <Threshold value="55.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Values>0.86</Values>
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="55.0" belongsTo="right" />
               <Threshold value="65.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Values>0.8</Values>
             </Potential>
           </Branch>
           <Branch>
-            <Interval>
+            <Thresholds>
               <Threshold value="65.0" belongsTo="right" />
               <Threshold value="75.0" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Values>0.78</Values>
             </Potential>
           </Branch>
-          <Branch>
-            <Interval>
+         <Branch>
+            <Thresholds>
               <Threshold value="75.0" belongsTo="right" />
               <Threshold value="Infinity" belongsTo="right" />
-            </Interval>
+            </Thresholds>
             <Potential type="Table">
               <Values>0.7</Values>
             </Potential>
-          </Branch>
+          </Branch> 
         </Branches>
       </Potential>
       <Potential type="Tree/ADD" role="utility">
