@@ -14,6 +14,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.io.File;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -42,23 +43,27 @@ import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 
 public class XMLWriterTest {
 
-    private String rootPath = "";
+    private String rootPath;
     
-    @Before
+	private String networkTestName = "HPV-model-0.1.0.pgmx";
+
+	@Before
     public void setUp() throws Exception {
-        rootPath = getClass().getClassLoader ().getResource (".").getPath ();
+    	URL url = getClass().getClassLoader ().getResource (networkTestName);
+		File file = new File(url.getPath());
+		String absolutePath = file.getAbsolutePath();
+		rootPath = absolutePath.substring(0, absolutePath.length() - networkTestName.length());
     }
-    
     
 	@Test
 	public void readWriteNetwork() {
-		ProbNet trivialNetWritten = createTrivialNet();
+		ProbNet trivialNet = createTrivialNet();
 		
 		// Write test network
 		PGMXWriter writer = PGMXWriter.getUniqueInstance();
 		String testNetworkName =  rootPath +  "/test.pgmx";
 		try {
-			writer.writeProbNet(testNetworkName, trivialNetWritten);
+			writer.writeProbNet(testNetworkName, trivialNet);
 		} catch (WriterException e) {
 			fail("Can not write network.");
 		}
@@ -73,7 +78,7 @@ public class XMLWriterTest {
 		}
 		
 		// Compare both networks
-		compareNetworks(trivialNetWritten, trivialNetRead);
+		compareNetworks(trivialNet, trivialNetRead);
 	}
 	
 	@Test
@@ -81,8 +86,8 @@ public class XMLWriterTest {
 		String testFile = "HPV-model-0.1.0.pgmx";
 		ProbNet probNet;
 		try {
-			URL url = this.getClass().getClassLoader().getResource(testFile);
-			probNet = PGMXReader.getUniqueInstance().loadProbNet(url.getFile()).getProbNet ();
+			String pathAndName = rootPath + testFile;
+			probNet = PGMXReader.getUniqueInstance().loadProbNet(pathAndName).getProbNet ();
 			assertNotNull(probNet);
 			PGMXWriter.getUniqueInstance().
 					writeProbNet(rootPath +  "/test-HPV-model-0.1.0.pgmx", probNet);

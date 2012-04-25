@@ -207,28 +207,31 @@ public class PGMXWriter implements ProbNetWriter {
 	}
 
 	private void getAdditionalConstraints(ProbNet probNet,
-			Element probNetElement, Element constraintsElement) {
-		ArrayList<PNConstraint> constraints = probNet.getConstraints();
-		if (constraints.size() > 1) {
-			for (int i = 1; i < constraints.size(); i++) {
-				// TODO To implement the getArguments method in constraints
-				/*
-				 * if (constraints.get(i).getArguments() != null){ close =
-				 * false; }
-				 */
-				constraintsElement.addContent(new Element(XMLTags.CONSTRAINT
-						.toString()).setAttribute(
-						XMLAttributes.NAME.toString(), constraints.get(i)
-								.toString()));
-				// To be extended here when the arguments of the restrictions
-				// are available
-				// TODO Eliminar XMLBasicConstraints y XMLCompoundConstraints
-				// TODO revisar que el toString de cada constraint sea correcto
-			}
-			probNetElement.addContent(constraintsElement);
-		}
-	}
-
+            Element probNetElement, Element constraintsElement) {
+        ArrayList<PNConstraint> constraints = probNet.getAdditionalConstraints();
+        NetworkType networkType = probNet.getNetworkType();
+        if (constraints.size() > 1) {
+            for (int i = 1; i < constraints.size(); i++) {
+                // TODO To implement the getArguments method in constraints
+                /*
+                 * if (constraints.get(i).getArguments() != null){ close =
+                 * false; }
+                 */
+                PNConstraint constraint = constraints.get(i);
+                if (!networkType.isApplicableConstraint(constraint)) {
+                    constraintsElement.addContent(new Element(XMLTags.CONSTRAINT
+                            .toString()).setAttribute(
+                                    XMLAttributes.NAME.toString(), constraint.toString()));
+                }
+                // To be extended here when the arguments of the restrictions
+                // are available
+                // TODO Eliminar XMLBasicConstraints y XMLCompoundConstraints
+                // TODO revisar que el toString de cada constraint sea correcto
+            }
+            probNetElement.addContent(constraintsElement);
+        }
+    }
+	
 	private void getProbNetComment(ProbNet probNet, Element probNetElement,
 			Element commentElement) {
 		if (!probNet.getComment().isEmpty()) {
@@ -738,7 +741,7 @@ private void getRevelationConditions(Link link, Element linkElement) {
 		switch (getPotentialRole(probNet, potential)) {
 		case UTILITY:
 			Variable utilityVariable = potential.getUtilityVariable();
-			//it could be null in Branches´ potentials
+			//it could be null in Branchesï¿½ potentials
 			if (utilityVariable != null) {
 				Element utilityElement = new Element(
 						XMLTags.UTILITY_VARIABLE.toString());
