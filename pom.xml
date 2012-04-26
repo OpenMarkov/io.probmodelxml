@@ -1,0 +1,49 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.openmarkov</groupId>
+  <artifactId>org.openmarkov.io.probmodel</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <name>org.openmarkov.io.probmodel</name>
+  <description>Read and write probabilistic models in XML</description>
+  <dependencies>
+  	<dependency>
+  		<groupId>jdom</groupId>
+  		<artifactId>jdom</artifactId>
+  		<version>1.1</version>
+  	</dependency>
+  	<dependency>
+  		<groupId>org.openmarkov</groupId>
+  		<artifactId>org.openmarkov.core</artifactId>
+  		<version>0.0.1-SNAPSHOT</version>
+  	</dependency>
+  </dependencies>
+  
+  <repositories>
+        <repository>
+            <id>release</id>
+            <name>OpenMarkov</name>
+            <url>http://openmarkov.org:8081/nexus/content/repositories/releases</url>
+            <layout>default</layout>
+        </repository>
+        <repository>
+            <id>snapshots</id>
+            <name>OpenMarkov Snapshots</name>
+            <url>http://openmarkov.org:8081/nexus/content/repositories/snapshots/</url>
+            <layout>default</layout>
+        </repository>
+    </repositories>
+    <distributionManagement>
+        <repository>
+            <uniqueVersion>false</uniqueVersion>
+            <id>releases</id>
+            <name>Releases</name>
+            <url>http://openmarkov.org:8081/nexus/content/repositories/releases</url>
+        </repository>
+        <snapshotRepository>
+            <uniqueVersion>true</uniqueVersion>
+            <id>snapshots</id>
+            <name>Snapshots</name>
+            <url>http://openmarkov.org:8081/nexus/content/repositories/snapshots/</url>
+        </snapshotRepository>
+    </distributionManagement>
+</project>
