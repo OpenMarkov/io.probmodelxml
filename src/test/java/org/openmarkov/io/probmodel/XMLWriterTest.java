@@ -83,13 +83,16 @@ public class XMLWriterTest {
 	
 	@Test
 	public void readHPVNetwork() { 
-		ProbNet probNet;
+		ProbNet probNet1;
 		try {
 			String pathAndName = rootPath + networkTestName;
-			probNet = PGMXReader.getUniqueInstance().loadProbNet(pathAndName).getProbNet ();
-			assertNotNull(probNet);
+			probNet1 = PGMXReader.getUniqueInstance().loadProbNet(pathAndName).getProbNet ();
+			assertNotNull(probNet1);
+			String testNetwork = "/test-" + networkTestName;
 			PGMXWriter.getUniqueInstance().
-					writeProbNet(rootPath +  "/test-" + networkTestName, probNet);
+					writeProbNet(rootPath +  testNetwork, probNet1);
+			ProbNet probNet2 = PGMXReader.getUniqueInstance().loadProbNet(rootPath +  testNetwork).getProbNet ();
+			compareNetworks(probNet1, probNet2);
 		} catch (ParserException e) {
 			fail("Parser exception: " + e.getLocalizedMessage());
 		} catch (WriterException e) {

@@ -208,7 +208,7 @@ public class PGMXWriter implements ProbNetWriter {
 
 	private void getAdditionalConstraints(ProbNet probNet,
             Element probNetElement, Element constraintsElement) {
-        ArrayList<PNConstraint> constraints = probNet.getAdditionalConstraints();
+        ArrayList<PNConstraint> constraints = probNet.getConstraints();
         NetworkType networkType = probNet.getNetworkType();
         if (constraints.size() > 1) {
             for (int i = 1; i < constraints.size(); i++) {
@@ -220,8 +220,8 @@ public class PGMXWriter implements ProbNetWriter {
                 PNConstraint constraint = constraints.get(i);
                 if (!networkType.isApplicableConstraint(constraint)) {
                     constraintsElement.addContent(new Element(XMLTags.CONSTRAINT
-                            .toString()).setAttribute(
-                                    XMLAttributes.NAME.toString(), constraint.toString()));
+                        .toString()).setAttribute(
+                                XMLAttributes.NAME.toString(), constraint.toString()));
                 }
                 // To be extended here when the arguments of the restrictions
                 // are available
