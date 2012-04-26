@@ -28,6 +28,7 @@ import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.NodeType;
+import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.State;
@@ -156,6 +157,7 @@ public class XMLWriterTest {
 							 ,((ProbNode)link2.getNode2().getObject()).getVariable().getName());
 					assertEquals(link1.hasRestrictions(),link2.hasRestrictions());
 					assertEquals(link1.hasRevealingConditions(),link2.hasRevealingConditions());
+					assertEquals(link1.getRevealingIntervals().size(),link2.getRevealingIntervals().size());
 					
 				}
 				
@@ -376,6 +378,7 @@ public class XMLWriterTest {
 					link.initializesRestrictionsPotential();
 					link.setCompatibilityValue(stateA[0], stateB[0], 0);
 					link.addRevealingState(stateA[0]);
+				
 				}
 			}
 
