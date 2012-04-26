@@ -844,24 +844,27 @@ public class PGMXReader implements ProbNetReader {
 		List<Element> xmlThresholds = root.getChildren(XMLTags.THRESHOLD
 				.toString());
 		if (xmlThresholds.size() > 0) {
-			int numSubIntervals = xmlThresholds.size();
-			double[] limits = new double[numSubIntervals];
-			boolean[] belongsToLeftSide = new boolean[numSubIntervals];
-			int numInterval = 0;
-			for (Element subInterval : xmlThresholds) {
-				limits[numInterval] = Double.valueOf(subInterval
-						.getAttributeValue(XMLAttributes.VALUE.toString()));
-				if (subInterval.getAttributeValue(
-						XMLAttributes.BELONGS_TO.toString()).contentEquals(
-						"left"))
-					belongsToLeftSide[numInterval] = true;
-				else
-					belongsToLeftSide[numInterval] = false;
-				numInterval++;
+
+			for (int i = 0; i < xmlThresholds.size(); i += 2) {
+
+				double[] limits = new double[2];
+				boolean[] belongsToLeftSide = new boolean[2];
+				for (int index = 0; index < 2; index++) {
+
+					Element subInterval = xmlThresholds.get(i + index);
+					limits[index] = Double.valueOf(subInterval
+							.getAttributeValue(XMLAttributes.VALUE.toString()));
+					if (subInterval.getAttributeValue(
+							XMLAttributes.BELONGS_TO.toString()).contentEquals(
+							"left"))
+						belongsToLeftSide[index] = true;
+					else
+						belongsToLeftSide[index] = false;
+				}
+				PartitionedInterval partitionedInterval = new PartitionedInterval(
+						limits, belongsToLeftSide);
+				link.addRevealingInterval(partitionedInterval);
 			}
-			PartitionedInterval partitionedInterval = new PartitionedInterval(
-					limits, belongsToLeftSide);
-			link.addRevealingInterval(partitionedInterval);
 		}
 	}
 
