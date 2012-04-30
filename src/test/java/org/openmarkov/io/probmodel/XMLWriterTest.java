@@ -28,7 +28,6 @@ import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.State;
@@ -84,13 +83,16 @@ public class XMLWriterTest {
 	
 	@Test
 	public void readHPVNetwork() { 
-		ProbNet probNet;
+		ProbNet probNet1;
 		try {
 			String pathAndName = rootPath + networkTestName;
-			probNet = PGMXReader.getUniqueInstance().loadProbNet(pathAndName).getProbNet ();
-			assertNotNull(probNet);
+			probNet1 = PGMXReader.getUniqueInstance().loadProbNet(pathAndName).getProbNet ();
+			assertNotNull(probNet1);
+			String testNetwork = "/test-" + networkTestName;
 			PGMXWriter.getUniqueInstance().
-					writeProbNet(rootPath +  "/test-" + networkTestName, probNet);
+					writeProbNet(rootPath +  testNetwork, probNet1);
+			ProbNet probNet2 = PGMXReader.getUniqueInstance().loadProbNet(rootPath +  testNetwork).getProbNet ();
+			compareNetworks(probNet1, probNet2);
 		} catch (ParserException e) {
 			fail("Parser exception: " + e.getLocalizedMessage());
 		} catch (WriterException e) {
@@ -157,7 +159,6 @@ public class XMLWriterTest {
 							 ,((ProbNode)link2.getNode2().getObject()).getVariable().getName());
 					assertEquals(link1.hasRestrictions(),link2.hasRestrictions());
 					assertEquals(link1.hasRevealingConditions(),link2.hasRevealingConditions());
-					assertEquals(link1.getRevealingIntervals().size(),link2.getRevealingIntervals().size());
 					
 				}
 				
