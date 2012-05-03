@@ -28,6 +28,7 @@ import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.NodeType;
+import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.State;
@@ -100,6 +101,7 @@ public class XMLWriterTest {
 		}
 	}
 	
+	// TODO Mover a ProbNet. Sobrecargar método equals.
 	/** Compares to probNets: number of nodes, variables, links and potentials. 
 	 * @param probNet1. <code>ProbNet</code>
 	 * @param probNet2. <code>ProbNet</code> */
@@ -169,12 +171,87 @@ public class XMLWriterTest {
 				assertEquals(numPotentials1, potentials2.size());
 				// Until now (24-11-2011) a node has 0 or 1 potentials
 				if (numPotentials1 == 1) { 
-					assertEquals(potentials1.get(0) , potentials2.get(0));
+					assertTrue(equalPotentials(potentials1.get(0), potentials2.get(0)));
 				}
 			} catch (ProbNodeNotFoundException e) {
 				fail("Node " + variableName1 + " not found.");
 			}
 		}
+	}
+	
+	// TODO Mover este método a Potential. Sobrecargar equals y poner en el comentario que 
+	// equals ya NO consiste en comparar la dirección de memoria de dos objetos
+	// TODO Cada tipo de potential tiene que tener un método equals y llamar al del padre
+	/** Compares potential1 and potential2.
+	 * @param potential1. <code>Potential</code>
+	 * @param potential2. <code>Potential</code>
+	 * @return <code>true</code> if both potentials are equal. */
+	private boolean equalPotentials(Potential potential1, Potential potential2) {
+		boolean equals = true;
+		if (potential1.getPotentialRole() == potential2.getPotentialRole() &&
+				potential1.getPotentialType() == potential2.getPotentialType() &&
+				potential1.getComment().contentEquals(potential2.getComment()) &&
+				potential1.getNumVariables() == potential2.getNumVariables() &&
+				potential1.isUtility() == potential2.isUtility()) {
+			ArrayList<Variable> variables1 = potential1.getVariables();
+			ArrayList<Variable> variables2 = potential2.getVariables();
+			int numVariables = variables1.size();
+			int i = 0;
+			while (i < numVariables && equals) {
+				if (!equalVariables(variables1.get(i), variables2.get(i))) {
+					equals = false;
+				}
+				i++;
+			}
+			// TODO Terminar este método.
+		}
+		return equals;
+	}
+	
+	// TODO Mover este método a Variable. Sobrecargar equals y poner en el comentario que 
+	// equals ya NO consiste en comparar la dirección de memoria de dos objetos
+	// TODO Cada tipo de variable tiene que tener un método equals y llamar al del padre
+	/** Compares variable1 and variable2.
+	 * @param variable1. <code>Variable</code>
+	 * @param variable2. <code>Variable</code>
+	 * @return <code>true</code> if both variables are equal. */
+	private boolean equalVariables(Variable variable1, Variable variable2) {
+		boolean equals = true;
+		// TODO Usar en Variable.equals: if (!super.equals(variableReceived)) {...}
+		if (variable1.getVariableType() == variable2.getVariableType() &&
+				variable1.isAlwaysObserved() == variable2.isAlwaysObserved() &&
+				variable1.isTemporal() == variable2.isTemporal() && 
+				variable1.getNumStates() == variable2.getNumStates() &&
+				variable1.getBaseName().contentEquals(variable2.getBaseName()) &&
+				variable1.getName().contentEquals(variable2.getName())) {
+			State[] states1 = variable1.getStates();
+			State[] states2 = variable2.getStates();
+			int i = 0;
+			while (i < states1.length && equals) {
+				if (!equalStates(states1[i], states2[i])) {
+					equals = false;
+				}
+				i++;
+			}
+			if (equals) {
+				PartitionedInterval interval1 = variable1.getPartitionedInterval();
+				PartitionedInterval interval2 = variable2.getPartitionedInterval();
+				
+				equals = (interval1 == null &&	interval2 == null) || 
+						(interval1 != null && interval2 != null);
+				if (equals && interval1 != null) {
+					equals = interval1.equals(interval2);
+				}
+			}
+		}
+		return equals;
+	}
+
+	// TODO Mover este método a State. Sobrecargar equals y poner en el comentario que 
+	// equals ya NO consiste en comparar la dirección de memoria de dos objetos
+	// TODO Cada tipo de State tiene que tener un método equals y llamar al del padre
+	private boolean equalStates(State state1, State state2) {
+		return state1.getName().contentEquals(state2.getName());
 	}
 
 	/** Auxiliary method for method writeReadNetwork.
