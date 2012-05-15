@@ -16,9 +16,14 @@
   		<artifactId>org.openmarkov.core</artifactId>
   		<version>0.0.1-SNAPSHOT</version>
   	</dependency>
+	<dependency>
+		<groupId>commons-io</groupId>
+		<artifactId>commons-io</artifactId>
+		<version>2.3</version>
+	</dependency>
   </dependencies>
   
-  <repositories>
+<!--   <repositories>
         <repository>
             <id>release</id>
             <name>OpenMarkov</name>
@@ -45,5 +50,5 @@
             <name>Snapshots</name>
             <url>http://openmarkov.org:8081/nexus/content/repositories/snapshots/</url>
         </snapshotRepository>
-    </distributionManagement>
+    </distributionManagement> -->
 </project>

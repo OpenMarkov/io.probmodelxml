@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import org.jdom.Attribute;
 import org.jdom.CDATA;
 import org.jdom.Document;
 import org.jdom.Element;
@@ -48,6 +49,8 @@ import org.openmarkov.core.model.network.potential.canonical.TuningModelPotentia
 import org.openmarkov.core.model.network.potential.plugin.RelationType;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.prm.Instance;
+import org.openmarkov.core.model.network.prm.InstanceLink;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
@@ -200,6 +203,8 @@ public class PGMXWriter implements ProbNetWriter {
 		getLinks(probNet, probNetElement, new Element(XMLTags.LINKS.toString()));
 		getPotentials(probNet, probNetElement,
 				new Element(XMLTags.POTENTIALS.toString()));
+		getPRM(probNet, probNetElement,
+				new Element(XMLTags.PRM.toString()));
 	}
 
 	private void getAdditionalConstraints(ProbNet probNet,
@@ -545,6 +550,35 @@ public class PGMXWriter implements ProbNetWriter {
 		// TODO manejar error en caso de no encontrar potenciales habiendo
 		// variables
 	}
+	
+	private void getPRM(ProbNet probNet, Element probNetElement,
+			Element prmElement) {
+		
+		if (probNet.getInstances().size() > 0) {
+			Element instancesElement = new Element(XMLTags.INSTANCES.toString());
+			for (Instance instance : probNet.getInstances().values()) {
+				Element instanceElement = new Element(XMLTags.INSTANCE.toString());
+				instanceElement.setAttribute(new Attribute("name", instance.getName()));
+				instanceElement.setAttribute(new Attribute("class", instance.getClassNet().getName()));
+				instanceElement.setAttribute(new Attribute("isInput", Boolean.toString(instance.isInput())));
+				instancesElement.addContent(instanceElement);
+			}
+			prmElement.addContent(instancesElement);
+
+			if (probNet.getInstanceLinks().size() > 0) {
+				Element instanceLinksElement = new Element(XMLTags.INSTANCE_LINKS.toString());
+				for (InstanceLink instanceLink : probNet.getInstanceLinks()) {
+					Element instanceLinkElement = new Element(XMLTags.INSTANCE_LINK.toString());
+					instanceLinkElement.setAttribute(new Attribute("source", instanceLink.getSourceInstance().getName()));
+					instanceLinkElement.setAttribute(new Attribute("destination", instanceLink.getDestInstance().getName()));
+					instanceLinkElement.setAttribute(new Attribute("parameter", instanceLink.getDestSubInstance().getName()));
+					instanceLinksElement.addContent(instanceLinkElement);
+				}
+				prmElement.addContent(instanceLinksElement);
+			}
+			probNetElement.addContent(prmElement);
+		}		
+	}	
 
 	/**
 	 * @param potential

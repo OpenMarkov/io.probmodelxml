@@ -9,6 +9,7 @@
 
 package org.openmarkov.io.probmodel;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -17,6 +18,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 
+import org.apache.commons.io.FilenameUtils;
 import org.jdom.DataConversionException;
 import org.jdom.Document;
 import org.jdom.Element;
@@ -61,6 +63,9 @@ import org.openmarkov.core.model.network.potential.plugin.RelationType;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.prm.Instance;
+import org.openmarkov.core.model.network.prm.InstanceAlreadyExistsException;
+import org.openmarkov.core.model.network.prm.InstanceLink;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
@@ -153,9 +158,11 @@ public class PGMXReader implements ProbNetReader {
 		// TODO Read Policies
 		probNet = getConstraints(xMLProbNet, probNet);
 		probNet.setComment(getComment(xMLProbNet));
+		probNet.setName(FilenameUtils.getName(netName));
 		getVariables(xMLProbNet, probNet);
 		getLinks(xMLProbNet, probNet);
 		getPotentials(xMLProbNet, probNet);
+		getPRM(netName, xMLProbNet, probNet);
 
 		// Read Evidence
 		Element xMLEvidence = root.getChild(XMLTags.EVIDENCE.toString());
@@ -895,6 +902,65 @@ public class PGMXReader implements ProbNetReader {
 			}
 		}
 	}
+	
+	/**
+	 * @param netName 
+	 * @param root
+	 *            . <code>Element</code>
+	 * @param probNet
+	 *            . <code>ProbNet</code>
+	 * @throws ParserException
+	 */
+	@SuppressWarnings("unchecked")
+	private void getPRM(String netName, Element root, ProbNet probNet)
+			throws ParserException {
+
+		Element xmlPrmRoot = root.getChild(XMLTags.PRM.toString());
+
+		if (xmlPrmRoot != null) {
+			Element xmlInstancesRoot = xmlPrmRoot.getChild(XMLTags.INSTANCES.toString());
+			List<Element> xmlInstances = xmlInstancesRoot.getChildren();
+
+			for (Element xmlInstance : xmlInstances) {
+				String name = xmlInstance.getAttributeValue("name");
+				boolean isInput = Boolean.parseBoolean(xmlInstance.getAttributeValue("isInput"));
+				String folder = new File(netName).getParent();  
+				ProbNet classNet =  loadProbNet(folder + "\\" + xmlInstance.getAttributeValue("class")).getProbNet();
+				ArrayList<ProbNode> instanceNodes = new ArrayList<ProbNode>(); 
+				//build this list from current node list and classNet
+				for(ProbNode probNode: classNet.getProbNodes())
+				{
+					try {
+						instanceNodes.add(probNet.getProbNode(name + "." + probNode.getName()));
+					} catch (ProbNodeNotFoundException e) {
+						throw new ParserException(e.getMessage());
+					}
+				}
+					
+				Instance instance = new Instance(name, classNet, instanceNodes, isInput);
+				try {
+					probNet.addInstance(instance);
+				} catch (InstanceAlreadyExistsException e) {
+					throw new ParserException(e.getMessage());
+				}
+			}
+			Element xmlInstanceLinksRoot = xmlPrmRoot.getChild(XMLTags.INSTANCE_LINKS.toString());
+			if (xmlInstanceLinksRoot != null) {			
+			List<Element> xmlInstanceLinks = xmlInstanceLinksRoot.getChildren();
+				for (Element xmlInstanceLink : xmlInstanceLinks) {
+					String sourceName = xmlInstanceLink.getAttributeValue("source");
+					String destName = xmlInstanceLink.getAttributeValue("destination");
+					String paramName = xmlInstanceLink.getAttributeValue("parameter");
+					InstanceLink link = new InstanceLink(probNet.getInstances()
+							.get(sourceName), probNet.getInstances().get(
+							destName), probNet.getInstances().get(destName)
+							.getSubInstances().get(paramName));
+					probNet.addInstanceLink(link);
+				}
+			}
+			
+		}
+	}	
 
 	@SuppressWarnings("unchecked")
 	private ArrayList<Variable> getReferencedVariables(Element xmlPotential,
