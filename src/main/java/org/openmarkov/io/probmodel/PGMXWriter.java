@@ -278,15 +278,15 @@ public class PGMXWriter implements ProbNetWriter {
 				.getVariable().getVariableType().toString());
 		variableElement.setAttribute(XMLAttributes.ROLE.toString(), probNode
 				.getNodeType().toString());
-		getVariableChilds(variableElement, probNode);
+		getVariableChildren(variableElement, probNode);
 		variablesElement.addContent(variableElement);
 	}
 
-	private void getVariableChilds(Element variableElement, ProbNode probNode) {
+	private void getVariableChildren(Element variableElement, ProbNode probNode) {
 		getCommment(variableElement, probNode);
 		// TODO verificar que las coordenadas sean validas no null
 		getCoordinates(variableElement, probNode);
-		getAdittionalProperties(variableElement, new Element(
+		getAdditionalProperties(variableElement, new Element(
 				XMLTags.ADDITIONAL_PROPERTIES.toString()), probNode);
 		// TODO verificar que el valor de unit no sea null
 		if (probNode.additionalProperties.get(XMLTags.UNIT.toString()) != null)
@@ -342,15 +342,15 @@ public class PGMXWriter implements ProbNetWriter {
 		variableElement.addContent(statesElement);
 	}
 
-	private void getAdittionalProperties(Element variableElement,
-			Element aditionalElement, ProbNode probNode) {
+	private void getAdditionalProperties(Element variableElement,
+			Element additionalElement, ProbNode probNode) {
 		if (!probNode.getPurpose().isEmpty()) {
 			Element propertyElement = new Element(XMLTags.PROPERTY.toString());
 			propertyElement.setAttribute(XMLAttributes.NAME.toString(),
 					XMLTags.PURPOSE.toString());
 			propertyElement.setAttribute(XMLAttributes.VALUE.toString(),
 					probNode.getPurpose());
-			aditionalElement.addContent(propertyElement);
+			additionalElement.addContent(propertyElement);
 		}
 		if (probNode.getRelevance() != 0) {
 			Element propertyElement = new Element(XMLTags.PROPERTY.toString());
@@ -358,10 +358,18 @@ public class PGMXWriter implements ProbNetWriter {
 					XMLTags.RELEVANCE.toString());
 			propertyElement.setAttribute(XMLAttributes.VALUE.toString(),
 					String.valueOf(probNode.getRelevance()));
-			aditionalElement.addContent(propertyElement);
+			additionalElement.addContent(propertyElement);
 		}
-		if (aditionalElement.getChildren().size() > 0)
-			variableElement.addContent(aditionalElement);
+		for(String propertyKey : probNode.additionalProperties.keySet())
+		{
+			String propertyValue = probNode.additionalProperties.get(propertyKey);
+			Element propertyElement = new Element(XMLTags.PROPERTY.toString());
+			propertyElement.setAttribute(XMLAttributes.NAME.toString(), propertyKey);
+			propertyElement.setAttribute(XMLAttributes.VALUE.toString(), propertyValue);
+			additionalElement.addContent(propertyElement);
+		}
+		if (additionalElement.getChildren().size() > 0)
+			variableElement.addContent(additionalElement);
 	}
 
 	private void getCoordinates(Element variableElement, ProbNode probNode) {
