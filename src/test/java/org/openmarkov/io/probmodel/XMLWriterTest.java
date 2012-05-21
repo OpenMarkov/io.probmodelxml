@@ -58,7 +58,7 @@ public class XMLWriterTest {
     
 	@Test
 	public void readWriteNetwork() {
-		ProbNet trivialNet = createTrivialNet();
+		ProbNet trivialNet = createTrivialID();
 		
 		// Write test network
 		PGMXWriter writer = PGMXWriter.getUniqueInstance();
@@ -268,7 +268,7 @@ public class XMLWriterTest {
 	 * @return An influence diagram with two chance nodes (X and Y), one 
 	 * decision (D) and one utility (U). Links: X->Y, Y->D, X->U and D->U.
 	 * <code>ProbNet</code> */
-	private ProbNet createTrivialNet() {
+	private ProbNet createTrivialID() {
 		ProbNet probNet = new ProbNet(InfluenceDiagramType.getUniqueInstance());
 
 		// Variables

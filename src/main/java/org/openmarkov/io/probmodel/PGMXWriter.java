@@ -22,6 +22,7 @@ import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.io.ProbNetWriter;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
+import org.openmarkov.core.model.network.AdditionalProperties;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.NodeType;
@@ -29,6 +30,7 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.State;
+import org.openmarkov.core.model.network.StringsWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
@@ -205,6 +207,43 @@ public class PGMXWriter implements ProbNetWriter {
 				new Element(XMLTags.POTENTIALS.toString()));
 		getPRM(probNet, probNetElement,
 				new Element(XMLTags.PRM.toString()));
+		getAgents(probNet, probNetElement, new Element(XMLTags.AGENTS.toString()));
+		getDecisionCriteria(probNet, probNetElement, 
+				new Element(XMLTags.DECISION_CRITERIA.toString()));
+	}
+
+	private void getAgents(ProbNet probNet, Element probNetElement,
+			Element agentsElement) {
+		StringsWithProperties agents = probNet.getAgents();
+		if (!agents.isEmpty()) {
+			
+			for (String agentName : agents.getStrings()) {
+				getAgent(agentsElement,	new Element(XMLTags.AGENT.toString()), 
+						agentName, agents.getProperties(agentName));
+			}
+			probNetElement.addContent(agentsElement);
+		}
+	}
+
+	private void getAgent(Element agentsElement, Element agentElement, String agentName, 
+			AdditionalProperties properties) {
+		agentElement.setAttribute(XMLAttributes.NAME.toString(), agentName);
+		if (properties != null) {
+			Element additionalPropertiesElement = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
+			for(String propertyName : properties.getKeySet()) {
+				Element propertyElement = new Element(XMLTags.PROPERTY.toString());
+				propertyElement.setAttribute(XMLAttributes.NAME.toString(), propertyName);
+				propertyElement.setAttribute(XMLAttributes.VALUE.toString(), properties.get(propertyName).toString());
+				additionalPropertiesElement.addContent(propertyElement);
+			}
+			agentElement.addContent(additionalPropertiesElement);
+		}
+	}
+
+	private void getDecisionCriteria(ProbNet probNet, Element probNetElement,
+			Element decisionCriteriaElement) {
+		// TODO Auto-generated method stub
+		
 	}
 
 	private void getAdditionalConstraints(ProbNet probNet,
