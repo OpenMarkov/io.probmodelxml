@@ -212,11 +212,15 @@ public class PGMXWriter implements ProbNetWriter {
 				new Element(XMLTags.DECISION_CRITERIA.toString()));
 	}
 
+	/**
+	 * @param probNet. <code>ProbNet</code>
+	 * @param probNetElement. <code>Element</code>
+	 * @param agentsElement. <code>Element</code>
+	 */
 	private void getAgents(ProbNet probNet, Element probNetElement,
 			Element agentsElement) {
 		StringsWithProperties agents = probNet.getAgents();
 		if (!agents.isEmpty()) {
-			
 			for (String agentName : agents.getStrings()) {
 				getAgent(agentsElement,	new Element(XMLTags.AGENT.toString()), 
 						agentName, agents.getProperties(agentName));
@@ -225,29 +229,75 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
+	/**
+	 * @param agentsElement. <code>Element</code>
+	 * @param agentElement. <code>Element</code>
+	 * @param agentName. <code>String</code>
+	 * @param properties. <code>AdditionalProperties</code>
+	 */
 	private void getAgent(Element agentsElement, Element agentElement, String agentName, 
 			AdditionalProperties properties) {
 		agentElement.setAttribute(XMLAttributes.NAME.toString(), agentName);
-		if (properties != null) {
-			Element additionalPropertiesElement = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
-			for(String propertyName : properties.getKeySet()) {
-				Element propertyElement = new Element(XMLTags.PROPERTY.toString());
-				propertyElement.setAttribute(XMLAttributes.NAME.toString(), propertyName);
-				propertyElement.setAttribute(XMLAttributes.VALUE.toString(), properties.get(propertyName).toString());
-				additionalPropertiesElement.addContent(propertyElement);
-			}
+		if (properties != null && properties.size() > 0) {
+			Element additionalPropertiesElement = getAdditionalPropertiesElement(properties);
 			agentElement.addContent(additionalPropertiesElement);
 		}
 	}
 
+	/**
+	 * @param probNet. <code>ProbNet</code>
+	 * @param probNetElement. <code>Element</code>
+	 * @param decisionCriteriaElement. <code>Element</code>
+	 */
 	private void getDecisionCriteria(ProbNet probNet, Element probNetElement,
 			Element decisionCriteriaElement) {
-		// TODO Auto-generated method stub
-		
+		StringsWithProperties decisionCritera = probNet.getDecisionCriteria();
+		if (!decisionCritera.isEmpty()) {
+			for (String criterionName : decisionCritera.getStrings()) {
+				getCriteria(decisionCriteriaElement, new Element(XMLTags.CRITERION.toString()), 
+						criterionName, decisionCritera.getProperties(criterionName));
+			}
+			probNetElement.addContent(decisionCriteriaElement);
+		}
 	}
 
-	private void getAdditionalConstraints(ProbNet probNet,
-			Element probNetElement, Element constraintsElement) {
+	/**
+	 * @param decisionCriteriaElement. <code>Element</code>
+	 * @param criterionElement. <code>Element</code>
+	 * @param criterionName. <code>String</code>
+	 * @param properties. <code>AdditionalProperties</code>
+	 */
+	private void getCriteria(Element decisionCriteriaElement, Element criterionElement,
+			String criterionName, AdditionalProperties properties) {
+		criterionElement.setAttribute(XMLAttributes.NAME.toString(), criterionName);
+		if (properties != null && properties.size() > 0) {
+			Element additionalPropertiesElement = getAdditionalPropertiesElement(properties);
+			criterionElement.addContent(additionalPropertiesElement);
+		}
+	}
+
+	/**
+	 * @param properties. <code>AdditionalProperties</code>
+	 * @return. <code>Element</code>
+	 */
+	private Element getAdditionalPropertiesElement(AdditionalProperties properties) {
+		Element additionalPropertiesElement = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
+		for(String propertyName : properties.getKeySet()) {
+			Element propertyElement = new Element(XMLTags.PROPERTY.toString());
+			propertyElement.setAttribute(XMLAttributes.NAME.toString(), propertyName);
+			propertyElement.setAttribute(XMLAttributes.VALUE.toString(), properties.get(propertyName).toString());
+			additionalPropertiesElement.addContent(propertyElement);
+		}
+		return additionalPropertiesElement;
+	}
+
+	/**
+	 * @param probNet. <code>ProbNet</code>
+	 * @param probNetElement. <code>Element</code>
+	 * @param constraintsElement. <code>Element</code>
+	 */
+	private void getAdditionalConstraints(
+			ProbNet probNet, Element probNetElement, Element constraintsElement) {
 		ArrayList<PNConstraint> constraints = probNet
 				.getAdditionalConstraints();
 		NetworkType networkType = probNet.getNetworkType();
