@@ -32,6 +32,8 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.State;
+import org.openmarkov.core.model.network.StringWithProperties;
+import org.openmarkov.core.model.network.StringsWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -324,6 +326,18 @@ public class XMLWriterTest {
 		probNet.addPotential(pX);
 		probNet.addPotential(pYX);
 		probNet.addPotential(pDX);
+		
+		// Create agents
+		StringsWithProperties agents = new StringsWithProperties();
+		agents.put("Agent 1. without properties");
+		agents.put("Agent 2", "Property1", "Value1");
+		probNet.setAgents(agents);
+		
+		// Create decision criteria
+		StringsWithProperties decisionCriteria = new StringsWithProperties();
+		agents.put("DecisionCriteria 1. without properties");
+		agents.put("DecisionCriteria 2", "Property1", "Value1");
+		probNet.setDecisionCriteria2(decisionCriteria);
 		
 		return probNet;
 	}
