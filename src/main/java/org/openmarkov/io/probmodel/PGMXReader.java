@@ -34,6 +34,7 @@ import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.graph.Node;
+import org.openmarkov.core.model.network.AdditionalProperties;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.NodeType;
@@ -41,6 +42,8 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.State;
+import org.openmarkov.core.model.network.StringWithProperties;
+import org.openmarkov.core.model.network.StringsWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
@@ -163,12 +166,58 @@ public class PGMXReader implements ProbNetReader {
 		getLinks(xMLProbNet, probNet);
 		getPotentials(xMLProbNet, probNet);
 		getPRM(netName, xMLProbNet, probNet);
+		getAgents(xMLProbNet, probNet);
+		getDecisionCriteria(xMLProbNet, probNet);
 
 		// Read Evidence
 		Element xMLEvidence = root.getChild(XMLTags.EVIDENCE.toString());
 		evidence = getEvidence(xMLEvidence, probNet);
 
 		return new ProbNetInfo(probNet, evidence);
+	}
+
+	/**
+	 * @param xMLProbNet
+	 * @param probNet
+	 */
+	@SuppressWarnings("unchecked")
+	private void getAgents(Element root, ProbNet probNet) {
+		Element xmlAgentsRoot = root.getChild(XMLTags.AGENTS.toString());
+		if (xmlAgentsRoot != null) {
+			List<Element> xmlAgents = xmlAgentsRoot.getChildren();
+			StringsWithProperties agents = new StringsWithProperties();
+			for (Element agentElement : xmlAgents) {
+				String agentName = agentElement.getAttributeValue(XMLAttributes.NAME.toString());
+				AdditionalProperties agentProperties = getAdditionalProperties(agentElement);
+				agents.put(agentName, agentProperties);
+			}
+		}
+	}
+
+	/**
+	 * @param xMLProbNet
+	 * @param probNet
+	 */
+	private void getDecisionCriteria(Element xMLProbNet, ProbNet probNet) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	/** @param agentElement. <code>Element</code>
+	 * @return <code>AdditionalProperties</code> */
+	@SuppressWarnings("unchecked")
+	private AdditionalProperties getAdditionalProperties(Element agentElement) {
+		AdditionalProperties additionalProperties = null;
+		List<Element> propertiesListElement = agentElement.getChildren();
+		if (propertiesListElement != null && propertiesListElement.size() > 0) {
+			additionalProperties = new AdditionalProperties();
+			for (Element propertyElement : propertiesListElement) {
+				String propertyName = propertyElement.getAttributeValue(XMLAttributes.NAME.toString());
+				String propertyValue = propertyElement.getAttributeValue(XMLAttributes.VALUE.toString());
+				additionalProperties.put(propertyName, propertyValue);
+			}
+		}
+		return additionalProperties;
 	}
 
 	@SuppressWarnings("unchecked")
@@ -775,17 +824,17 @@ public class PGMXReader implements ProbNetReader {
 			for (Element xmlLink : xmlLinks) {
 				// get link information from xmlLink
 
-				List variablesElement = xmlLink.getChildren(XMLTags.VARIABLE
+				List<Element> variablesElement = xmlLink.getChildren(XMLTags.VARIABLE
 						.toString());
 				// TODO obtener el timeSlice cuando esté implementado
 				// de momento el nombre contiene el timeSlice
 				try {
 					Variable variable1 = probNet
-							.getVariable(((Element) variablesElement.get(0))
+							.getVariable(variablesElement.get(0)
 									.getAttributeValue(XMLAttributes.NAME
 											.toString()));
 					Variable variable2 = probNet
-							.getVariable(((Element) variablesElement.get(1))
+							.getVariable(variablesElement.get(1)
 									.getAttributeValue(XMLAttributes.NAME
 											.toString()));
 					ProbNode node1 = probNet.getProbNode(variable1);
@@ -1864,18 +1913,18 @@ public class PGMXReader implements ProbNetReader {
 			iciPotential = new TuningModelPotential(variables);
 		}
 
-		Iterator itr = (xmlPotential.getChild(XMLTags.SUBPOTENTIALS.toString())
+		Iterator<Element> itr = (xmlPotential.getChild(XMLTags.SUBPOTENTIALS.toString())
 				.getChildren()).iterator();
 		int varIndex = 1;
 		while (itr.hasNext()) {
-			Element subpotential = (Element) itr.next();
-			List subpotentialVariables = subpotential.getChild(
+			Element subpotential = itr.next();
+			List<Element> subpotentialVariables = subpotential.getChild(
 					XMLTags.VARIABLES.toString()).getChildren();
 			double[] values = parseDoubles(subpotential
 					.getChild(XMLTags.VALUES.toString()).getTextNormalize()
 					.split(" "));
 			if (subpotentialVariables.size() > 1) {
-				String variableName = ((Element) subpotentialVariables.get(1))
+				String variableName = subpotentialVariables.get(1)
 						.getAttribute("name").getValue();
 				Variable variable = null;
 				try {
@@ -1886,7 +1935,7 @@ public class PGMXReader implements ProbNetReader {
 				}
 				iciPotential.setNoisyParameters(variable, values);
 			} else {
-				String variableName = ((Element) subpotentialVariables.get(0))
+				String variableName = subpotentialVariables.get(0)
 						.getAttribute("name").getValue();
 				Variable variable = null;
 				try {
