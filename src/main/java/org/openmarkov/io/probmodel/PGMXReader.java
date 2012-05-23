@@ -176,10 +176,8 @@ public class PGMXReader implements ProbNetReader {
 		return new ProbNetInfo(probNet, evidence);
 	}
 
-	/**
-	 * @param xMLProbNet
-	 * @param probNet
-	 */
+	/** @param root. <code>Element</code>
+	 * @param probNet. <code>ProbNet</code> */
 	@SuppressWarnings("unchecked")
 	private void getAgents(Element root, ProbNet probNet) {
 		Element xmlAgentsRoot = root.getChild(XMLTags.AGENTS.toString());
@@ -194,13 +192,20 @@ public class PGMXReader implements ProbNetReader {
 		}
 	}
 
-	/**
-	 * @param xMLProbNet
-	 * @param probNet
-	 */
-	private void getDecisionCriteria(Element xMLProbNet, ProbNet probNet) {
-		// TODO Auto-generated method stub
-		
+	/** @param root. <code>Element</code>
+	 * @param probNet. <code>ProbNet</code> */
+	@SuppressWarnings("unchecked")
+	private void getDecisionCriteria(Element root, ProbNet probNet) {
+		Element xmlCriteronRoot = root.getChild(XMLTags.DECISION_CRITERIA.toString());
+		if (xmlCriteronRoot != null) {
+			List<Element> xmlCriterion = xmlCriteronRoot.getChildren();
+			StringsWithProperties criterions = new StringsWithProperties();
+			for (Element criterionElement : xmlCriterion) {
+				String criterionName = criterionElement.getAttributeValue(XMLAttributes.NAME.toString());
+				AdditionalProperties criterionProperties = getAdditionalProperties(criterionElement);
+				criterions.put(criterionName, criterionProperties);
+			}
+		}
 	}
 
 	/** @param agentElement. <code>Element</code>
