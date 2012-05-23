@@ -66,6 +66,7 @@ public class XMLWriterTest {
 		try {
 			writer.writeProbNet(testNetworkName, trivialNet);
 		} catch (WriterException e) {
+			System.err.println(e.getMessage());
 			fail("Can not write network.");
 		}
 		
@@ -75,6 +76,7 @@ public class XMLWriterTest {
 		try {
 			trivialNetRead = reader.loadProbNet(testNetworkName).getProbNet ();
 		} catch (ParserException e) {
+			System.err.println(e.getMessage());
 			fail("Can not read network:" + e.getLocalizedMessage ());
 		}
 		
@@ -336,6 +338,7 @@ public class XMLWriterTest {
         try {
             writer.writeProbNet(testNetworkName, probNet);
         } catch (WriterException e) {
+			System.err.println(e.getMessage());
             fail("Can not write network.");
         }
         
@@ -345,7 +348,7 @@ public class XMLWriterTest {
         try {
             readProbNet = reader.loadProbNet(testNetworkName).getProbNet ();
         } catch (ParserException e) {
-            fail("Can not read network:" + e.getLocalizedMessage ());
+			fail("Can not read network:" + e.getLocalizedMessage ());
         }
         
         // Compare both networks
@@ -416,6 +419,7 @@ public class XMLWriterTest {
 		try {
 			writer.writeProbNet(testNetworkName, probNet);
 		} catch (WriterException e) {
+			System.err.println(e.getMessage());
 			fail("Can not write network.");
 		}
 
@@ -425,6 +429,7 @@ public class XMLWriterTest {
 		try {
 			readProbNet = reader.loadProbNet(testNetworkName).getProbNet();
 		} catch (ParserException e) {
+			System.err.println(e.getMessage());
 			fail("Can not read network:" + e.getLocalizedMessage());
 		}
 
@@ -471,7 +476,7 @@ public class XMLWriterTest {
 			}
 
 		} catch (NotEnoughMemoryException e) {
-			e.printStackTrace();
+			fail(e.getMessage());
 		}
 		return probNet;
 	}
