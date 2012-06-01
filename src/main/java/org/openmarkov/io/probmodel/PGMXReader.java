@@ -42,7 +42,6 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.State;
-import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.StringsWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
@@ -62,7 +61,7 @@ import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
 import org.openmarkov.core.model.network.potential.canonical.TuningModelPotential;
-import org.openmarkov.core.model.network.potential.plugin.RelationType;
+import org.openmarkov.core.model.network.potential.plugin.RelationPotentialType;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
@@ -1907,13 +1906,13 @@ public class PGMXReader implements ProbNetReader {
 
 		ICIPotential iciPotential = null;
 		if (xmlModel.getText().equals(
-				MaxPotential.class.getAnnotation(RelationType.class).name())) {
+				MaxPotential.class.getAnnotation(RelationPotentialType.class).name())) {
 			iciPotential = new MaxPotential(variables);
 		} else if (xmlModel.getText().equals(
-				MinPotential.class.getAnnotation(RelationType.class).name())) {
+				MinPotential.class.getAnnotation(RelationPotentialType.class).name())) {
 			iciPotential = new MinPotential(variables);
 		} else if (xmlModel.getText().equals(
-				TuningModelPotential.class.getAnnotation(RelationType.class)
+				TuningModelPotential.class.getAnnotation(RelationPotentialType.class)
 						.name())) {
 			iciPotential = new TuningModelPotential(variables);
 		}

@@ -48,7 +48,7 @@ import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
 import org.openmarkov.core.model.network.potential.canonical.TuningModelPotential;
-import org.openmarkov.core.model.network.potential.plugin.RelationType;
+import org.openmarkov.core.model.network.potential.plugin.RelationPotentialType;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.prm.Instance;
@@ -936,7 +936,7 @@ public class PGMXWriter implements ProbNetWriter {
 			// Model Element
 			Element modelElement = new Element(XMLTags.MODEL.toString());
 			modelElement.setText(iciPotential.getClass()
-					.getAnnotation(RelationType.class).name());
+					.getAnnotation(RelationPotentialType.class).name());
 			potentialElement.addContent(modelElement);
 			// Variables element
 			Element varsElement = new Element(XMLTags.VARIABLES.toString());
