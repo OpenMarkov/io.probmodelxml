@@ -69,6 +69,7 @@ import org.openmarkov.core.model.network.prm.Instance;
 import org.openmarkov.core.model.network.prm.InstanceAlreadyExistsException;
 import org.openmarkov.core.model.network.prm.InstanceLink;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
+import org.openmarkov.core.model.network.type.DECPOMDPType;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MDPType;
@@ -294,6 +295,8 @@ public class PGMXReader implements ProbNetReader {
 					return POMDPType.getUniqueInstance();
 				} else if (candidateType == XMLNetworkType.DECISION_ANALYSIS_NETWORK) {
 					return DecisionAnalysisNetworkType.getUniqueInstance();
+				} else if (candidateType ==  XMLNetworkType.DEC_POMDP) {
+					return  DECPOMDPType.getUniqueInstance();
 				}
 			}
 		}
