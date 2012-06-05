@@ -87,7 +87,7 @@ import org.openmarkov.io.probmodel.strings.XMLValues;
  *         adittionalProperties. ProbNet initialization was fixed. Method to get
  *         network comments was added.
  */
-@FormatType(name = "PGMXReader", extension = "pgmx", role = "Reader")
+@FormatType(name = "PGMXReader", extension = "pgmx", description="OpenMarkov", role = "Reader")
 public class PGMXReader implements ProbNetReader {
 
 	// Attributes

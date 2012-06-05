@@ -71,7 +71,7 @@ import org.openmarkov.io.probmodel.strings.XMLValues;
  * @author marias
  * @version 1.0
  */
-@FormatType(name = "PGMXWriter", extension = "pgmx", role = "Writer")
+@FormatType(name = "PGMXWriter", extension = "pgmx", description="OpenMarkov", role = "Writer")
 public class PGMXWriter implements ProbNetWriter {
 	// Attributes
 	/**
