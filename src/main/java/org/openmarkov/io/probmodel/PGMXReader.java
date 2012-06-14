@@ -74,6 +74,7 @@ import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MDPType;
 import org.openmarkov.core.model.network.type.NetworkType;
+import org.openmarkov.core.model.network.type.OOBNType;
 import org.openmarkov.core.model.network.type.POMDPType;
 import org.openmarkov.core.model.network.type.SimpleMarkovModelType;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
@@ -297,6 +298,8 @@ public class PGMXReader implements ProbNetReader {
 					return DecisionAnalysisNetworkType.getUniqueInstance();
 				} else if (candidateType ==  XMLNetworkType.DEC_POMDP) {
 					return  DECPOMDPType.getUniqueInstance();
+				} else if (candidateType ==  XMLNetworkType.OOBN) {
+					return  OOBNType.getUniqueInstance();
 				}
 			}
 		}

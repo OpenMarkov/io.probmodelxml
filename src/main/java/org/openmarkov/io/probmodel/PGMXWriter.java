@@ -59,6 +59,7 @@ import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MDPType;
 import org.openmarkov.core.model.network.type.NetworkType;
+import org.openmarkov.core.model.network.type.OOBNType;
 import org.openmarkov.core.model.network.type.POMDPType;
 import org.openmarkov.core.model.network.type.SimpleMarkovModelType;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
@@ -1360,6 +1361,8 @@ public class PGMXWriter implements ProbNetWriter {
 				xMLNetworkConstraint = XMLNetworkType.DECISION_ANALYSIS_NETWORK;
 			}else if (networkTypeClass == DECPOMDPType.class) {
 				xMLNetworkConstraint = XMLNetworkType.DEC_POMDP;
+			}else if (networkTypeClass == OOBNType.class) {
+				xMLNetworkConstraint = XMLNetworkType.OOBN;
 			}
 		}
 		return xMLNetworkConstraint;

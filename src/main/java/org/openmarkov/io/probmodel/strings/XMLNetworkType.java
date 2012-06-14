@@ -20,7 +20,8 @@ public enum XMLNetworkType implements Serializable {
 	POMDP(4, "POMDP"), // Partially Observable Markov Decision Process
 	SMM(5,"SMM"),// Simple Markov Model
 	DECISION_ANALYSIS_NETWORK(6,"DAN"),// Decision Analysis Network Type
-	DEC_POMDP(7,"DEC_POMDP");
+	DEC_POMDP(7,"DEC_POMDP"), // DEC-POMDP
+	OOBN(8,"OOBN"); // OBN
 	private int type;
 	
 	private String name;
