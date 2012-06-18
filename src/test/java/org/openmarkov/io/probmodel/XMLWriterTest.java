@@ -329,9 +329,9 @@ public class XMLWriterTest {
 		
 		// Create agents
 		StringsWithProperties agents = new StringsWithProperties();
-		agents.put("Agent 1. without properties");
-		agents.put("Agent 2", "Property1", "Value1");
-		probNet.setAgents(agents);
+//		agents.put("Agent 1. without properties");
+//		agents.put("Agent 2", "Property1", "Value1");
+//		probNet.setAgents(agents);
 		
 		// Create decision criteria
 		StringsWithProperties decisionCriteria = new StringsWithProperties();

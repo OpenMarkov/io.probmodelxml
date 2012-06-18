@@ -30,6 +30,7 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.State;
+import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.StringsWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
@@ -221,12 +222,16 @@ public class PGMXWriter implements ProbNetWriter {
 	 */
 	private void getAgents(ProbNet probNet, Element probNetElement,
 			Element agentsElement) {
-		StringsWithProperties agents = probNet.getAgents();
+		ArrayList<StringWithProperties> agents = probNet.getAgents();
 		if (agents != null && !agents.isEmpty()) {
-			for (String agentName : agents.getNames()) {
+			for (int i = 0; i < agents.size(); i++) {
+				getAgent(agentsElement, new Element(XMLTags.AGENT.toString()), agents.get(i).getString(), agents.get(i).getAdditionalProperties());
+			}
+			
+		/*	for (String agentName : agents.getString()) {
 				getAgent(agentsElement,	new Element(XMLTags.AGENT.toString()), 
 						agentName, agents.getProperties(agentName));
-			}
+			}*/
 			probNetElement.addContent(agentsElement);
 		}
 	}
