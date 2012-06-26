@@ -328,17 +328,13 @@ public class XMLWriterTest {
 		probNet.addPotential(pDX);
 		
 		// Create agents
-		StringsWithProperties agents = new StringsWithProperties();
-//		agents.put("Agent 1. without properties");
-//		agents.put("Agent 2", "Property1", "Value1");
-//		probNet.setAgents(agents);
-		
-		// Create decision criteria
-		StringsWithProperties decisionCriteria = new StringsWithProperties();
-		agents.put("DecisionCriteria 1. without properties");
-		agents.put("DecisionCriteria 2", "Property1", "Value1");
-		probNet.setDecisionCriteria2(decisionCriteria);
-		
+		ArrayList<StringWithProperties> agents = new ArrayList<StringWithProperties>();
+		StringWithProperties agent1 = new StringWithProperties("Agent 1 (no properties)");
+		StringWithProperties agent2 = new StringWithProperties("Agent 2");
+		agent2.put("DrNo","007");
+		agents.add(agent1);
+		agents.add(agent2);
+		probNet.setAgents(agents);
 		return probNet;
 	}
 	
