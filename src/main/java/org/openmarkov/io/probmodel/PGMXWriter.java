@@ -63,6 +63,7 @@ import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.OOBNType;
 import org.openmarkov.core.model.network.type.POMDPType;
 import org.openmarkov.core.model.network.type.SimpleMarkovModelType;
+import org.openmarkov.core.model.network.type.TuningNetworkType;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLNetworkType;
 import org.openmarkov.io.probmodel.strings.XMLTags;
@@ -1373,7 +1374,9 @@ public class PGMXWriter implements ProbNetWriter {
 				xMLNetworkConstraint = XMLNetworkType.DEC_POMDP;
 			}else if (networkTypeClass == OOBNType.class) {
 				xMLNetworkConstraint = XMLNetworkType.OOBN;
-			}
+			}else if (networkTypeClass == TuningNetworkType.class) {
+                xMLNetworkConstraint = XMLNetworkType.TUNING_NETWORK;
+            }
 		}
 		return xMLNetworkConstraint;
 	}
