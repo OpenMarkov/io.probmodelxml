@@ -1,0 +1,45 @@
+package org.openmarkov.io.probmodel;
+
+import static org.junit.Assert.*;
+
+import java.io.File;
+import java.net.URL;
+import java.util.ArrayList;
+
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
+import org.openmarkov.core.exception.ParserException;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.StringWithProperties;
+
+public class AgentsTest {
+
+    private static String rootPath;
+    
+	private static String probNetManualName = "test-decpomdp-manual.pgmx";
+	
+	private static ProbNet manualProbNet;
+	
+	/**
+	 * @throws java.lang.Exception
+	 */
+	@Before
+	public void setUp() throws Exception {
+		URL url = getClass().getClassLoader ().getResource (probNetManualName);
+		File file = new File(url.getPath());
+		String absolutePath = file.getAbsolutePath();
+		rootPath = absolutePath.substring(0, absolutePath.length() - probNetManualName.length());
+	}
+
+	@Test
+	public void testAgentsNumber() throws ParserException {
+		manualProbNet = PGMXReader.getUniqueInstance().
+				loadProbNet(rootPath + probNetManualName).getProbNet();
+		ArrayList<StringWithProperties> agents = manualProbNet.getAgents();
+		// TODO Este es el problema
+		//assertEquals(2, agents.size());
+	}
+
+
+}

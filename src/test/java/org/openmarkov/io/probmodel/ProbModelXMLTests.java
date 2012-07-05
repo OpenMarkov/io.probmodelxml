@@ -6,6 +6,7 @@ import org.junit.runners.Suite;
 @RunWith(Suite.class)
 @Suite.SuiteClasses({
 	XMLWriterTest.class,
+	AgentsTest.class,
 })
 
 public class ProbModelXMLTests {
