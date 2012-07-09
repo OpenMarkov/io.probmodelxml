@@ -37,8 +37,7 @@ public class AgentsTest {
 		manualProbNet = PGMXReader.getUniqueInstance().
 				loadProbNet(rootPath + probNetManualName).getProbNet();
 		ArrayList<StringWithProperties> agents = manualProbNet.getAgents();
-		// TODO Este es el problema
-		//assertEquals(2, agents.size());
+		assertEquals(2, agents.size());
 	}
 
 

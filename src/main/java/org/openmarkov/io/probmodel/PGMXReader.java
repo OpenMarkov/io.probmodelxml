@@ -42,6 +42,7 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.State;
+import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.StringsWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
@@ -185,12 +186,15 @@ public class PGMXReader implements ProbNetReader {
 		Element xmlAgentsRoot = root.getChild(XMLTags.AGENTS.toString());
 		if (xmlAgentsRoot != null) {
 			List<Element> xmlAgents = xmlAgentsRoot.getChildren();
-			StringsWithProperties agents = new StringsWithProperties();
+			ArrayList<StringWithProperties> agents = new ArrayList<StringWithProperties>();
 			for (Element agentElement : xmlAgents) {
 				String agentName = agentElement.getAttributeValue(XMLAttributes.NAME.toString());
+				StringWithProperties agent = new StringWithProperties(agentName);
 				AdditionalProperties agentProperties = getAdditionalProperties(agentElement);
-				agents.put(agentName, agentProperties);
+				agent.put(agentProperties);
+				agents.add(agent);
 			}
+			probNet.setAgents(agents);
 		}
 	}
 
