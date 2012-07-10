@@ -7,7 +7,6 @@ import java.net.URL;
 import java.util.ArrayList;
 
 import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Test;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.model.network.ProbNet;
@@ -38,6 +37,10 @@ public class AgentsTest {
 				loadProbNet(rootPath + probNetManualName).getProbNet();
 		ArrayList<StringWithProperties> agents = manualProbNet.getAgents();
 		assertEquals(2, agents.size());
+		StringWithProperties agent1 = agents.get(0);
+		assertTrue(agent1.string.contentEquals("Agent 1"));
+		StringWithProperties agent2 = agents.get(1);
+		assertTrue(agent2.string.contentEquals("Agent 2"));
 	}
 
 

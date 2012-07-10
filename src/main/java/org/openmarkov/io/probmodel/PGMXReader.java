@@ -157,24 +157,24 @@ public class PGMXReader implements ProbNetReader {
 			NetworkType networkType = getNetworkType(xMLProbNet);
 			probNet = new ProbNet(networkType);
 			getAdditionalConstraints(probNet, xMLProbNet);
+
+			// TODO Read Inference options
+
+			// TODO Read Policies
+			probNet = getConstraints(xMLProbNet, probNet);
+			probNet.setComment(getComment(xMLProbNet));
+			probNet.setName(FilenameUtils.getName(netName));
+			getVariables(xMLProbNet, probNet);
+			getLinks(xMLProbNet, probNet);
+			getPotentials(xMLProbNet, probNet);
+			getPRM(netName, xMLProbNet, probNet);
+			getAgents(xMLProbNet, probNet);
+			getDecisionCriteria(xMLProbNet, probNet);
+
+			// Read Evidence
+			Element xMLEvidence = root.getChild(XMLTags.EVIDENCE.toString());
+			evidence = getEvidence(xMLEvidence, probNet);
 		}
-
-		// TODO Read Inference options
-
-		// TODO Read Policies
-		probNet = getConstraints(xMLProbNet, probNet);
-		probNet.setComment(getComment(xMLProbNet));
-		probNet.setName(FilenameUtils.getName(netName));
-		getVariables(xMLProbNet, probNet);
-		getLinks(xMLProbNet, probNet);
-		getPotentials(xMLProbNet, probNet);
-		getPRM(netName, xMLProbNet, probNet);
-		getAgents(xMLProbNet, probNet);
-		getDecisionCriteria(xMLProbNet, probNet);
-
-		// Read Evidence
-		Element xMLEvidence = root.getChild(XMLTags.EVIDENCE.toString());
-		evidence = getEvidence(xMLEvidence, probNet);
 
 		return new ProbNetInfo(probNet, evidence);
 	}
