@@ -13,6 +13,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -120,26 +121,37 @@ public class PGMXReader implements ProbNetReader {
 		return reader;
 	}
 
+
+    /**
+     * @param netName
+     *            = path + network name + extension. <code>String</code>
+     * @return The <code>ProbNet</code> readed or <code>null</code>
+     */
+    public ProbNetInfo loadProbNet(String netName) throws ParserException {
+        FileInputStream file;
+        try {
+            file = new FileInputStream(netName);
+
+        } catch (FileNotFoundException e) {
+            throw new ParserException("File " + netName + " not found.");
+        }
+        
+        return loadProbNet (file, netName);
+        
+    }
+	
 	/**
 	 * @param netName
 	 *            = path + network name + extension. <code>String</code>
 	 * @return The <code>ProbNet</code> readed or <code>null</code>
 	 */
-	public ProbNetInfo loadProbNet(String netName) throws ParserException {
+	public ProbNetInfo loadProbNet(InputStream file, String netName) throws ParserException {
 		SAXBuilder builder = new SAXBuilder();
 		Document document = null;
 		ProbNet probNet = null;
 		ArrayList<EvidenceCase> evidence = null;
-		FileInputStream file;
-		try {
-			file = new FileInputStream(netName);
-
-		} catch (FileNotFoundException e) {
-			throw new ParserException("File " + netName + " not found.");
-		}
 		try {
 			document = builder.build(file);
-
 		} catch (JDOMException e) {
 			throw new ParserException("Can not parse XML document " + netName
 					+ ".");
