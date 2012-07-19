@@ -846,7 +846,7 @@ public class PGMXWriter implements ProbNetWriter {
 		switch (getPotentialRole(probNet, potential)) {
 		case UTILITY:
 			Variable utilityVariable = potential.getUtilityVariable();
-			// it could be null in Branches� potentials
+			// it could be null in Branches potentials
 			if (utilityVariable != null) {
 				Element utilityElement = new Element(
 						XMLTags.UTILITY_VARIABLE.toString());
