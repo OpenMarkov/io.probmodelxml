@@ -12,7 +12,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import org.jdom.Attribute;
 import org.jdom.CDATA;
 import org.jdom.Document;
 import org.jdom.Element;
@@ -31,7 +30,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.StringWithProperties;
-import org.openmarkov.core.model.network.StringsWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
@@ -52,15 +50,12 @@ import org.openmarkov.core.model.network.potential.canonical.TuningModelPotentia
 import org.openmarkov.core.model.network.potential.plugin.RelationPotentialType;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
-import org.openmarkov.core.model.network.prm.Instance;
-import org.openmarkov.core.model.network.prm.InstanceLink;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.model.network.type.DECPOMDPType;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MDPType;
 import org.openmarkov.core.model.network.type.NetworkType;
-import org.openmarkov.core.model.network.type.OOBNType;
 import org.openmarkov.core.model.network.type.POMDPType;
 import org.openmarkov.core.model.network.type.SimpleMarkovModelType;
 import org.openmarkov.core.model.network.type.TuningNetworkType;
@@ -209,8 +204,6 @@ public class PGMXWriter implements ProbNetWriter {
 		getLinks(probNet, probNetElement, new Element(XMLTags.LINKS.toString()));
 		getPotentials(probNet, probNetElement,
 				new Element(XMLTags.POTENTIALS.toString()));
-		getPRM(probNet, probNetElement,
-				new Element(XMLTags.PRM.toString()));
 		getAgents(probNet, probNetElement, new Element(XMLTags.AGENTS.toString()));
 		getDecisionCriteria(probNet, probNetElement, 
 				new Element(XMLTags.DECISION_CRITERIA.toString()));
@@ -661,35 +654,6 @@ public class PGMXWriter implements ProbNetWriter {
 		// variables
 	}
 	
-	private void getPRM(ProbNet probNet, Element probNetElement,
-			Element prmElement) {
-		
-		if (probNet.getInstances().size() > 0) {
-			Element instancesElement = new Element(XMLTags.INSTANCES.toString());
-			for (Instance instance : probNet.getInstances().values()) {
-				Element instanceElement = new Element(XMLTags.INSTANCE.toString());
-				instanceElement.setAttribute(new Attribute("name", instance.getName()));
-				instanceElement.setAttribute(new Attribute("class", instance.getClassNet().getName()));
-				instanceElement.setAttribute(new Attribute("isInput", Boolean.toString(instance.isInput())));
-				instancesElement.addContent(instanceElement);
-			}
-			prmElement.addContent(instancesElement);
-
-			if (probNet.getInstanceLinks().size() > 0) {
-				Element instanceLinksElement = new Element(XMLTags.INSTANCE_LINKS.toString());
-				for (InstanceLink instanceLink : probNet.getInstanceLinks()) {
-					Element instanceLinkElement = new Element(XMLTags.INSTANCE_LINK.toString());
-					instanceLinkElement.setAttribute(new Attribute("source", instanceLink.getSourceInstance().getName()));
-					instanceLinkElement.setAttribute(new Attribute("destination", instanceLink.getDestInstance().getName()));
-					instanceLinkElement.setAttribute(new Attribute("parameter", instanceLink.getDestSubInstance().getName()));
-					instanceLinksElement.addContent(instanceLinkElement);
-				}
-				prmElement.addContent(instanceLinksElement);
-			}
-			probNetElement.addContent(prmElement);
-		}		
-	}	
-
 	/**
 	 * @param potential
 	 * @param potentialsElement
@@ -1372,8 +1336,6 @@ public class PGMXWriter implements ProbNetWriter {
 				xMLNetworkConstraint = XMLNetworkType.DECISION_ANALYSIS_NETWORK;
 			}else if (networkTypeClass == DECPOMDPType.class) {
 				xMLNetworkConstraint = XMLNetworkType.DEC_POMDP;
-			}else if (networkTypeClass == OOBNType.class) {
-				xMLNetworkConstraint = XMLNetworkType.OOBN;
 			}else if (networkTypeClass == TuningNetworkType.class) {
                 xMLNetworkConstraint = XMLNetworkType.TUNING_NETWORK;
             }

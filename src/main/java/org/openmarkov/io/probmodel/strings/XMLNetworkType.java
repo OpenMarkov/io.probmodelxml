@@ -21,8 +21,7 @@ public enum XMLNetworkType implements Serializable {
 	SMM(5,"SMM"),// Simple Markov Model
 	DECISION_ANALYSIS_NETWORK(6,"DAN"),// Decision Analysis Network Type
 	DEC_POMDP(7,"DEC_POMDP"), // DEC-POMDP
-	OOBN(8,"OOBN"), // OOBN
-	TUNING_NETWORK(9,"TuningNetwork"); // Tuning network
+	TUNING_NETWORK(8,"TuningNetwork"); // Tuning network
 	private int type;
 	
 	private String name;
