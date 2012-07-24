@@ -66,17 +66,9 @@ import org.openmarkov.core.model.network.potential.plugin.RelationPotentialType;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
-import org.openmarkov.core.model.network.type.BayesianNetworkType;
-import org.openmarkov.core.model.network.type.DECPOMDPType;
-import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
-import org.openmarkov.core.model.network.type.InfluenceDiagramType;
-import org.openmarkov.core.model.network.type.MDPType;
 import org.openmarkov.core.model.network.type.NetworkType;
-import org.openmarkov.core.model.network.type.POMDPType;
-import org.openmarkov.core.model.network.type.SimpleMarkovModelType;
-import org.openmarkov.core.model.network.type.TuningNetworkType;
+import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
-import org.openmarkov.io.probmodel.strings.XMLNetworkType;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
 
@@ -293,28 +285,13 @@ public class PGMXReader implements ProbNetReader {
 			throws ParserException {
 		String sType = xMLProbNet.getAttributeValue(XMLAttributes.TYPE
 				.toString());
-		for (XMLNetworkType candidateType : XMLNetworkType.values()) {
-			if (candidateType.toString().contentEquals(sType)) {
-				if (candidateType == XMLNetworkType.BAYESIAN_NETWORK) {
-					return BayesianNetworkType.getUniqueInstance();
-				} else if (candidateType == XMLNetworkType.INFLUENCE_DIAGRAM) {
-					return InfluenceDiagramType.getUniqueInstance();
-				} else if (candidateType == XMLNetworkType.SMM) {
-					return SimpleMarkovModelType.getUniqueInstance();
-				} else if (candidateType == XMLNetworkType.MDP) {
-					return MDPType.getUniqueInstance();
-				} else if (candidateType == XMLNetworkType.POMDP) {
-					return POMDPType.getUniqueInstance();
-				} else if (candidateType == XMLNetworkType.DECISION_ANALYSIS_NETWORK) {
-					return DecisionAnalysisNetworkType.getUniqueInstance();
-				} else if (candidateType ==  XMLNetworkType.DEC_POMDP) {
-					return  DECPOMDPType.getUniqueInstance();
-				} else if (candidateType ==  XMLNetworkType.TUNING_NETWORK) {
-                    return  TuningNetworkType.getUniqueInstance();
-                }
-			}
+		NetworkTypeManager networkTypeManager = new NetworkTypeManager ();
+		NetworkType networkType = networkTypeManager.getNetworkType (sType);
+		if (networkType == null)
+		{
+		    throw new ParserException("No network type found in file.");
 		}
-		throw new ParserException("No network type found in file.");
+		return networkType;
 	}
 
 	@SuppressWarnings("unchecked")
@@ -343,7 +320,6 @@ public class PGMXReader implements ProbNetReader {
 		return probNet;
 	}
 
-	@SuppressWarnings("unchecked")
 	/** @param root. <code>Element</code>
 	 * */
 	private String getComment(Element root) {

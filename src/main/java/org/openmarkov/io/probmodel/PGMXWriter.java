@@ -50,17 +50,9 @@ import org.openmarkov.core.model.network.potential.canonical.TuningModelPotentia
 import org.openmarkov.core.model.network.potential.plugin.RelationPotentialType;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
-import org.openmarkov.core.model.network.type.BayesianNetworkType;
-import org.openmarkov.core.model.network.type.DECPOMDPType;
-import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
-import org.openmarkov.core.model.network.type.InfluenceDiagramType;
-import org.openmarkov.core.model.network.type.MDPType;
 import org.openmarkov.core.model.network.type.NetworkType;
-import org.openmarkov.core.model.network.type.POMDPType;
-import org.openmarkov.core.model.network.type.SimpleMarkovModelType;
-import org.openmarkov.core.model.network.type.TuningNetworkType;
+import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
-import org.openmarkov.io.probmodel.strings.XMLNetworkType;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
 
@@ -187,7 +179,7 @@ public class PGMXWriter implements ProbNetWriter {
 			throws Exception {
 		Element probNetElement = new Element("ProbNet");
 		probNetElement.setAttribute(XMLAttributes.TYPE.toString(),
-				getXMLNetworkTypeConstraint(probNet).toString());
+				getXMLNetworkType(probNet));
 		getProbNetChilds(probNet, probNetElement);
 		root.addContent(probNetElement);
 	}
@@ -1314,33 +1306,11 @@ public class PGMXWriter implements ProbNetWriter {
 	/**
 	 * @param probNet
 	 *            . <code>ProbNet</code>
-	 * @return <code>XMLNetworkType</code>
+	 * @return <code>String</code>
 	 */
-	private XMLNetworkType getXMLNetworkTypeConstraint(ProbNet probNet) {
-		XMLNetworkType xMLNetworkConstraint = null;
-		NetworkType networkType = probNet.getNetworkType();
-		if (networkType != null) {
-			@SuppressWarnings("rawtypes")
-			Class networkTypeClass = networkType.getClass();
-			if (networkTypeClass == BayesianNetworkType.class) {
-				xMLNetworkConstraint = XMLNetworkType.BAYESIAN_NETWORK;
-			} else if (networkTypeClass == InfluenceDiagramType.class) {
-				xMLNetworkConstraint = XMLNetworkType.INFLUENCE_DIAGRAM;
-			} else if (networkTypeClass == SimpleMarkovModelType.class) {
-				xMLNetworkConstraint = XMLNetworkType.SMM;
-			} else if (networkTypeClass == MDPType.class) {
-				xMLNetworkConstraint = XMLNetworkType.MDP;
-			} else if (networkTypeClass == POMDPType.class) {
-				xMLNetworkConstraint = XMLNetworkType.POMDP;
-			} else if (networkTypeClass == DecisionAnalysisNetworkType.class) {
-				xMLNetworkConstraint = XMLNetworkType.DECISION_ANALYSIS_NETWORK;
-			}else if (networkTypeClass == DECPOMDPType.class) {
-				xMLNetworkConstraint = XMLNetworkType.DEC_POMDP;
-			}else if (networkTypeClass == TuningNetworkType.class) {
-                xMLNetworkConstraint = XMLNetworkType.TUNING_NETWORK;
-            }
-		}
-		return xMLNetworkConstraint;
+	private String getXMLNetworkType(ProbNet probNet) {
+		NetworkTypeManager networkTypeManager = new NetworkTypeManager ();
+		return networkTypeManager.getName(probNet.getNetworkType());
 	}
 
 	private PotentialRole getPotentialRole(ProbNet probNet, Potential potential) {
