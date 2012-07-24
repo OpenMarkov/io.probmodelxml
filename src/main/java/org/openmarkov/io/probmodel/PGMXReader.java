@@ -82,32 +82,7 @@ import org.openmarkov.io.probmodel.strings.XMLValues;
 public class PGMXReader implements ProbNetReader {
 
 	// Attributes
-	/**
-	 * Attribute that points to the unique instance of this object (singleton
-	 * pattern)
-	 */
-	protected static PGMXReader reader = null;
-
 	protected String version;
-
-	// Constructor
-	/** Private constructor (singleton pattern) */
-	private PGMXReader() {
-	}
-
-	// Methods
-	/**
-	 * Singleton pattern.
-	 * 
-	 * @return <code>Reader</code>
-	 */
-	public static PGMXReader getUniqueInstance() {
-		if (reader == null) {
-			reader = new PGMXReader();
-		}
-		return reader;
-	}
-
 
     /**
      * @param netName
@@ -168,7 +143,8 @@ public class PGMXReader implements ProbNetReader {
 			getPotentials(xMLProbNet, probNet);
 			getAgents(xMLProbNet, probNet);
 			getDecisionCriteria(xMLProbNet, probNet);
-
+			getAdditionalProperties(xMLProbNet, probNet);
+			
 			// Read Evidence
 			Element xMLEvidence = root.getChild(XMLTags.EVIDENCE.toString());
 			evidence = getEvidence(xMLEvidence, probNet);
@@ -177,7 +153,24 @@ public class PGMXReader implements ProbNetReader {
 		return new ProbNetInfo(probNet, evidence);
 	}
 
-	/** @param root. <code>Element</code>
+	@SuppressWarnings("unchecked")
+    private void getAdditionalProperties (Element root, ProbNet probNet)
+    {
+        Element xmlAdditionalProperties = root.getChild(XMLTags.ADDITIONAL_PROPERTIES.toString());
+        if (xmlAdditionalProperties != null)
+        {
+            List<Element> propertiesListElement = xmlAdditionalProperties.getChildren();
+            if (propertiesListElement != null && propertiesListElement.size() > 0) {
+                for (Element propertyElement : propertiesListElement) {
+                    String propertyName = propertyElement.getAttributeValue(XMLAttributes.NAME.toString());
+                    String propertyValue = propertyElement.getAttributeValue(XMLAttributes.VALUE.toString());
+                    probNet.additionalProperties.put(propertyName, propertyValue);
+                }
+            }
+        }
+    }
+
+    /** @param root. <code>Element</code>
 	 * @param probNet. <code>ProbNet</code> */
 	@SuppressWarnings("unchecked")
 	private void getAgents(Element root, ProbNet probNet) {

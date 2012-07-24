@@ -65,27 +65,9 @@ import org.openmarkov.io.probmodel.strings.XMLValues;
 public class PGMXWriter implements ProbNetWriter {
 	// Attributes
 	/**
-	 * Attribute that points to the unique instance of this object (singleton
-	 * pattern)
-	 */
-	protected static PGMXWriter writer = null;
-	/**
 	 * The version format
 	 */
 	private static String FORMAT_VERSION_NUMBER = "0.2.0";
-
-	// Methods
-	/**
-	 * Singleton pattern.
-	 * 
-	 * @return <code>Reader</code>
-	 */
-	public static PGMXWriter getUniqueInstance() {
-		if (writer == null) {
-			writer = new PGMXWriter();
-		}
-		return writer;
-	}
 
 	/**
 	 * @param netName
@@ -104,9 +86,9 @@ public class PGMXWriter implements ProbNetWriter {
 					FORMAT_VERSION_NUMBER.toString());
 			try {
 				writeXMLProbNet(probNet, root);
-				if (evidence != null && !evidence.isEmpty()) {
-					writeEvidence(evidence, root);
-				}
+//				if (evidence != null && !evidence.isEmpty()) {
+//					writeEvidence(evidence, root);
+//				}
 				Document document = new Document(root);
 				XMLOutputter xmlOutputter = new XMLOutputter(
 						Format.getPrettyFormat());
@@ -199,9 +181,27 @@ public class PGMXWriter implements ProbNetWriter {
 		getAgents(probNet, probNetElement, new Element(XMLTags.AGENTS.toString()));
 		getDecisionCriteria(probNet, probNetElement, 
 				new Element(XMLTags.DECISION_CRITERIA.toString()));
+        getAdditionalProperties(probNet, probNetElement, 
+                            new Element(XMLTags.ADDITIONAL_PROPERTIES.toString()));
+		
 	}
+	
+    /**
+     * @param properties. <code>AdditionalProperties</code>
+     * @return. <code>Element</code>
+     */
+    private void getAdditionalProperties(ProbNet probNet, Element probNetElement,
+                                            Element additionalPropertiesElement) {
+        for(String propertyName : probNet.additionalProperties.keySet ()) {
+            Element propertyElement = new Element(XMLTags.PROPERTY.toString());
+            propertyElement.setAttribute(XMLAttributes.NAME.toString(), propertyName);
+            propertyElement.setAttribute(XMLAttributes.VALUE.toString(), probNet.additionalProperties.get(propertyName).toString());
+            additionalPropertiesElement.addContent(propertyElement);
+        }
+        probNetElement.addContent(additionalPropertiesElement);
+    }	
 
-	/**
+    /**
 	 * @param probNet. <code>ProbNet</code>
 	 * @param probNetElement. <code>Element</code>
 	 * @param agentsElement. <code>Element</code>

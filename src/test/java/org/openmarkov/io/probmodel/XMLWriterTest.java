@@ -46,6 +46,8 @@ import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 public class XMLWriterTest {
 
     private String rootPath;
+    private PGMXWriter writer;
+    private PGMXReader reader;
     
 	private String networkTestName = "HPV-model-0.2.0.pgmx";
 
@@ -55,6 +57,8 @@ public class XMLWriterTest {
 		File file = new File(url.getPath());
 		String absolutePath = file.getAbsolutePath();
 		rootPath = absolutePath.substring(0, absolutePath.length() - networkTestName.length());
+		writer = new PGMXWriter();
+		reader = new PGMXReader();
     }
     
 	@Test
@@ -62,7 +66,6 @@ public class XMLWriterTest {
 		ProbNet trivialNet = createTrivialID();
 		
 		// Write test network
-		PGMXWriter writer = PGMXWriter.getUniqueInstance();
 		String testNetworkName =  rootPath +  "/test.pgmx";
 		try {
 			writer.writeProbNet(testNetworkName, trivialNet);
@@ -72,7 +75,6 @@ public class XMLWriterTest {
 		}
 		
 		// Read the preceding network
-		PGMXReader reader = PGMXReader.getUniqueInstance();
 		ProbNet trivialNetRead = null;
 		try {
 			trivialNetRead = reader.loadProbNet(testNetworkName).getProbNet ();
@@ -90,12 +92,11 @@ public class XMLWriterTest {
 		ProbNet probNet1;
 		try {
 			String pathAndName = rootPath + networkTestName;
-			probNet1 = PGMXReader.getUniqueInstance().loadProbNet(pathAndName).getProbNet ();
+			probNet1 = reader.loadProbNet(pathAndName).getProbNet ();
 			assertNotNull(probNet1);
 			String testNetwork = "/test-" + networkTestName;
-			PGMXWriter.getUniqueInstance().
-					writeProbNet(rootPath +  testNetwork, probNet1);
-			ProbNet probNet2 = PGMXReader.getUniqueInstance().loadProbNet(rootPath +  testNetwork).getProbNet ();
+			writer.writeProbNet(rootPath +  testNetwork, probNet1);
+			ProbNet probNet2 = reader.loadProbNet(rootPath +  testNetwork).getProbNet ();
 			compareNetworks(probNet1, probNet2);
 		} catch (ParserException e) {
 			fail("Parser exception: " + e.getLocalizedMessage());
@@ -342,7 +343,6 @@ public class XMLWriterTest {
         ProbNet probNet = buildNetWithICI ();
         
         // Write test network
-        PGMXWriter writer = PGMXWriter.getUniqueInstance();
         String testNetworkName = rootPath +  "/test-ici.pgmx";
         try {
             writer.writeProbNet(testNetworkName, probNet);
@@ -352,7 +352,6 @@ public class XMLWriterTest {
         }
         
         // Read the preceding network
-        PGMXReader reader = PGMXReader.getUniqueInstance();
         ProbNet readProbNet = null;
         try {
             readProbNet = reader.loadProbNet(testNetworkName).getProbNet ();
@@ -423,7 +422,6 @@ public class XMLWriterTest {
 		ProbNet probNet = createDecisionAnalysisNet();
 
 		// Write test network
-		PGMXWriter writer = PGMXWriter.getUniqueInstance();
 		String testNetworkName = rootPath +  "/test-dan.pgmx";
 		try {
 			writer.writeProbNet(testNetworkName, probNet);
@@ -433,7 +431,6 @@ public class XMLWriterTest {
 		}
 
 		// Read the preceding network
-		PGMXReader reader = PGMXReader.getUniqueInstance();
 		ProbNet readProbNet = null;
 		try {
 			readProbNet = reader.loadProbNet(testNetworkName).getProbNet();
