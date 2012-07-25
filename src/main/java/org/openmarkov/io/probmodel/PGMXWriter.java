@@ -244,7 +244,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 */
 	private void getDecisionCriteria(ProbNet probNet, Element probNetElement,
 			Element decisionCriteriaElement) {
-		ArrayList<StringWithProperties> decisionCritera = probNet.getDecisionCriteria();
+		ArrayList<StringWithProperties> decisionCritera = probNet.getAgents();
 		if (decisionCritera != null && !decisionCritera.isEmpty()) {
 			
 		//	for (String criterionName : decisionCritera.getNames()) {
