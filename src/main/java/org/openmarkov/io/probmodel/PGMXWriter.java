@@ -178,7 +178,8 @@ public class PGMXWriter implements ProbNetWriter {
 		getLinks(probNet, probNetElement, new Element(XMLTags.LINKS.toString()));
 		getPotentials(probNet, probNetElement,
 				new Element(XMLTags.POTENTIALS.toString()));
-		getAgents(probNet, probNetElement, new Element(XMLTags.AGENTS.toString()));
+		getAgents(probNet, probNetElement, 
+				new Element(XMLTags.AGENTS.toString()));
 		getDecisionCriteria(probNet, probNetElement, 
 				new Element(XMLTags.DECISION_CRITERIA.toString()));
         getAdditionalProperties(probNet, probNetElement, 
@@ -244,7 +245,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 */
 	private void getDecisionCriteria(ProbNet probNet, Element probNetElement,
 			Element decisionCriteriaElement) {
-		ArrayList<StringWithProperties> decisionCritera = probNet.getAgents();
+		ArrayList<StringWithProperties> decisionCritera = probNet.getDecisionCriteria();
 		if (decisionCritera != null && !decisionCritera.isEmpty()) {
 			
 		//	for (String criterionName : decisionCritera.getNames()) {

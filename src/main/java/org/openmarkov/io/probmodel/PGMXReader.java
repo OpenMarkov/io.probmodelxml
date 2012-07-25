@@ -269,8 +269,7 @@ public class PGMXReader implements ProbNetReader {
 
 	}
 
-	private boolean parseXMLElement(Element xMLRoot,
-			XMLTags additionalConstraints) {
+	private boolean parseXMLElement(Element xMLRoot, XMLTags additionalConstraints) {
 		return false;
 	}
 
