@@ -67,7 +67,7 @@ public class PGMXWriter implements ProbNetWriter {
 	/**
 	 * The version format
 	 */
-	private static String FORMAT_VERSION_NUMBER = "0.2.0";
+	protected static String FORMAT_VERSION_NUMBER = "0.2.0";
 
 	/**
 	 * @param netName
@@ -121,7 +121,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param evidence
 	 * @param root
 	 */
-	private void writeEvidence(ArrayList<EvidenceCase> evidence, Element root) {
+	protected void writeEvidence(ArrayList<EvidenceCase> evidence, Element root) {
 		Element evidenceElement = new Element(XMLTags.EVIDENCE.toString());
 		for (EvidenceCase evidenceCase : evidence) {
 			Element evidenceCaseElement = new Element(
@@ -157,16 +157,16 @@ public class PGMXWriter implements ProbNetWriter {
 		writeProbNet(netName, probNet, null);
 	}
 
-	private void writeXMLProbNet(ProbNet probNet, Element root)
+	protected void writeXMLProbNet(ProbNet probNet, Element root)
 			throws Exception {
 		Element probNetElement = new Element("ProbNet");
 		probNetElement.setAttribute(XMLAttributes.TYPE.toString(),
 				getXMLNetworkType(probNet));
-		getProbNetChilds(probNet, probNetElement);
+		getProbNetChildren(probNet, probNetElement);
 		root.addContent(probNetElement);
 	}
 
-	private void getProbNetChilds(ProbNet probNet, Element probNetElement) {
+	protected void getProbNetChildren(ProbNet probNet, Element probNetElement) {
 		getAdditionalConstraints(probNet, probNetElement, new Element(
 				XMLTags.ADDITIONAL_CONSTRAINTS.toString()));
 		getProbNetComment(probNet, probNetElement,
@@ -191,7 +191,7 @@ public class PGMXWriter implements ProbNetWriter {
      * @param properties. <code>AdditionalProperties</code>
      * @return. <code>Element</code>
      */
-    private void getAdditionalProperties(ProbNet probNet, Element probNetElement,
+    protected void getAdditionalProperties(ProbNet probNet, Element probNetElement,
                                             Element additionalPropertiesElement) {
         for(String propertyName : probNet.additionalProperties.keySet ()) {
             Element propertyElement = new Element(XMLTags.PROPERTY.toString());
@@ -207,7 +207,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param probNetElement. <code>Element</code>
 	 * @param agentsElement. <code>Element</code>
 	 */
-	private void getAgents(ProbNet probNet, Element probNetElement,
+	protected void getAgents(ProbNet probNet, Element probNetElement,
 			Element agentsElement) {
 		ArrayList<StringWithProperties> agents = probNet.getAgents();
 		if (agents != null && !agents.isEmpty()) {
@@ -229,7 +229,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param agentName. <code>String</code>
 	 * @param properties. <code>AdditionalProperties</code>
 	 */
-	private void getAgent(Element agentsElement, Element agentElement, String agentName, 
+	protected void getAgent(Element agentsElement, Element agentElement, String agentName, 
 			AdditionalProperties properties) {
 		agentElement.setAttribute(XMLAttributes.NAME.toString(), agentName);
 		if (properties != null && properties.size() > 0) {
@@ -243,7 +243,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param probNetElement. <code>Element</code>
 	 * @param decisionCriteriaElement. <code>Element</code>
 	 */
-	private void getDecisionCriteria(ProbNet probNet, Element probNetElement,
+	protected void getDecisionCriteria(ProbNet probNet, Element probNetElement,
 			Element decisionCriteriaElement) {
 		ArrayList<StringWithProperties> decisionCritera = probNet.getDecisionCriteria();
 		if (decisionCritera != null && !decisionCritera.isEmpty()) {
@@ -266,7 +266,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param criterionName. <code>String</code>
 	 * @param properties. <code>AdditionalProperties</code>
 	 */
-	private void getCriteria(Element decisionCriteriaElement, Element criterionElement,
+	protected void getCriteria(Element decisionCriteriaElement, Element criterionElement,
 			String criterionName, AdditionalProperties properties) {
 		criterionElement.setAttribute(XMLAttributes.NAME.toString(), criterionName);
 		if (properties != null && properties.size() > 0) {
@@ -279,7 +279,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param properties. <code>AdditionalProperties</code>
 	 * @return. <code>Element</code>
 	 */
-	private Element getAdditionalPropertiesElement(AdditionalProperties properties) {
+	protected Element getAdditionalPropertiesElement(AdditionalProperties properties) {
 		Element additionalPropertiesElement = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
 		for(String propertyName : properties.getKeySet()) {
 			Element propertyElement = new Element(XMLTags.PROPERTY.toString());
@@ -295,7 +295,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param probNetElement. <code>Element</code>
 	 * @param constraintsElement. <code>Element</code>
 	 */
-	private void getAdditionalConstraints(
+	protected void getAdditionalConstraints(
 			ProbNet probNet, Element probNetElement, Element constraintsElement) {
 		ArrayList<PNConstraint> constraints = probNet
 				.getAdditionalConstraints();
@@ -323,7 +323,7 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	private void getProbNetComment(ProbNet probNet, Element probNetElement,
+	protected void getProbNetComment(ProbNet probNet, Element probNetElement,
 			Element commentElement) {
 		if (!probNet.getComment().isEmpty()) {
 			CDATA cdata = new CDATA(probNet.getComment());
@@ -335,7 +335,7 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	private void getLanguage(ProbNet probNet, Element probNetElement,
+	protected void getLanguage(ProbNet probNet, Element probNetElement,
 			Element languageElement) {
 		if (probNet.additionalProperties.get(XMLTags.LANGUAGE.toString()) != null)
 			probNetElement.addContent(languageElement
@@ -343,7 +343,7 @@ public class PGMXWriter implements ProbNetWriter {
 							XMLTags.LANGUAGE.toString()).toString()));
 	}
 
-	private void getVariables(ProbNet probNet, Element probNetElement,
+	protected void getVariables(ProbNet probNet, Element probNetElement,
 			Element variablesElement) {
 		if (probNet.getNumNodes() > 0) {
 			for (ProbNode probNode : probNet.getProbNodes()) {
@@ -354,7 +354,7 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	private void getVariable(Element variablesElement, Element variableElement,
+	protected void getVariable(Element variablesElement, Element variableElement,
 			ProbNode probNode) {
 		variableElement.setAttribute(XMLAttributes.NAME.toString(),
 				probNode.getName());
@@ -370,7 +370,7 @@ public class PGMXWriter implements ProbNetWriter {
 		variablesElement.addContent(variableElement);
 	}
 
-	private void getVariableChildren(Element variableElement, ProbNode probNode) {
+	protected void getVariableChildren(Element variableElement, ProbNode probNode) {
 		getCommment(variableElement, probNode);
 		// TODO verificar que las coordenadas sean validas no null
 		getCoordinates(variableElement, probNode);
@@ -400,7 +400,7 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	private void getThresholds(Element variableElement,
+	protected void getThresholds(Element variableElement,
 			Element thresholdsElement, PartitionedInterval partitionedInterval) {
 		if (partitionedInterval.getLimits().length > 0) {
 			int i = 0;
@@ -419,7 +419,7 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	private void getStates(Element variableElement, Element statesElement,
+	protected void getStates(Element variableElement, Element statesElement,
 			ProbNode probNode) {
 		// TODO revisar el caso para variables numéricas
 		for (State singleState : probNode.getVariable().getStates()) {
@@ -430,7 +430,7 @@ public class PGMXWriter implements ProbNetWriter {
 		variableElement.addContent(statesElement);
 	}
 
-	private void getAdditionalProperties(Element variableElement,
+	protected void getAdditionalProperties(Element variableElement,
 			Element additionalElement, ProbNode probNode) {
 		if (!probNode.getPurpose().isEmpty()) {
 			Element propertyElement = new Element(XMLTags.PROPERTY.toString());
@@ -460,7 +460,7 @@ public class PGMXWriter implements ProbNetWriter {
 			variableElement.addContent(additionalElement);
 	}
 
-	private void getCoordinates(Element variableElement, ProbNode probNode) {
+	protected void getCoordinates(Element variableElement, ProbNode probNode) {
 		Element coordinatesElement = new Element(XMLTags.COORDINATES.toString());
 		coordinatesElement.setAttribute(XMLAttributes.X.toString(), String
 				.valueOf(new Double(probNode.getNode().getCoordinateX())
@@ -471,7 +471,7 @@ public class PGMXWriter implements ProbNetWriter {
 		variableElement.addContent(coordinatesElement);
 	}
 
-	private void getCommment(Element variableElement, ProbNode probNode) {
+	protected void getCommment(Element variableElement, ProbNode probNode) {
 		if (!probNode.getComment().isEmpty()) {
 			CDATA cdata = new CDATA(probNode.getComment());
 			variableElement.addContent(new Element(XMLTags.COMMENT.toString())
@@ -479,7 +479,7 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	private void getAlwaysObservedAttribute(Element variableElement,
+	protected void getAlwaysObservedAttribute(Element variableElement,
 			ProbNode probNode) {
 		if (probNode.getVariable().isAlwaysObserved()) {
 			variableElement.addContent(new Element(XMLTags.ALWAYS_OBSERVED
@@ -487,7 +487,7 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	private void getLinks(ProbNet probNet, Element probNetElement,
+	protected void getLinks(ProbNet probNet, Element probNetElement,
 			Element linksElement) {
 		if (probNet.getGraph().getLinks().size() > 0) {
 			for (Link link : probNet.getGraph().getLinks()) {
@@ -546,7 +546,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param link
 	 * @param linkElement
 	 */
-	private void getRevelationConditions(Link link, Element linkElement) {
+	protected void getRevelationConditions(Link link, Element linkElement) {
 		ProbNode node = (ProbNode) link.getNode1().getObject();
 		VariableType varType = node.getVariable().getVariableType();
 		Element revelationConditions = new Element(
@@ -590,7 +590,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param link
 	 * @param linkElement
 	 */
-	private void getLinkRestriction(Link link, Element linkElement) {
+	protected void getLinkRestriction(Link link, Element linkElement) {
 		double[] table = ((TablePotential) link.getRestrictionsPotential()).values;
 
 		boolean hasRestriction = false;
@@ -628,7 +628,7 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	private void getPotentials(ProbNet probNet, Element probNetElement,
+	protected void getPotentials(ProbNet probNet, Element probNetElement,
 			Element potentialsElement) {
 		// HashMap of declared TablePotentials
 		HashMap<Potential, String> mapPotentialRefs = new HashMap<Potential, String>();
@@ -653,7 +653,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param potentialElement
 	 * @param mapPotentialRefs
 	 */
-	private void getPotentialChildren(ProbNet probNet, Potential potential,
+	protected void getPotentialChildren(ProbNet probNet, Potential potential,
 			Element potentialsElement, Element potentialElement,
 			HashMap<Potential, String> mapPotentialRefs) {
 		PotentialType potentialType = getPotentialType(potential);
@@ -797,7 +797,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param potential
 	 * @param potentialElement
 	 */
-	private void getPotentialLabel(Potential potential,
+	protected void getPotentialLabel(Potential potential,
 			Element potentialElement, ProbNet probNet) {
 
 		switch (getPotentialRole(probNet, potential)) {
@@ -969,7 +969,7 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	private void getSubtreePotentialLabel(Potential potential,
+	protected void getSubtreePotentialLabel(Potential potential,
 			Element potentialElement, ProbNet probNet) {
 		TreeADDPotential treePotential = (TreeADDPotential) potential;
 		// Get the root node of the TreeADD
@@ -1034,7 +1034,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @return
 	 */
 
-	private Element getUncertainValuesElement(Potential potential) {
+	protected Element getUncertainValuesElement(Potential potential) {
 		Element uncertainValuesElement = new Element(
 				XMLTags.UNCERTAIN_VALUES.toString());
 		UncertainValue[] table = ((TablePotential) potential)
@@ -1053,7 +1053,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param auxValue
 	 * @return
 	 */
-	private Element getUncertainValueElement(UncertainValue auxValue) {
+	protected Element getUncertainValueElement(UncertainValue auxValue) {
 		Element elem;
 		elem = new Element(XMLTags.VALUE.toString());
 		if (auxValue != null) {
@@ -1075,7 +1075,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param potentialVariables
 	 * @param targetElement
 	 */
-	private void setXMLVariables(ArrayList<Variable> potentialVariables,
+	protected void setXMLVariables(ArrayList<Variable> potentialVariables,
 			Element targetElement) {
 		if (potentialVariables.size() > 0) {
 			Element variablesElement = new Element(XMLTags.VARIABLES.toString());
@@ -1107,7 +1107,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @return <code>Element</code> containing tree data
 	 */
 	/*
-	 * private Element getBranchElement(Node parent, Node source,
+	 * protected Element getBranchElement(Node parent, Node source,
 	 * HashMap<Potential, String> mapPotentialRefs, int branchIndex) { Element
 	 * branchElement = new Element(XMLTags.BRANCH.toString()); // Read the
 	 * branch element Variable parentVar = (Variable) parent.getObject(); Link
@@ -1224,7 +1224,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param topVariable
 	 * @return
 	 */
-	private Element getBranchElement(TreeADDBranch branch,
+	protected Element getBranchElement(TreeADDBranch branch,
 			Variable topVariable, ProbNet probNet) {
 		Element branchElement = new Element(XMLTags.BRANCH.toString());
 		// Read the branch element
@@ -1296,7 +1296,7 @@ public class PGMXWriter implements ProbNetWriter {
 		return branchElement;
 	}
 
-	private String getString(double[] table) {
+	protected String getString(double[] table) {
 		StringBuffer stringBuffer = new StringBuffer();
 		for (double value : table) {
 			stringBuffer.append(String.valueOf(value) + " ");
@@ -1309,12 +1309,12 @@ public class PGMXWriter implements ProbNetWriter {
 	 *            . <code>ProbNet</code>
 	 * @return <code>String</code>
 	 */
-	private String getXMLNetworkType(ProbNet probNet) {
+	protected String getXMLNetworkType(ProbNet probNet) {
 		NetworkTypeManager networkTypeManager = new NetworkTypeManager ();
 		return networkTypeManager.getName(probNet.getNetworkType());
 	}
 
-	private PotentialRole getPotentialRole(ProbNet probNet, Potential potential) {
+	protected PotentialRole getPotentialRole(ProbNet probNet, Potential potential) {
 		if (potential.getUtilityVariable() != null) { // ||
 														// potential.getNumVariables()==0)
 														// {
@@ -1337,7 +1337,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @version 1.0
 	 * @version 1.1 - Added TreeADDPotential detection (2011 04 21)
 	 */
-	private PotentialType getPotentialType(Potential potential) {
+	protected PotentialType getPotentialType(Potential potential) {
 		@SuppressWarnings("rawtypes")
 		Class potentialClass = potential.getClass();
 		if (potentialClass == TablePotential.class) {
@@ -1370,7 +1370,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * "&gt" are not used here as JDOM is using the character "&" to start a
 	 * definition of an entity Ref class, so we need to avoid it.
 	 */
-	private String htmlToText(String htmlSection) {
+	protected String htmlToText(String htmlSection) {
 		String result = htmlSection;
 		result = result.replaceAll("<", "SymbolLT");
 		result = result.replaceAll(">", "SymbolGT");
