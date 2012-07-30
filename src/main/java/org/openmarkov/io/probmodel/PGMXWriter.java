@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import org.jdom.Attribute;
 import org.jdom.CDATA;
 import org.jdom.Document;
 import org.jdom.Element;
@@ -52,6 +53,9 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
+import org.openmarkov.core.oon.Instance;
+import org.openmarkov.core.oon.InstanceLink;
+import org.openmarkov.core.oon.OOBNet;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
@@ -178,6 +182,9 @@ public class PGMXWriter implements ProbNetWriter {
 		getLinks(probNet, probNetElement, new Element(XMLTags.LINKS.toString()));
 		getPotentials(probNet, probNetElement,
 				new Element(XMLTags.POTENTIALS.toString()));
+		// TODO OOBN start
+		if(probNet instanceof OOBNet)getPRM((OOBNet)probNet, probNetElement, new Element(XMLTags.PRM.toString()));
+        // TODO OOBN end
 		getAgents(probNet, probNetElement, 
 				new Element(XMLTags.AGENTS.toString()));
 		getDecisionCriteria(probNet, probNetElement, 
@@ -1376,4 +1383,45 @@ public class PGMXWriter implements ProbNetWriter {
 		result = result.replaceAll(">", "SymbolGT");
 		return result;
 	}
+	
+	// TODO OOBN start
+    protected void getPRM (OOBNet oobNet, Element probNetElement, Element prmElement)
+    {
+        if (oobNet.getInstances ().size () > 0)
+        {
+            Element instancesElement = new Element (XMLTags.INSTANCES.toString ());
+            for (Instance instance : ((OOBNet) oobNet).getInstances ().values ())
+            {
+                Element instanceElement = new Element (XMLTags.INSTANCE.toString ());
+                instanceElement.setAttribute (new Attribute ("name", instance.getName ()));
+                instanceElement.setAttribute (new Attribute ("class",
+                                                             instance.getClassNet ().getName ()));
+                instanceElement.setAttribute (new Attribute ("isInput",
+                                                             Boolean.toString (instance.isInput ())));
+                instancesElement.addContent (instanceElement);
+            }
+            prmElement.addContent (instancesElement);
+            if (oobNet.getInstanceLinks ().size () > 0)
+            {
+                Element instanceLinksElement = new Element (XMLTags.INSTANCE_LINKS.toString ());
+                for (InstanceLink instanceLink : oobNet.getInstanceLinks ())
+                {
+                    Element instanceLinkElement = new Element (XMLTags.INSTANCE_LINK.toString ());
+                    instanceLinkElement.setAttribute (new Attribute (
+                                                                     "source",
+                                                                     instanceLink.getSourceInstance ().getName ()));
+                    instanceLinkElement.setAttribute (new Attribute (
+                                                                     "destination",
+                                                                     instanceLink.getDestInstance ().getName ()));
+                    instanceLinkElement.setAttribute (new Attribute (
+                                                                     "parameter",
+                                                                     instanceLink.getDestSubInstance ().getName ()));
+                    instanceLinksElement.addContent (instanceLinkElement);
+                }
+                prmElement.addContent (instanceLinksElement);
+            }
+            probNetElement.addContent (prmElement);
+        }
+    }
+    // TODO OOBN end    
 }

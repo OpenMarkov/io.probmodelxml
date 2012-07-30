@@ -9,6 +9,7 @@
 
 package org.openmarkov.io.probmodel;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -68,6 +69,8 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
+import org.openmarkov.core.oon.InstanceLink;
+import org.openmarkov.core.oon.OOBNet;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
@@ -129,7 +132,15 @@ public class PGMXReader implements ProbNetReader {
 		if (xMLProbNet != null) {// Read prob net
 			// = xMLProbNet.getAttribute(XMLAttributes.TYPE.toString());
 			NetworkType networkType = getNetworkType(xMLProbNet);
-			probNet = new ProbNet(networkType);
+			// TODO OOBN start
+			if(root.getChild(XMLTags.PRM.toString()) != null)
+			{
+			    probNet = new OOBNet (networkType);
+			}else
+			{
+            // TODO OOBN end
+			    probNet = new ProbNet(networkType);
+			}
 			getAdditionalConstraints(probNet, xMLProbNet);
 
 			// TODO Read Inference options
@@ -141,6 +152,9 @@ public class PGMXReader implements ProbNetReader {
 			getVariables(xMLProbNet, probNet);
 			getLinks(xMLProbNet, probNet);
 			getPotentials(xMLProbNet, probNet);
+			//TODO OOBN start
+			getPRM(netName, xMLProbNet, probNet);
+            //TODO OOBN end
 			getAgents(xMLProbNet, probNet);
 			getDecisionCriteria(xMLProbNet, probNet);
 			getAdditionalProperties(xMLProbNet, probNet);
@@ -2310,4 +2324,59 @@ public class PGMXReader implements ProbNetReader {
 		result = result.replaceAll("SymbolGT", ">");
 		return result;
 	}
+	
+	//TODO OOBN start
+    /**
+     * @param netName 
+     * @param root
+     *            . <code>Element</code>
+     * @param probNet
+     *            . <code>ProbNet</code>
+     * @throws ParserException
+     */
+    @SuppressWarnings("unchecked")
+    protected void getPRM(String netName, Element root, ProbNet probNet)
+            throws ParserException {
+
+        Element xmlPrmRoot = root.getChild(XMLTags.PRM.toString());
+
+        if (xmlPrmRoot != null) {
+            Element xmlInstancesRoot = xmlPrmRoot.getChild(XMLTags.INSTANCES.toString());
+            List<Element> xmlInstances = xmlInstancesRoot.getChildren();
+
+            for (Element xmlInstance : xmlInstances) {
+                String name = xmlInstance.getAttributeValue("name");
+                boolean isInput = Boolean.parseBoolean(xmlInstance.getAttributeValue("isInput"));
+                String folder = new File(netName).getParent();  
+                ProbNet classNet =  loadProbNet(folder + "\\" + xmlInstance.getAttributeValue("class")).getProbNet();
+                ArrayList<ProbNode> instanceNodes = new ArrayList<ProbNode>(); 
+                //build this list from current node list and classNet
+                for(ProbNode probNode: classNet.getProbNodes())
+                {
+                    try {
+                        instanceNodes.add(probNet.getProbNode(name + "." + probNode.getName()));
+                    } catch (ProbNodeNotFoundException e) {
+                        throw new ParserException(e.getMessage());
+                    }
+                }
+                    
+            }
+            Element xmlInstanceLinksRoot = xmlPrmRoot.getChild(XMLTags.INSTANCE_LINKS.toString());
+            if (xmlInstanceLinksRoot != null) {         
+            List<Element> xmlInstanceLinks = xmlInstanceLinksRoot.getChildren();
+                for (Element xmlInstanceLink : xmlInstanceLinks) {
+                    String sourceName = xmlInstanceLink.getAttributeValue("source");
+                    String destName = xmlInstanceLink.getAttributeValue("destination");
+                    String paramName = xmlInstanceLink.getAttributeValue("parameter");
+                    InstanceLink link = new InstanceLink(((OOBNet)probNet).getInstances()
+                            .get(sourceName), ((OOBNet)probNet).getInstances().get(
+                            destName), ((OOBNet)probNet).getInstances().get(destName)
+                            .getSubInstances().get(paramName));
+                    ((OOBNet)probNet).addInstanceLink(link);
+                }
+            }
+            
+        }
+    }
+    //TODO OOBN end    
 }
