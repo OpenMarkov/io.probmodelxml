@@ -293,11 +293,15 @@ public class PGMXReader implements ProbNetReader {
 			throws ParserException {
 		String sType = xMLProbNet.getAttributeValue(XMLAttributes.TYPE
 				.toString());
+        if (sType == null || sType.isEmpty ())
+        {
+            throw new ParserException("No network type found in file");
+        }
 		NetworkTypeManager networkTypeManager = new NetworkTypeManager ();
 		NetworkType networkType = networkTypeManager.getNetworkType (sType);
 		if (networkType == null)
 		{
-		    throw new ParserException("No network type found in file.");
+		    throw new ParserException("Unknown network type: " + sType);
 		}
 		return networkType;
 	}
@@ -2346,43 +2350,46 @@ public class PGMXReader implements ProbNetReader {
     
             if (xmlPrmRoot != null) {
                 Element xmlInstancesRoot = xmlPrmRoot.getChild(XMLTags.INSTANCES.toString());
-                List<Element> xmlInstances = xmlInstancesRoot.getChildren();
-    
-                for (Element xmlInstance : xmlInstances) {
-                    String name = xmlInstance.getAttributeValue("name");
-                    boolean isInput = Boolean.parseBoolean(xmlInstance.getAttributeValue("isInput"));
-                    String folder = new File(netName).getParent();  
-                    ProbNet classNet =  loadProbNet(folder + "\\" + xmlInstance.getAttributeValue("class")).getProbNet();
-                    ArrayList<ProbNode> instanceNodes = new ArrayList<ProbNode>(); 
-                    //build this list from current node list and classNet
-                    for(ProbNode probNode: classNet.getProbNodes())
-                    {
-                        try {
-                            instanceNodes.add(probNet.getProbNode(name + "." + probNode.getName()));
-                        } catch (ProbNodeNotFoundException e) {
-                            throw new ParserException(e.getMessage());
+                if(xmlInstancesRoot != null)
+                {
+                    List<Element> xmlInstances = xmlInstancesRoot.getChildren();
+        
+                    for (Element xmlInstance : xmlInstances) {
+                        String name = xmlInstance.getAttributeValue("name");
+                        boolean isInput = Boolean.parseBoolean(xmlInstance.getAttributeValue("isInput"));
+                        String folder = new File(netName).getParent();  
+                        ProbNet classNet =  loadProbNet(folder + "\\" + xmlInstance.getAttributeValue("class")).getProbNet();
+                        ArrayList<ProbNode> instanceNodes = new ArrayList<ProbNode>(); 
+                        //build this list from current node list and classNet
+                        for(ProbNode probNode: classNet.getProbNodes())
+                        {
+                            try {
+                                instanceNodes.add(probNet.getProbNode(name + "." + probNode.getName()));
+                            } catch (ProbNodeNotFoundException e) {
+                                throw new ParserException(e.getMessage());
+                            }
                         }
+                        try
+                        {
+                            ((OOBNet)probNet).addInstance (new Instance (name, classNet, instanceNodes, isInput));
+                        }
+                        catch (InstanceAlreadyExistsException ignore)
+                        {
+                        }                        
                     }
-                    try
-                    {
-                        ((OOBNet)probNet).addInstance (new Instance (name, classNet, instanceNodes));
-                    }
-                    catch (InstanceAlreadyExistsException ignore)
-                    {
-                    }                        
-                }
-                Element xmlInstanceLinksRoot = xmlPrmRoot.getChild(XMLTags.INSTANCE_LINKS.toString());
-                if (xmlInstanceLinksRoot != null) {         
-                List<Element> xmlInstanceLinks = xmlInstanceLinksRoot.getChildren();
-                    for (Element xmlInstanceLink : xmlInstanceLinks) {
-                        String sourceName = xmlInstanceLink.getAttributeValue("source");
-                        String destName = xmlInstanceLink.getAttributeValue("destination");
-                        String paramName = xmlInstanceLink.getAttributeValue("parameter");
-                        InstanceLink link = new InstanceLink(((OOBNet)probNet).getInstances()
-                                .get(sourceName), ((OOBNet)probNet).getInstances().get(
-                                destName), ((OOBNet)probNet).getInstances().get(destName)
-                                .getSubInstances().get(paramName));
-                        ((OOBNet)probNet).addInstanceLink(link);
+                    Element xmlInstanceLinksRoot = xmlPrmRoot.getChild(XMLTags.INSTANCE_LINKS.toString());
+                    if (xmlInstanceLinksRoot != null) {         
+                    List<Element> xmlInstanceLinks = xmlInstanceLinksRoot.getChildren();
+                        for (Element xmlInstanceLink : xmlInstanceLinks) {
+                            String sourceName = xmlInstanceLink.getAttributeValue("source");
+                            String destName = xmlInstanceLink.getAttributeValue("destination");
+                            String paramName = xmlInstanceLink.getAttributeValue("parameter");
+                            InstanceLink link = new InstanceLink(((OOBNet)probNet).getInstances()
+                                    .get(sourceName), ((OOBNet)probNet).getInstances().get(
+                                    destName), ((OOBNet)probNet).getInstances().get(destName)
+                                    .getSubInstances().get(paramName));
+                            ((OOBNet)probNet).addInstanceLink(link);
+                        }
                     }
                 }
             }
