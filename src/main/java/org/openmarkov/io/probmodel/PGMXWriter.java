@@ -54,7 +54,7 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
 import org.openmarkov.core.oon.Instance;
-import org.openmarkov.core.oon.InstanceLink;
+//import org.openmarkov.core.oon.InstanceLink;
 import org.openmarkov.core.oon.OOBNet;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
@@ -262,6 +262,7 @@ public class PGMXWriter implements ProbNetWriter {
 						
 				getCriteria(decisionCriteriaElement, new Element(XMLTags.CRITERION.toString()), 
 								decisionCritera.get(i).getString(), decisionCritera.get(i).getAdditionalProperties());
+				
 			}
 			probNetElement.addContent(decisionCriteriaElement);
 		}
@@ -280,6 +281,7 @@ public class PGMXWriter implements ProbNetWriter {
 			Element additionalPropertiesElement = getAdditionalPropertiesElement(properties);
 			criterionElement.addContent(additionalPropertiesElement);
 		}
+		decisionCriteriaElement.addContent(criterionElement);
 	}
 
 	/**
@@ -393,6 +395,10 @@ public class PGMXWriter implements ProbNetWriter {
 				.addContent(new Element(XMLTags.PRECISION.toString())
 						.setText(String.valueOf(probNode.getVariable()
 								.getPrecision())));
+		if (probNode.getNodeType() == NodeType.UTILITY) {
+			getDecisionCriteria(variableElement, new Element(
+					XMLTags.DECISION_CRITERIA.toString()), probNode);
+		}
 		// states reading
 		switch (probNode.getVariable().getVariableType()) {
 		case NUMERIC:
@@ -435,6 +441,19 @@ public class PGMXWriter implements ProbNetWriter {
 							singleState.getName()));
 		}
 		variableElement.addContent(statesElement);
+	}
+	
+	protected void getDecisionCriteria(Element variableElement,
+			Element decisionCriteria, ProbNode probNode) {
+		if (probNode.getVariable().getDecisionCriteria() != null) {
+			decisionCriteria.setAttribute(XMLAttributes.NAME.toString(),probNode.getVariable().getDecisionCriteria().getString());
+			if (probNode.getVariable().getDecisionCriteria().getAdditionalProperties() != null && 
+					probNode.getVariable().getDecisionCriteria().getAdditionalProperties().size() > 0) {
+				Element additionalProperties = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
+				decisionCriteria.addContent(additionalProperties);
+			}
+			variableElement.addContent(decisionCriteria);
+		}
 	}
 
 	protected void getAdditionalProperties(Element variableElement,
@@ -1401,7 +1420,7 @@ public class PGMXWriter implements ProbNetWriter {
                 instancesElement.addContent (instanceElement);
             }
             prmElement.addContent (instancesElement);
-            if (oobNet.getInstanceLinks ().size () > 0)
+          /*  if (oobNet.getInstanceLinks ().size () > 0)
             {
                 Element instanceLinksElement = new Element (XMLTags.INSTANCE_LINKS.toString ());
                 for (InstanceLink instanceLink : oobNet.getInstanceLinks ())
@@ -1420,7 +1439,7 @@ public class PGMXWriter implements ProbNetWriter {
                 }
                 prmElement.addContent (instanceLinksElement);
             }
-            probNetElement.addContent (prmElement);
+            probNetElement.addContent (prmElement);*/
         }
     }
     // TODO OOBN end    

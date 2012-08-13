@@ -70,7 +70,7 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
 import org.openmarkov.core.oon.Instance;
-import org.openmarkov.core.oon.InstanceLink;
+//import org.openmarkov.core.oon.InstanceLink;
 import org.openmarkov.core.oon.OOBNet;
 import org.openmarkov.core.oon.exception.InstanceAlreadyExistsException;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
@@ -151,6 +151,7 @@ public class PGMXReader implements ProbNetReader {
 			probNet = getConstraints(xMLProbNet, probNet);
 			probNet.setComment(getComment(xMLProbNet));
 			probNet.setName(FilenameUtils.getName(netName));
+			getDecisionCriteria(xMLProbNet, probNet);
 			getVariables(xMLProbNet, probNet);
 			getLinks(xMLProbNet, probNet);
 			getPotentials(xMLProbNet, probNet);
@@ -158,7 +159,7 @@ public class PGMXReader implements ProbNetReader {
 			getPRM(netName, xMLProbNet, probNet);
             //TODO OOBN end
 			getAgents(xMLProbNet, probNet);
-			getDecisionCriteria(xMLProbNet, probNet);
+			
 			getAdditionalProperties(xMLProbNet, probNet);
 			
 			// Read Evidence
@@ -212,12 +213,18 @@ public class PGMXReader implements ProbNetReader {
 		Element xmlCriteronRoot = root.getChild(XMLTags.DECISION_CRITERIA.toString());
 		if (xmlCriteronRoot != null) {
 			List<Element> xmlCriterion = xmlCriteronRoot.getChildren();
-			StringsWithProperties criterions = new StringsWithProperties();
+			ArrayList<StringWithProperties> criterias = new ArrayList<>();
 			for (Element criterionElement : xmlCriterion) {
 				String criterionName = criterionElement.getAttributeValue(XMLAttributes.NAME.toString());
 				AdditionalProperties criterionProperties = getAdditionalProperties(criterionElement);
-				criterions.put(criterionName, criterionProperties);
+				StringWithProperties decisionCriteria = new StringWithProperties(criterionName);
+				if (criterionProperties != null) {
+					decisionCriteria.put(criterionProperties);
+				}
+				criterias.add(decisionCriteria);
+				//criterions.put(criterionName, criterionProperties);
 			}
+			probNet.setDecisionCriteria2(criterias);
 		}
 	}
 
@@ -425,6 +432,19 @@ public class PGMXReader implements ProbNetReader {
 					}
 				} else { // utility only??
 					variable = new Variable(variableName);
+					// decision criteria
+					if (nodeType == NodeType.UTILITY) {
+						Element decisionCriteria = variableElement.getChild(XMLTags.DECISION_CRITERIA.toString());
+						if (decisionCriteria != null) {
+							for (StringWithProperties criteria : probNet.getDecisionCriteria()) {
+								if (criteria.getString().equals(decisionCriteria.getAttributeValue(XMLAttributes.NAME.toString()))) {
+									variable.setDecisionCriteria(criteria);
+									break;
+								}
+								
+							}
+						}
+					}
 				}
 
 				// always Observed property
@@ -433,7 +453,8 @@ public class PGMXReader implements ProbNetReader {
 				if (alwaysObserved != null) {
 					variable.setAlwaysObserved(true);
 				}
-
+				
+				
 				// other adittionalProperties
 				HashMap<String, String> properties = getProperties(variableElement);
 				// comment
@@ -2384,11 +2405,11 @@ public class PGMXReader implements ProbNetReader {
                             String sourceName = xmlInstanceLink.getAttributeValue("source");
                             String destName = xmlInstanceLink.getAttributeValue("destination");
                             String paramName = xmlInstanceLink.getAttributeValue("parameter");
-                            InstanceLink link = new InstanceLink(((OOBNet)probNet).getInstances()
+                           /* InstanceLink link = new InstanceLink(((OOBNet)probNet).getInstances()
                                     .get(sourceName), ((OOBNet)probNet).getInstances().get(
                                     destName), ((OOBNet)probNet).getInstances().get(destName)
                                     .getSubInstances().get(paramName));
-                            ((OOBNet)probNet).addInstanceLink(link);
+                            ((OOBNet)probNet).addInstanceLink(link);*/
                         }
                     }
                 }
