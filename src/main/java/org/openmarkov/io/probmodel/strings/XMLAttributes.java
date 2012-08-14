@@ -27,7 +27,10 @@ public enum XMLAttributes {
 	X("x"),
 	Y("y"),
 	REF("ref"),
-	TIMESLICE("timeSlice");
+	TIMESLICE("timeSlice"),
+	//TODO OOBN start
+	IS_INPUT("isInput");
+	//TODO OOBN end
 	
 	private int type;
 	
