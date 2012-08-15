@@ -893,17 +893,17 @@ public class PGMXWriter implements ProbNetWriter {
 				boolean minBelongsToLeftDomain = !isLeftClosed;
 				boolean maxBelongsToLeftDomain = isRightClosed;
 				ArrayList<TreeADDBranch> branches = treePotential.getBranches();
-				// Checking limits of the domain interval
+				/*// Checking limits of the domain interval
 				if (!(branches.get(0).getMinThreshold().getLimit() == minDomainLimit && branches
 						.get(0).getMinThreshold().belongsToLeft() == minBelongsToLeftDomain)) {
 					throw new RuntimeException(
-							"Minimum limit of top variable domain doesn�t match with first minimun limit of first branch");
+							"Minimum limit of top variable domain doesn not match with first minimun limit of first branch");
 				} else if (!(branches.get(branches.size() - 1)
 						.getMaxThreshold().getLimit() == maxDomainLimit && branches
 						.get(branches.size() - 1).getMaxThreshold()
 						.belongsToLeft() == maxBelongsToLeftDomain)) {
 					throw new RuntimeException(
-							"Maximum limit of top variable domain doesn�t match with first maximun limit of last branch");
+							"Maximum limit of top variable domain does not match with first maximun limit of last branch");
 				}
 				// Checkeing branch limits
 				for (int i = 1; i < branches.size(); i++) {
@@ -912,7 +912,7 @@ public class PGMXWriter implements ProbNetWriter {
 						throw new RuntimeException(
 								"union of intervals must cover the whole range of the top variables");
 					}
-				}
+				}*/
 			}
 			setXMLVariables(treePotential.getVariables(), potentialElement);
 			// Write the variable of the root node as the top variable of
