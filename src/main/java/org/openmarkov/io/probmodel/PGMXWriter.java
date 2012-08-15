@@ -1286,7 +1286,8 @@ public class PGMXWriter implements ProbNetWriter {
 
 			// Append the information to the element to be exported
 			branchElement.addContent(intervalElement);
-		} else if (topVariable.getVariableType() == VariableType.FINITE_STATES) {
+		} else if (topVariable.getVariableType() == VariableType.FINITE_STATES 
+				|| topVariable.getVariableType() == VariableType.DISCRETIZED) {
 			// TODO: test cardinality of variable states and InnerNode
 			ArrayList<State> branchStates = branch.getBranchStates();
 
