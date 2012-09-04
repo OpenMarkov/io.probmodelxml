@@ -54,10 +54,10 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
 import org.openmarkov.core.oon.Instance;
-import org.openmarkov.core.oon.InstanceParameterLink;
-import org.openmarkov.core.oon.NodeParameterLink;
+import org.openmarkov.core.oon.InstanceReferenceLink;
+import org.openmarkov.core.oon.NodeReferenceLink;
 import org.openmarkov.core.oon.OOBNet;
-import org.openmarkov.core.oon.ParameterLink;
+import org.openmarkov.core.oon.ReferenceLink;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
@@ -1428,15 +1428,15 @@ public class PGMXWriter implements ProbNetWriter {
                 instancesElement.addContent (instanceElement);
             }
             oonElement.addContent (instancesElement);
-            if (oobNet.getParameterLinks ().size () > 0)
+            if (oobNet.getReferenceLinks ().size () > 0)
             {
-                Element instanceLinksElement = new Element (XMLTags.PARAMETER_LINKS.toString ());
-                for (ParameterLink link : oobNet.getParameterLinks ())
+                Element instanceLinksElement = new Element (XMLTags.REFERENCE_LINKS.toString ());
+                for (ReferenceLink link : oobNet.getReferenceLinks ())
                 {
-                    Element linkElement = new Element (XMLTags.PARAMETER_LINK.toString ());
-                    if(link instanceof InstanceParameterLink)
+                    Element linkElement = new Element (XMLTags.REFERENCE_LINK.toString ());
+                    if(link instanceof InstanceReferenceLink)
                     {
-                    	InstanceParameterLink instanceLink = (InstanceParameterLink)link;                  	
+                    	InstanceReferenceLink instanceLink = (InstanceReferenceLink)link;                  	
 						linkElement.setAttribute(new Attribute("type", "instance"));
 						linkElement.setAttribute(new Attribute("source",
 								instanceLink.getSourceInstance().getName()));
@@ -1444,9 +1444,9 @@ public class PGMXWriter implements ProbNetWriter {
 								instanceLink.getDestInstance().getName()));
 						linkElement.setAttribute(new Attribute("parameter",
 								instanceLink.getDestSubInstance().getName()));
-                    }else if (link instanceof NodeParameterLink)
+                    }else if (link instanceof NodeReferenceLink)
                     {
-                    	NodeParameterLink nodeLink = (NodeParameterLink)link;                  	
+                    	NodeReferenceLink nodeLink = (NodeReferenceLink)link;                  	
                     	
 						linkElement.setAttribute(new Attribute("type", "node"));
 						linkElement.setAttribute(new Attribute("source",

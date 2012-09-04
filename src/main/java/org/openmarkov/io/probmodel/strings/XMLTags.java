@@ -69,8 +69,8 @@ public enum XMLTags implements Serializable {
 	UNCERTAIN_VALUES("UncertainValues"),
 	// TODO OOBN start
     INSTANCE("Instance"),
-    PARAMETER_LINK("ParameterLink"),
-    PARAMETER_LINKS("ParameterLinks"),
+    REFERENCE_LINK("ReferenceLink"),
+    REFERENCE_LINKS("ReferenceLinks"),
     INSTANCE_NODE("InstanceNode"),
     INSTANCE_NODES("Nodes"),
     INSTANCES("Instances"),

@@ -70,11 +70,11 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
 import org.openmarkov.core.oon.Instance;
-import org.openmarkov.core.oon.InstanceParameterLink;
+import org.openmarkov.core.oon.InstanceReferenceLink;
 import org.openmarkov.core.oon.Instance.ParameterArity;
-import org.openmarkov.core.oon.NodeParameterLink;
+import org.openmarkov.core.oon.NodeReferenceLink;
 import org.openmarkov.core.oon.OOBNet;
-import org.openmarkov.core.oon.ParameterLink;
+import org.openmarkov.core.oon.ReferenceLink;
 import org.openmarkov.core.oon.exception.InstanceAlreadyExistsException;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
@@ -2422,24 +2422,24 @@ public class PGMXReader implements ProbNetReader {
 						}
 						
 					}
-					Element xmlParameterLinksRoot = xmlOONRoot
-							.getChild(XMLTags.PARAMETER_LINKS.toString());
-					if (xmlParameterLinksRoot != null) {
-						List<Element> xmlParameterLinks = xmlParameterLinksRoot
+					Element xmlReferenceLinksRoot = xmlOONRoot
+							.getChild(XMLTags.REFERENCE_LINKS.toString());
+					if (xmlReferenceLinksRoot != null) {
+						List<Element> xmlReferenceLinks = xmlReferenceLinksRoot
 								.getChildren();
-						for (Element xmlParameterLink : xmlParameterLinks) {
-							String source = xmlParameterLink
+						for (Element xmlReferenceLink : xmlReferenceLinks) {
+							String source = xmlReferenceLink
 									.getAttributeValue("source");
-							String destination = xmlParameterLink
+							String destination = xmlReferenceLink
 									.getAttributeValue("destination");
-							String type = xmlParameterLink
+							String type = xmlReferenceLink
 									.getAttributeValue("type");
-							ParameterLink link = null;
+							ReferenceLink link = null;
 							if(type.equalsIgnoreCase("instance"))
 							{
-								String paramName = xmlParameterLink
+								String paramName = xmlReferenceLink
 										.getAttributeValue("parameter");
-								link = new InstanceParameterLink(
+								link = new InstanceReferenceLink(
 										ooNet.getInstances().get(source), ooNet
 												.getInstances().get(destination),
 										ooNet.getInstances().get(destination)
@@ -2447,12 +2447,12 @@ public class PGMXReader implements ProbNetReader {
 							}else if (type.equalsIgnoreCase("node"))
 							{
 								try {
-									link = new NodeParameterLink(ooNet.getProbNode(source), ooNet.getProbNode(destination));
+									link = new NodeReferenceLink(ooNet.getProbNode(source), ooNet.getProbNode(destination));
 								} catch (ProbNodeNotFoundException e) {
 									e.printStackTrace();
 								}
 							}
-							ooNet.addParameterLink(link);
+							ooNet.addReferenceLink(link);
 						}
 					}
 				}
