@@ -62,7 +62,7 @@ import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
-import org.openmarkov.core.model.network.potential.canonical.TuningModelPotential;
+import org.openmarkov.core.model.network.potential.canonical.TuningPotential;
 import org.openmarkov.core.model.network.potential.plugin.RelationPotentialType;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
@@ -1891,9 +1891,9 @@ public class PGMXReader implements ProbNetReader {
 				MinPotential.class.getAnnotation(RelationPotentialType.class).name())) {
 			iciPotential = new MinPotential(variables);
 		} else if (xmlModel.getText().equals(
-				TuningModelPotential.class.getAnnotation(RelationPotentialType.class)
+				TuningPotential.class.getAnnotation(RelationPotentialType.class)
 						.name())) {
-			iciPotential = new TuningModelPotential(variables);
+			iciPotential = new TuningPotential(variables);
 		}
 
 		Iterator<Element> itr = (xmlPotential.getChild(XMLTags.SUBPOTENTIALS.toString())

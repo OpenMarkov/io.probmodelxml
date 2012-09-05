@@ -47,7 +47,7 @@ import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
-import org.openmarkov.core.model.network.potential.canonical.TuningModelPotential;
+import org.openmarkov.core.model.network.potential.canonical.TuningPotential;
 import org.openmarkov.core.model.network.potential.plugin.RelationPotentialType;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
@@ -1377,7 +1377,7 @@ public class PGMXWriter implements ProbNetWriter {
 			return PotentialType.TABLE;
 		} else if ((potentialClass == MaxPotential.class)
 				|| (potentialClass == MinPotential.class)
-				|| (potentialClass == TuningModelPotential.class)) {
+				|| (potentialClass == TuningPotential.class)) {
 			return PotentialType.ICIMODEL;
 		} else if (potentialClass == TreeADDPotential.class) {
 			return PotentialType.TREE_ADD;
