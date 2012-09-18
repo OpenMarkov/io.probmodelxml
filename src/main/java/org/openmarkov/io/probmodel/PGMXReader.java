@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.io.FilenameUtils;
 import org.jdom.DataConversionException;
@@ -44,7 +45,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.StringWithProperties;
-import org.openmarkov.core.model.network.StringsWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
@@ -70,8 +70,8 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
 import org.openmarkov.core.oon.Instance;
-import org.openmarkov.core.oon.InstanceReferenceLink;
 import org.openmarkov.core.oon.Instance.ParameterArity;
+import org.openmarkov.core.oon.InstanceReferenceLink;
 import org.openmarkov.core.oon.NodeReferenceLink;
 import org.openmarkov.core.oon.OOBNet;
 import org.openmarkov.core.oon.ReferenceLink;
@@ -1020,7 +1020,7 @@ public class PGMXReader implements ProbNetReader {
 				} catch (ProbNodeNotFoundException e) {
 					// TODO Poner línea de error y explicar variable
 					throw new ParserException(
-							"XMLReader exception in file line: ");
+							"XMLReader exception: Unknown variable " + variableName );
 				}
 				if (!variables.contains(probNode.getVariable())) {
 					variables.add(probNode.getVariable());
@@ -2383,32 +2383,32 @@ public class PGMXReader implements ProbNetReader {
 			if (xmlOONRoot != null) {
 				Element xmlInstancesRoot = xmlOONRoot
 						.getChild(XMLTags.INSTANCES.toString());
+				Map<String, ProbNet> classes = new HashMap<> ();
 				if (xmlInstancesRoot != null) {
 					List<Element> xmlInstances = xmlInstancesRoot.getChildren();
 
 					for (Element xmlInstance : xmlInstances) {
 						String name = xmlInstance.getAttributeValue("name");
-						boolean isInput = Boolean.parseBoolean(xmlInstance
-								.getAttributeValue("isInput"));
+						boolean isInput = Boolean.parseBoolean(xmlInstance.getAttributeValue("isInput"));
 						String folder = new File(netName).getParent();
-						ProbNet classNet = loadProbNet(
-								folder
-										+ "\\"
-										+ xmlInstance
-												.getAttributeValue("class"))
-								.getProbNet();
+						String className = xmlInstance.getAttributeValue("class");
+						
+						if(!classes.containsKey (className))
+						{
+						    classes.put (className, loadProbNet( folder + "\\" + className).getProbNet());
+						}
+						ProbNet classNet = classes.get (className);
+						
 						ArrayList<ProbNode> instanceNodes = new ArrayList<ProbNode>();
 						// build this list from current node list and classNet
 						for (ProbNode probNode : classNet.getProbNodes()) {
 							try {
-								instanceNodes.add(probNet.getProbNode(name
-										+ "." + probNode.getName()));
+								instanceNodes.add(probNet.getProbNode(name + "." + probNode.getName()));
 							} catch (ProbNodeNotFoundException e) {
 								throw new ParserException(e.getMessage());
 							}
 						}
-						Instance instance = new Instance(name, classNet,
-								instanceNodes, isInput); 						
+						Instance instance = new Instance(name, classNet, instanceNodes, isInput); 						
 						try {
 							
 							ooNet.addInstance(instance);
