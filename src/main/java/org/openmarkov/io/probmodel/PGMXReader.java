@@ -401,9 +401,8 @@ public class PGMXReader implements ProbNetReader {
 							states = getXMLStates(statesElement); // previously
 							// without null control
 						} else {
-
 							throw new ParserException(
-									"Error en lectura de estados");
+									"States list not found in finite states variable " + variableName);
 						}
 					}
 					if (variableType == VariableType.FINITE_STATES) {

@@ -413,6 +413,7 @@ public class PGMXWriter implements ProbNetWriter {
 				getThresholds(variableElement,
 						new Element(XMLTags.THRESHOLDS.toString()), probNode
 								.getVariable().getPartitionedInterval());
+			break;
 		case FINITE_STATES:
 			getStates(variableElement, new Element(XMLTags.STATES.toString()),
 					probNode);
