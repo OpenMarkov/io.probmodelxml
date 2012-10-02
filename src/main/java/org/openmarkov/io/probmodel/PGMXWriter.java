@@ -69,20 +69,14 @@ import org.openmarkov.io.probmodel.strings.XMLValues;
  */
 @FormatType(name = "PGMXWriter", extension = "pgmx", description="OpenMarkov", role = "Writer")
 public class PGMXWriter implements ProbNetWriter {
+
 	// Attributes
-	/**
-	 * The version format
-	 */
+	/** The version format */
 	protected static String FORMAT_VERSION_NUMBER = "0.2.0";
 
-	/**
-	 * @param netName
-	 *            = path + network name + extension.
-	 * @param probNet
-	 *            . <code>ProbNet</code> <code>String</code>
-	 * @param evidence
-	 *            list of evidence cases
-	 */
+	/** @param netName = path + network name + extension.
+	 * @param probNet. <code>ProbNet</code> <code>String</code>
+	 * @param evidence list of evidence cases. <code>ArrayList</code> of <code>EvidenceCase</code> */
 	public void writeProbNet(String netName, ProbNet probNet,
 			ArrayList<EvidenceCase> evidence) throws WriterException {
 		if (probNet != null) {
@@ -121,12 +115,9 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	/**
-	 * Writes evidence nodes into XML format
-	 * 
-	 * @param evidence
-	 * @param root
-	 */
+	/** Writes evidence nodes into XML format 
+	 * @param evidence. <code>ArrayList</code> of <code>EvidenceCase</code>
+	 * @param root. <code>Element</code> */
 	protected void writeEvidence(ArrayList<EvidenceCase> evidence, Element root) {
 		Element evidenceElement = new Element(XMLTags.EVIDENCE.toString());
 		for (EvidenceCase evidenceCase : evidence) {
@@ -152,17 +143,16 @@ public class PGMXWriter implements ProbNetWriter {
 		root.addContent(evidenceElement);
 	}
 
-	/**
-	 * @param netName
-	 *            = path + network name + extension.
-	 * @param probNet
-	 *            . <code>ProbNet</code> <code>String</code>
-	 */
+	/** @param netName = path + network name + extension. <code>String</code>
+	 * @param probNet. <code>ProbNet</code> */
 	public void writeProbNet(String netName, ProbNet probNet)
 			throws WriterException {
 		writeProbNet(netName, probNet, null);
 	}
 
+	/** @param probNet. <code>ProbNet</code>
+	 * @param root. <code>Element</code>
+	 * @throws Exception. <code>Exception</code> */
 	protected void writeXMLProbNet(ProbNet probNet, Element root)
 			throws Exception {
 		Element probNetElement = new Element("ProbNet");
@@ -172,6 +162,8 @@ public class PGMXWriter implements ProbNetWriter {
 		root.addContent(probNetElement);
 	}
 
+	/** @param probNet. <code>ProbNet</code>
+	 * @param probNetElement. <code>Element</code> */
 	protected void getProbNetChildren(ProbNet probNet, Element probNetElement) {
 		getAdditionalConstraints(probNet, probNetElement, new Element(
 				XMLTags.ADDITIONAL_CONSTRAINTS.toString()));
@@ -196,10 +188,9 @@ public class PGMXWriter implements ProbNetWriter {
 		
 	}
 	
-    /**
-     * @param properties. <code>AdditionalProperties</code>
-     * @return. <code>Element</code>
-     */
+	/** @param probNet. <code>ProbNet</code>
+     * @param probNetElement. <code>Element</code>
+     * @param additionalPropertiesElement. <code>AdditionalProperties</code> */
     protected void getAdditionalProperties(ProbNet probNet, Element probNetElement,
                                             Element additionalPropertiesElement) {
         for(String propertyName : probNet.additionalProperties.keySet ()) {
@@ -211,17 +202,15 @@ public class PGMXWriter implements ProbNetWriter {
         probNetElement.addContent(additionalPropertiesElement);
     }	
 
-    /**
-	 * @param probNet. <code>ProbNet</code>
+    /** @param probNet. <code>ProbNet</code>
 	 * @param probNetElement. <code>Element</code>
-	 * @param agentsElement. <code>Element</code>
-	 */
-	protected void getAgents(ProbNet probNet, Element probNetElement,
-			Element agentsElement) {
+	 * @param agentsElement. <code>Element</code> */
+	protected void getAgents(ProbNet probNet, Element probNetElement, Element agentsElement) {
 		ArrayList<StringWithProperties> agents = probNet.getAgents();
 		if (agents != null && !agents.isEmpty()) {
 			for (int i = 0; i < agents.size(); i++) {
-				getAgent(agentsElement, new Element(XMLTags.AGENT.toString()), agents.get(i).getString(), agents.get(i).getAdditionalProperties());
+				getAgent(agentsElement, new Element(XMLTags.AGENT.toString()), 
+						agents.get(i).getString(), agents.get(i).getAdditionalProperties());
 			}
 			
 		/*	for (String agentName : agents.getString()) {
@@ -232,12 +221,10 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	/**
-	 * @param agentsElement. <code>Element</code>
+	/** @param agentsElement. <code>Element</code>
 	 * @param agentElement. <code>Element</code>
 	 * @param agentName. <code>String</code>
-	 * @param properties. <code>AdditionalProperties</code>
-	 */
+	 * @param properties. <code>AdditionalProperties</code> */
 	protected void getAgent(Element agentsElement, Element agentElement, String agentName, 
 			AdditionalProperties properties) {
 		agentElement.setAttribute(XMLAttributes.NAME.toString(), agentName);
@@ -247,11 +234,9 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	/**
-	 * @param probNet. <code>ProbNet</code>
+	/** @param probNet. <code>ProbNet</code>
 	 * @param probNetElement. <code>Element</code>
-	 * @param decisionCriteriaElement. <code>Element</code>
-	 */
+	 * @param decisionCriteriaElement. <code>Element</code> */
 	protected void getDecisionCriteria(ProbNet probNet, Element probNetElement,
 			Element decisionCriteriaElement) {
 		ArrayList<StringWithProperties> decisionCritera = probNet.getDecisionCriteria();
@@ -270,12 +255,10 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	/**
-	 * @param decisionCriteriaElement. <code>Element</code>
+	/** @param decisionCriteriaElement. <code>Element</code>
 	 * @param criterionElement. <code>Element</code>
 	 * @param criterionName. <code>String</code>
-	 * @param properties. <code>AdditionalProperties</code>
-	 */
+	 * @param properties. <code>AdditionalProperties</code> */
 	protected void getCriteria(Element decisionCriteriaElement, Element criterionElement,
 			String criterionName, AdditionalProperties properties) {
 		criterionElement.setAttribute(XMLAttributes.NAME.toString(), criterionName);
@@ -346,6 +329,11 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
+	/**
+	 * @param probNet
+	 * @param probNetElement
+	 * @param languageElement
+	 */
 	protected void getLanguage(ProbNet probNet, Element probNetElement,
 			Element languageElement) {
 		if (probNet.additionalProperties.get(XMLTags.LANGUAGE.toString()) != null)
@@ -354,6 +342,11 @@ public class PGMXWriter implements ProbNetWriter {
 							XMLTags.LANGUAGE.toString()).toString()));
 	}
 
+	/**
+	 * @param probNet
+	 * @param probNetElement
+	 * @param variablesElement
+	 */
 	protected void getVariables(ProbNet probNet, Element probNetElement,
 			Element variablesElement) {
 		if (probNet.getNumNodes() > 0) {
@@ -365,14 +358,19 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
+	/**
+	 * @param variablesElement
+	 * @param variableElement
+	 * @param probNode
+	 */
 	protected void getVariable(Element variablesElement, Element variableElement,
 			ProbNode probNode) {
-		variableElement.setAttribute(XMLAttributes.NAME.toString(),
-				probNode.getName());
+		String baseName = probNode.getVariable().getBaseName();
 		if (probNode.getVariable().getTimeSlice() >= 0) {
 			variableElement.setAttribute(XMLAttributes.TIMESLICE.toString(),
 					String.valueOf(probNode.getVariable().getTimeSlice()));
 		}
+		variableElement.setAttribute(XMLAttributes.NAME.toString(), baseName);
 		variableElement.setAttribute(XMLAttributes.TYPE.toString(), probNode
 				.getVariable().getVariableType().toString());
 		variableElement.setAttribute(XMLAttributes.ROLE.toString(), probNode
@@ -385,6 +383,10 @@ public class PGMXWriter implements ProbNetWriter {
 		variablesElement.addContent(variableElement);
 	}
 
+	/**
+	 * @param variableElement
+	 * @param probNode
+	 */
 	protected void getVariableChildren(Element variableElement, ProbNode probNode) {
 		getCommment(variableElement, probNode);
 		// TODO verificar que las coordenadas sean validas no null
