@@ -567,18 +567,20 @@ public class PGMXReader implements ProbNetReader {
 
 	}
 
+	/** @param aditionalElement. <code>Element</code>
+	 * @return Double */
 	protected Double getXMLRelevance(Element aditionalElement) {
+		double relevance = ProbNode.defaultRelevance;
 		if (aditionalElement != null) {
 			Element relevanceElement = aditionalElement
 					.getChild(XMLTags.RELEVANCE.toString());
 
 			if (relevanceElement != null) {
 				String relevanceString = relevanceElement.getText();
-				return new Double(relevanceString);
-			} else
-				return 0.0;
-		} else
-			return 0.0;
+				relevance = new Double(relevanceString);
+			}
+		}
+		return relevance;
 	}
 
 	/**

@@ -475,7 +475,7 @@ public class PGMXWriter implements ProbNetWriter {
 					probNode.getPurpose());
 			additionalElement.addContent(propertyElement);
 		}
-		if (probNode.getRelevance() != 0) {
+		if (probNode.getRelevance() != ProbNode.defaultRelevance) {
 			Element propertyElement = new Element(XMLTags.PROPERTY.toString());
 			propertyElement.setAttribute(XMLAttributes.NAME.toString(),
 					XMLTags.RELEVANCE.toString());
