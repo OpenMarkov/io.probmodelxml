@@ -153,8 +153,7 @@ public class PGMXWriter implements ProbNetWriter {
 	/** @param probNet. <code>ProbNet</code>
 	 * @param root. <code>Element</code>
 	 * @throws Exception. <code>Exception</code> */
-	protected void writeXMLProbNet(ProbNet probNet, Element root)
-			throws Exception {
+	protected void writeXMLProbNet(ProbNet probNet, Element root) {
 		Element probNetElement = new Element("ProbNet");
 		probNetElement.setAttribute(XMLAttributes.TYPE.toString(),
 				getXMLNetworkType(probNet));
@@ -163,7 +162,8 @@ public class PGMXWriter implements ProbNetWriter {
 	}
 
 	/** @param probNet. <code>ProbNet</code>
-	 * @param probNetElement. <code>Element</code> */
+	 * @param probNetElement. <code>Element</code> 
+	 * @throws Exception */
 	protected void getProbNetChildren(ProbNet probNet, Element probNetElement) {
 		getAdditionalConstraints(probNet, probNetElement, new Element(
 				XMLTags.ADDITIONAL_CONSTRAINTS.toString()));
@@ -415,7 +415,7 @@ public class PGMXWriter implements ProbNetWriter {
 				getThresholds(variableElement,
 						new Element(XMLTags.THRESHOLDS.toString()), probNode
 								.getVariable().getPartitionedInterval());
-			break;
+		//	break;
 		case FINITE_STATES:
 			getStates(variableElement, new Element(XMLTags.STATES.toString()),
 					probNode);
@@ -1416,6 +1416,19 @@ public class PGMXWriter implements ProbNetWriter {
 	// TODO OOBN start
     protected void getOON (OOBNet oobNet, Element probNetElement, Element oonElement)
     {
+        if (oobNet.getClasses ().size () > 0)
+        {
+            Element classesElement = new Element (XMLTags.CLASSES.toString ());
+            for (String className : ((OOBNet) oobNet).getClasses ().keySet ())
+            {
+                Element classElement = new Element (XMLTags.CLASS.toString ());
+                classElement.setAttribute (new Attribute ("name", className));
+                writeXMLProbNet(((OOBNet) oobNet).getClasses ().get (className), classElement);
+                classesElement.addContent (classElement);
+            }
+            oonElement.addContent (classesElement);
+        }
+        
         if (oobNet.getInstances ().size () > 0)
         {
             Element instancesElement = new Element (XMLTags.INSTANCES.toString ());

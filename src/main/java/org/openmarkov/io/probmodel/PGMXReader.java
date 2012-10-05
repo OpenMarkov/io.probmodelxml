@@ -17,6 +17,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -134,42 +135,55 @@ public class PGMXReader implements ProbNetReader {
 		version = root.getAttributeValue(XMLAttributes.FORMAT_VERSION
 				.toString());
 		// Read ProbNet
-		Element xMLProbNet = root.getChild(XMLTags.PROB_NET.toString());
-		if (xMLProbNet != null) {// Read prob net
-			// = xMLProbNet.getAttribute(XMLAttributes.TYPE.toString());
-			NetworkType networkType = getNetworkType(xMLProbNet);
-			// TODO OOBN start
-			if (xMLProbNet.getChild(XMLTags.OON.toString()) != null) {
-				probNet = new OOBNet(networkType);
-			} else {
-				// TODO OOBN end
-				probNet = new ProbNet(networkType);
-			}
-			getAdditionalConstraints(probNet, xMLProbNet);
-
-			// TODO Read Inference options
-
-			// TODO Read Policies
-			probNet = getConstraints(xMLProbNet, probNet);
-			probNet.setComment(getComment(xMLProbNet));
-			probNet.setName(FilenameUtils.getName(netName));
-			getDecisionCriteria(xMLProbNet, probNet);
-			getVariables(xMLProbNet, probNet);
-			getLinks(xMLProbNet, probNet);
-			getPotentials(xMLProbNet, probNet);
-			// TODO OOBN start
-			getOON(netName, xMLProbNet, probNet);
-			// TODO OOBN end
-			getAgents(xMLProbNet, probNet);
-
-			getAdditionalProperties(xMLProbNet, probNet);
-
-			// Read Evidence
-			Element xMLEvidence = root.getChild(XMLTags.EVIDENCE.toString());
-			evidence = getEvidence(xMLEvidence, probNet);
-		}
+		probNet = getProbNet (root, netName);
+		
+		// Read Evidence
+        evidence = getEvidence(root, probNet);
 
 		return new ProbNetInfo(probNet, evidence);
+	}
+
+    protected ProbNet getProbNet (Element root, String netName)
+            throws ParserException
+    {
+        return getProbNet (root, netName, new HashMap<String, ProbNet> ());
+    }
+    
+    protected ProbNet getProbNet (Element root, String netName, Map<String, ProbNet> classes)
+        throws ParserException
+	{
+	    ProbNet probNet = null;
+        Element xMLProbNet = root.getChild(XMLTags.PROB_NET.toString());
+        if (xMLProbNet != null) {// Read prob net
+            // = xMLProbNet.getAttribute(XMLAttributes.TYPE.toString());
+            NetworkType networkType = getNetworkType(xMLProbNet);
+            // TODO OOBN start
+            if (xMLProbNet.getChild(XMLTags.OON.toString()) != null) {
+                probNet = new OOBNet(networkType);
+            } else {
+                // TODO OOBN end
+                probNet = new ProbNet(networkType);
+            }
+            getAdditionalConstraints(probNet, xMLProbNet);
+
+            // TODO Read Inference options
+            // TODO Read Policies
+            
+            probNet = getConstraints(xMLProbNet, probNet);
+            probNet.setComment(getComment(xMLProbNet));
+            probNet.setName(FilenameUtils.getName(netName));
+            getDecisionCriteria(xMLProbNet, probNet);
+            getVariables(xMLProbNet, probNet);
+            getLinks(xMLProbNet, probNet);
+            getPotentials(xMLProbNet, probNet);
+            // TODO OOBN start
+            getOON(netName, xMLProbNet, probNet, classes);
+            // TODO OOBN end
+            getAgents(xMLProbNet, probNet);
+
+            getAdditionalProperties(xMLProbNet, probNet);
+        }	
+        return probNet;
 	}
 
 	@SuppressWarnings("unchecked")
@@ -269,12 +283,13 @@ public class PGMXReader implements ProbNetReader {
 	}
 
 	@SuppressWarnings("unchecked")
-	protected ArrayList<EvidenceCase> getEvidence(Element xmlEvidence,
+	protected ArrayList<EvidenceCase> getEvidence(Element root,
 			ProbNet probNet) {
+	    Element xMLEvidence = root.getChild(XMLTags.EVIDENCE.toString());
 		ArrayList<EvidenceCase> evidence = new ArrayList<EvidenceCase>();
-		if (xmlEvidence != null) {
+		if (xMLEvidence != null) {
 			try {
-				List<Element> xmlEvidenceCases = xmlEvidence.getChildren();
+				List<Element> xmlEvidenceCases = xMLEvidence.getChildren();
 				for (Element xmlEvidenceCase : xmlEvidenceCases) {
 					EvidenceCase evidenceCase = new EvidenceCase();
 					List<Element> xmlFindings = xmlEvidenceCase.getChildren();
@@ -2410,10 +2425,11 @@ public class PGMXReader implements ProbNetReader {
 	 *            . <code>Element</code>
 	 * @param probNet
 	 *            . <code>ProbNet</code>
+	 * @param classes 
 	 * @throws ParserException
 	 */
 	@SuppressWarnings("unchecked")
-	protected void getOON(String netName, Element root, ProbNet probNet)
+	protected void getOON(String netName, Element root, ProbNet probNet, Map<String, ProbNet> classes)
 			throws ParserException {
 
 		if (probNet instanceof OOBNet) {
@@ -2421,9 +2437,20 @@ public class PGMXReader implements ProbNetReader {
 			Element xmlOONRoot = root.getChild(XMLTags.OON.toString());
 
 			if (xmlOONRoot != null) {
-				Element xmlInstancesRoot = xmlOONRoot
-						.getChild(XMLTags.INSTANCES.toString());
-				Map<String, ProbNet> classes = new HashMap<>();
+                LinkedHashMap<String, ProbNet> localClasses = new LinkedHashMap<>();
+                Element xmlClassesRoot = xmlOONRoot.getChild(XMLTags.CLASSES.toString());
+                if(xmlClassesRoot != null)
+                {
+                    List<Element> xmlClasses = xmlClassesRoot.getChildren();
+                    for (Element xmlClass : xmlClasses) {
+                        String name = xmlClass.getAttributeValue("name");
+                        localClasses.put (name, getProbNet (xmlClass, name, localClasses));
+                    }
+                    ooNet.setClasses (localClasses);
+                }
+                classes.putAll (localClasses);
+
+                Element xmlInstancesRoot = xmlOONRoot.getChild(XMLTags.INSTANCES.toString());
 				if (xmlInstancesRoot != null) {
 					List<Element> xmlInstances = xmlInstancesRoot.getChildren();
 
@@ -2432,11 +2459,10 @@ public class PGMXReader implements ProbNetReader {
 						boolean isInput = Boolean.parseBoolean(xmlInstance
 								.getAttributeValue("isInput"));
 						String folder = new File(netName).getParent();
-						String className = xmlInstance
-								.getAttributeValue("class");
+						String className = xmlInstance.getAttributeValue("class");
 
 						if (!classes.containsKey(className)) {
-							classes.put(className,
+						    classes.put(className,
 									loadProbNet(folder + "\\" + className)
 											.getProbNet());
 						}
@@ -2446,8 +2472,7 @@ public class PGMXReader implements ProbNetReader {
 						// build this list from current node list and classNet
 						for (ProbNode probNode : classNet.getProbNodes()) {
 							try {
-								instanceNodes.add(probNet.getProbNode(name
-										+ "." + probNode.getName()));
+								instanceNodes.add(probNet.getProbNode(name + "." + probNode.getName()));
 							} catch (ProbNodeNotFoundException e) {
 								throw new ParserException(e.getMessage());
 							}
