@@ -66,11 +66,12 @@ public class XMLWriterTest {
 		ProbNet trivialNet = createTrivialID();
 		
 		// Write test network
-		String testNetworkName =  rootPath +  "/test.pgmx";
+		String testNetworkName =  rootPath +  "test.pgmx";
 		try {
 			writer.writeProbNet(testNetworkName, trivialNet);
 		} catch (WriterException e) {
 			System.err.println(e.getMessage());
+			System.err.println(e.getStackTrace());
 			fail("Can not write network.");
 		}
 		
@@ -80,6 +81,7 @@ public class XMLWriterTest {
 			trivialNetRead = reader.loadProbNet(testNetworkName).getProbNet ();
 		} catch (ParserException e) {
 			System.err.println(e.getMessage());
+			System.err.println(e.getStackTrace());
 			fail("Can not read network:" + e.getLocalizedMessage ());
 		}
 		

@@ -11,6 +11,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import org.jdom.Attribute;
 import org.jdom.CDATA;
@@ -74,6 +75,13 @@ public class PGMXWriter implements ProbNetWriter {
 	/** The version format */
 	protected static String FORMAT_VERSION_NUMBER = "0.2.0";
 
+	/** @param netName = path + network name + extension. <code>String</code>
+	 * @param probNet. <code>ProbNet</code> */
+	public void writeProbNet(String netName, ProbNet probNet)
+			throws WriterException {
+		writeProbNet(netName, probNet, null);
+	}
+
 	/** @param netName = path + network name + extension.
 	 * @param probNet. <code>ProbNet</code> <code>String</code>
 	 * @param evidence list of evidence cases. <code>ArrayList</code> of <code>EvidenceCase</code> */
@@ -86,9 +94,8 @@ public class PGMXWriter implements ProbNetWriter {
 					FORMAT_VERSION_NUMBER.toString());
 			try {
 				writeXMLProbNet(probNet, root);
-//				if (evidence != null && !evidence.isEmpty()) {
-//					writeEvidence(evidence, root);
-//				}
+				writeEvidence(evidence, root);
+				writePolicies(probNet, root);
 				Document document = new Document(root);
 				XMLOutputter xmlOutputter = new XMLOutputter(
 						Format.getPrettyFormat());
@@ -115,41 +122,6 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	/** Writes evidence nodes into XML format 
-	 * @param evidence. <code>ArrayList</code> of <code>EvidenceCase</code>
-	 * @param root. <code>Element</code> */
-	protected void writeEvidence(ArrayList<EvidenceCase> evidence, Element root) {
-		Element evidenceElement = new Element(XMLTags.EVIDENCE.toString());
-		for (EvidenceCase evidenceCase : evidence) {
-			Element evidenceCaseElement = new Element(
-					XMLTags.EVIDENCE_CASE.toString());
-			for (Finding finding : evidenceCase.getFindings()) {
-				Element findingElement = new Element(
-						XMLTags.EVIDENCE_CASE.toString());
-				findingElement.setAttribute("variable", finding.getVariable()
-						.getName());
-				if (finding.getVariable().getVariableType() == VariableType.DISCRETIZED
-						|| finding.getVariable().getVariableType() == VariableType.FINITE_STATES) {
-					findingElement.setAttribute("state", finding.getState());
-				} else {
-					findingElement.setAttribute("numericValue", new Double(
-							finding.getNumericalValue()).toString());
-				}
-				evidenceCaseElement.addContent(findingElement);
-			}
-			evidenceElement.addContent(evidenceCaseElement);
-
-		}
-		root.addContent(evidenceElement);
-	}
-
-	/** @param netName = path + network name + extension. <code>String</code>
-	 * @param probNet. <code>ProbNet</code> */
-	public void writeProbNet(String netName, ProbNet probNet)
-			throws WriterException {
-		writeProbNet(netName, probNet, null);
-	}
-
 	/** @param probNet. <code>ProbNet</code>
 	 * @param root. <code>Element</code>
 	 * @throws Exception. <code>Exception</code> */
@@ -159,6 +131,58 @@ public class PGMXWriter implements ProbNetWriter {
 				getXMLNetworkType(probNet));
 		getProbNetChildren(probNet, probNetElement);
 		root.addContent(probNetElement);
+	}
+
+	/** Writes evidence nodes into XML format 
+	 * @param evidence. <code>ArrayList</code> of <code>EvidenceCase</code>
+	 * @param root. <code>Element</code> */
+	protected void writeEvidence(ArrayList<EvidenceCase> evidence, Element root) {
+		if (evidence != null && !evidence.isEmpty()) { 
+			Element evidenceElement = new Element(XMLTags.EVIDENCE.toString());
+			for (EvidenceCase evidenceCase : evidence) {
+				Element evidenceCaseElement = new Element(
+						XMLTags.EVIDENCE_CASE.toString());
+				for (Finding finding : evidenceCase.getFindings()) {
+					Element findingElement = new Element(
+							XMLTags.EVIDENCE_CASE.toString());
+					findingElement.setAttribute("variable", finding.getVariable()
+							.getName());
+					if (finding.getVariable().getVariableType() == VariableType.DISCRETIZED
+							|| finding.getVariable().getVariableType() == VariableType.FINITE_STATES) {
+						findingElement.setAttribute("state", finding.getState());
+					} else {
+						findingElement.setAttribute("numericValue", new Double(
+								finding.getNumericalValue()).toString());
+					}
+					evidenceCaseElement.addContent(findingElement);
+				}
+				evidenceElement.addContent(evidenceCaseElement);
+
+			}
+			root.addContent(evidenceElement);
+		}
+	}
+	
+	/** @param probNet. <code>ProbNet</code>
+	 * @param root. <code>Element</code> */
+	protected void writePolicies(ProbNet probNet, Element root) {
+		Element policiesElement = new Element(XMLTags.POLICIES.toString());
+		boolean existsAtLeastOnePolicy = false;
+		List<Variable> decisionVariables = probNet.getVariables(NodeType.DECISION);
+		for (Variable variable : decisionVariables) {
+			ProbNode probNode = probNet.getProbNode(variable);
+			if (probNode.hasPolicy()) {
+				existsAtLeastOnePolicy = true;
+				ArrayList<Potential> decisionPotentials = probNode.getPotentials();
+				for (Potential decisionPotential : decisionPotentials) {
+					getPotential(probNet, decisionPotential, 
+							policiesElement, new Element(XMLTags.POTENTIAL.toString()), null);
+				}
+			}
+		}
+		if (existsAtLeastOnePolicy) {
+			root.addContent(policiesElement);
+		}
 	}
 
 	/** @param probNet. <code>ProbNet</code>
@@ -176,9 +200,9 @@ public class PGMXWriter implements ProbNetWriter {
 		getLinks(probNet, probNetElement, new Element(XMLTags.LINKS.toString()));
 		getPotentials(probNet, probNetElement,
 				new Element(XMLTags.POTENTIALS.toString()));
-		// TODO OOBN start
+		// OOBN start
 		if(probNet instanceof OOBNet)getOON((OOBNet)probNet, probNetElement, new Element(XMLTags.OON.toString()));
-        // TODO OOBN end
+        // OOBN end
 		getAgents(probNet, probNetElement, 
 				new Element(XMLTags.AGENTS.toString()));
 		getDecisionCriteria(probNet, probNetElement, 
@@ -378,10 +402,10 @@ public class PGMXWriter implements ProbNetWriter {
 				.getVariable().getVariableType().toString());
 		variableElement.setAttribute(XMLAttributes.ROLE.toString(), probNode
 				.getNodeType().toString());
-		//TODO OOBN start
+		// OOBN start
 		variableElement.setAttribute(XMLAttributes.IS_INPUT.toString(), new Boolean(probNode
 				.isInput()).toString());
-		//TODO OOBN end
+		// OOBN end
 		getVariableChildren(variableElement, probNode);
 		variablesElement.addContent(variableElement);
 	}
@@ -406,19 +430,19 @@ public class PGMXWriter implements ProbNetWriter {
 				.addContent(new Element(XMLTags.PRECISION.toString())
 						.setText(String.valueOf(probNode.getVariable()
 								.getPrecision())));
-		if (probNode.getNodeType() == NodeType.UTILITY) {
+		NodeType nodeType = probNode.getNodeType();
+		if (nodeType == NodeType.UTILITY) {
 			getDecisionCriteria(variableElement, new Element(
 					XMLTags.DECISION_CRITERIA.toString()), probNode);
 		}
 		// states reading
 		switch (probNode.getVariable().getVariableType()) {
-		case NUMERIC:
+		case NUMERIC: 
 		case DISCRETIZED:
 			if (probNode.getNodeType().compareTo(NodeType.UTILITY) != 0)
 				getThresholds(variableElement,
 						new Element(XMLTags.THRESHOLDS.toString()), probNode
-								.getVariable().getPartitionedInterval());
-		//	break;
+						.getVariable().getPartitionedInterval());
 		case FINITE_STATES:
 			getStates(variableElement, new Element(XMLTags.STATES.toString()),
 					probNode);
@@ -666,6 +690,11 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
+	/**
+	 * @param probNet
+	 * @param probNetElement
+	 * @param potentialsElement
+	 */
 	protected void getPotentials(ProbNet probNet, Element probNetElement,
 			Element potentialsElement) {
 		// HashMap of declared TablePotentials
@@ -674,15 +703,14 @@ public class PGMXWriter implements ProbNetWriter {
 		if (potentials.size() > 0) {
 			for (Potential potential : potentials) {
 				if (potential.getPotentialRole() != PotentialRole.POLICY) {
-					getPotentialChildren(probNet, potential, potentialsElement,
+					getPotential(probNet, potential, potentialsElement,
 							new Element(XMLTags.POTENTIAL.toString()),
 							mapPotentialRefs);
 				}
 			}
 			probNetElement.addContent(potentialsElement);
 		}
-		// TODO manejar error en caso de no encontrar potenciales habiendo
-		// variables
+		// TODO manejar error en caso de no encontrar potenciales habiendo variables
 	}
 	
 	/**
@@ -691,7 +719,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param potentialElement
 	 * @param mapPotentialRefs
 	 */
-	protected void getPotentialChildren(ProbNet probNet, Potential potential,
+	protected void getPotential(ProbNet probNet, Potential potential,
 			Element potentialsElement, Element potentialElement,
 			HashMap<Potential, String> mapPotentialRefs) {
 		PotentialType potentialType = getPotentialType(potential);
@@ -1361,13 +1389,13 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 		Variable variable = potential.getVariable(0);
 		ProbNode probNode = probNet.getProbNode(variable);
-		if (probNode.getNodeType() == NodeType.CHANCE) {
+		NodeType nodeType = probNode.getNodeType(); 
+		if (nodeType == NodeType.CHANCE) {
 			return PotentialRole.CONDITIONAL_PROBABILITY;
+		} else if (nodeType == NodeType.DECISION) {
+			return PotentialRole.POLICY;
 		}
-		if (probNode.getNodeType() == NodeType.DECISION) {
-			return PotentialRole.CONDITIONAL_PROBABILITY;
-		}
-		// TODO To be extended with more potentials roles
+		// Extend here with more potentials roles
 		return null;
 	}
 

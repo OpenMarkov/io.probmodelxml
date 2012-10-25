@@ -18,7 +18,8 @@ public enum XMLValues implements Serializable {
 	DECISION(3, "decision"),  // potential role
 	UTILITY(4, "utility"),  // potential role
 	LEFT(5, "left"), // for intervals (belongsTo = left)
-	RIGHT(6, "right"); // for intervals (belongsTo = right)
+	RIGHT(6, "right"), // for intervals (belongsTo = right)
+	POLICY(7, "Policy");
 	
 	private int type;
 	

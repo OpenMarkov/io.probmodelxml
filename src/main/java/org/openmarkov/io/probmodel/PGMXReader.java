@@ -134,21 +134,32 @@ public class PGMXReader implements ProbNetReader {
 		Element root = document.getRootElement();
 		version = root.getAttributeValue(XMLAttributes.FORMAT_VERSION
 				.toString());
-		// Read ProbNet
 		probNet = getProbNet (root, netName);
-		
-		// Read Evidence
         evidence = getEvidence(root, probNet);
+        getPolicies(root, probNet);
 
 		return new ProbNetInfo(probNet, evidence);
 	}
 
-    protected ProbNet getProbNet (Element root, String netName)
+	/**
+	 * @param root
+	 * @param netName
+	 * @return
+	 * @throws ParserException
+	 */
+	protected ProbNet getProbNet (Element root, String netName)
             throws ParserException
     {
         return getProbNet (root, netName, new HashMap<String, ProbNet> ());
     }
     
+    /**
+     * @param root
+     * @param netName
+     * @param classes
+     * @return
+     * @throws ParserException
+     */
     protected ProbNet getProbNet (Element root, String netName, Map<String, ProbNet> classes)
         throws ParserException
 	{
@@ -2530,4 +2541,26 @@ public class PGMXReader implements ProbNetReader {
 		}
 	}
 	// TODO OOBN end
+
+    /**
+     * @param root
+     * @param probNet
+     * @throws ParserException 
+     */
+	private void getPolicies(Element root, ProbNet probNet) throws ParserException {
+		Element policiesRoot = root.getChild(XMLTags.POLICIES.toString());
+		if (policiesRoot != null) {
+			@SuppressWarnings("unchecked")
+			List<Element> xmlPotentialPolicies = policiesRoot.getChildren();
+
+			for (Element xmlPotential : xmlPotentialPolicies) {
+				HashMap<String, Node> mapPotentialRefs = new HashMap<String, Node>();
+				Potential potential = getPotential(xmlPotential, probNet,
+						mapPotentialRefs);
+				probNet.addPotential(potential);
+			}
+		}
+
+	}
+
 }
