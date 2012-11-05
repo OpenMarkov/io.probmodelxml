@@ -1361,6 +1361,7 @@ public class PGMXReader implements ProbNetReader {
 						"XMLReader exception: Potential role " + "undefined");
 			}
 		case DECISION:
+		case POLICY:
 		case CONDITIONAL_PROBABILITY:
 			// get table
 			Element xmlRootTable = xmlPotential.getChild(XMLTags.VALUES
@@ -1388,8 +1389,6 @@ public class PGMXReader implements ProbNetReader {
 			break;
 
 		case JOINT_PROBABILITY:
-			break;
-		case POLICY:
 			break;
 		case LINK_RESTRICTION:
 			xmlRootTable = xmlPotential.getChild(XMLTags.VALUES.toString());

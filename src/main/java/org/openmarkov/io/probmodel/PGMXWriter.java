@@ -702,7 +702,10 @@ public class PGMXWriter implements ProbNetWriter {
 		ArrayList<Potential> potentials = probNet.getPotentials();
 		if (potentials.size() > 0) {
 			for (Potential potential : potentials) {
-				if (potential.getPotentialRole() != PotentialRole.POLICY) {
+				Variable firstVariable = potential.getVariable(0);
+				// Do not write here policies
+				if ((probNet.getProbNode(firstVariable).getNodeType() != NodeType.DECISION) &&
+						(potential.getPotentialRole() != PotentialRole.POLICY)) {
 					getPotential(probNet, potential, potentialsElement,
 							new Element(XMLTags.POTENTIAL.toString()),
 							mapPotentialRefs);

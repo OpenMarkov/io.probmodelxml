@@ -7,6 +7,7 @@ import org.junit.runners.Suite;
 @Suite.SuiteClasses({
 	XMLWriterTest.class,
 	AgentsTest.class,
+	ImposedPolicy.class
 })
 
 public class ProbModelXMLTests {
