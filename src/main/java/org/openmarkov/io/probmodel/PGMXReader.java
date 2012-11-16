@@ -169,7 +169,7 @@ public class PGMXReader implements ProbNetReader {
             // = xMLProbNet.getAttribute(XMLAttributes.TYPE.toString());
             NetworkType networkType = getNetworkType(xMLProbNet);
             // TODO OOPN start
-            if (xMLProbNet.getChild(XMLTags.OON.toString()) != null) {
+            if (xMLProbNet.getChild(XMLTags.OOPN.toString()) != null) {
                 probNet = new OOPNet(networkType);
             } else {
                 // TODO OOPN end
@@ -188,7 +188,7 @@ public class PGMXReader implements ProbNetReader {
             getLinks(xMLProbNet, probNet);
             getPotentials(xMLProbNet, probNet);
             // TODO OOPN start
-            getOON(netName, xMLProbNet, probNet, classes);
+            getOOPN(netName, xMLProbNet, probNet, classes);
             // TODO OOPN end
             getAgents(xMLProbNet, probNet);
 
@@ -2439,12 +2439,12 @@ public class PGMXReader implements ProbNetReader {
 	 * @throws ParserException
 	 */
 	@SuppressWarnings("unchecked")
-	protected void getOON(String netName, Element root, ProbNet probNet, Map<String, ProbNet> classes)
+	protected void getOOPN(String netName, Element root, ProbNet probNet, Map<String, ProbNet> classes)
 			throws ParserException {
 
 		if (probNet instanceof OOPNet) {
 			OOPNet ooNet = (OOPNet) probNet;
-			Element xmlOONRoot = root.getChild(XMLTags.OON.toString());
+			Element xmlOONRoot = root.getChild(XMLTags.OOPN.toString());
 
 			if (xmlOONRoot != null) {
                 LinkedHashMap<String, ProbNet> localClasses = new LinkedHashMap<>();

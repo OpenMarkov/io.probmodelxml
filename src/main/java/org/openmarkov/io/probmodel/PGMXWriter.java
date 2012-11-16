@@ -201,7 +201,7 @@ public class PGMXWriter implements ProbNetWriter {
 		getPotentials(probNet, probNetElement,
 				new Element(XMLTags.POTENTIALS.toString()));
 		// OOPN start
-		if(probNet instanceof OOPNet)getOON((OOPNet)probNet, probNetElement, new Element(XMLTags.OON.toString()));
+		if(probNet instanceof OOPNet)getOOPN((OOPNet)probNet, probNetElement, new Element(XMLTags.OOPN.toString()));
         // OOPN end
 		getAgents(probNet, probNetElement, 
 				new Element(XMLTags.AGENTS.toString()));
@@ -1448,7 +1448,7 @@ public class PGMXWriter implements ProbNetWriter {
 	}
 	
 	// TODO OOPN start
-    protected void getOON (OOPNet OOPNet, Element probNetElement, Element oonElement)
+    protected void getOOPN (OOPNet OOPNet, Element probNetElement, Element oonElement)
     {
         if (OOPNet.getClasses ().size () > 0)
         {
@@ -1508,8 +1508,8 @@ public class PGMXWriter implements ProbNetWriter {
                 }
                 oonElement.addContent (instanceLinksElement);
             }
-            probNetElement.addContent (oonElement);
         }
+        probNetElement.addContent (oonElement);
     }
     // TODO OOPN end    
 }

@@ -69,7 +69,7 @@ public enum XMLTags implements Serializable {
 	REVELATION_CONDITIONS("RevelationCondition"),
 	BRANCHES("Branches"),
 	UNCERTAIN_VALUES("UncertainValues"),
-	// TODO OOBN start
+	// TODO OOPN start
     CLASS("Class"),
     CLASSES("Classes"),
     INSTANCE("Instance"),
@@ -78,8 +78,8 @@ public enum XMLTags implements Serializable {
     INSTANCE_NODE("InstanceNode"),
     INSTANCE_NODES("Nodes"),
     INSTANCES("Instances"),
-    OON("OON")	
-    // TODO OOBN end
+    OOPN("OON")	
+    // TODO OOPN end
 	;
 	
 	private int type;
