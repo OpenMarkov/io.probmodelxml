@@ -594,7 +594,7 @@ public class PGMXWriter implements ProbNetWriter {
 				// linkElement.addContent(varaibleElement)
 				// TODO Write comment
 				// TODO Write label
-				// TODO Write additional adittionalProperties
+				// TODO Write additional additionalProperties
 				linksElement.addContent(linkElement);
 			}
 			probNetElement.addContent(linksElement);

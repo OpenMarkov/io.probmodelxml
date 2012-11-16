@@ -84,7 +84,7 @@ import org.openmarkov.io.probmodel.strings.XMLValues;
 /**
  * @author manuel
  * @author mpalacios Properties object was deprecated for basic
- *         adittionalProperties. ProbNet initialization was fixed. Method to get
+ *         additionalProperties. ProbNet initialization was fixed. Method to get
  *         network comments was added.
  */
 @FormatType(name = "PGMXReader", extension = "pgmx", description = "OpenMarkov", role = "Reader")
@@ -518,7 +518,7 @@ public class PGMXReader implements ProbNetReader {
 					variable.setAlwaysObserved(true);
 				}
 
-				// other adittionalProperties
+				// other additionalProperties
 				HashMap<String, String> properties = getProperties(variableElement);
 				// comment
 
@@ -640,7 +640,7 @@ public class PGMXReader implements ProbNetReader {
 	}
 
 	/**
-	 * Reads adittionalProperties that have not a clear classification.
+	 * Reads additionalProperties that have not a clear classification.
 	 * 
 	 * @param variableElement
 	 *            . <code>Element</code>
@@ -654,7 +654,7 @@ public class PGMXReader implements ProbNetReader {
 				.toString());
 		if (others != null) {
 			List<Element> xmlProperties = others.getChildren();
-			for (Element xmlProperty : xmlProperties) { // adittionalProperties
+			for (Element xmlProperty : xmlProperties) { // additionalProperties
 				String key = xmlProperty.getAttributeValue(XMLAttributes.NAME
 						.toString());
 				String value = xmlProperty
