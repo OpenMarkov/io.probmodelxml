@@ -200,16 +200,15 @@ public class PGMXWriter implements ProbNetWriter {
 		getLinks(probNet, probNetElement, new Element(XMLTags.LINKS.toString()));
 		getPotentials(probNet, probNetElement,
 				new Element(XMLTags.POTENTIALS.toString()));
-		// OOPN start
-		if(probNet instanceof OOPNet)getOOPN((OOPNet)probNet, probNetElement, new Element(XMLTags.OOPN.toString()));
-        // OOPN end
 		getAgents(probNet, probNetElement, 
 				new Element(XMLTags.AGENTS.toString()));
 		getDecisionCriteria(probNet, probNetElement, 
 				new Element(XMLTags.DECISION_CRITERIA.toString()));
         getAdditionalProperties(probNet, probNetElement, 
                             new Element(XMLTags.ADDITIONAL_PROPERTIES.toString()));
-		
+        // OOPN start
+        if(probNet instanceof OOPNet)getOOPN((OOPNet)probNet, probNetElement, new Element(XMLTags.OOPN.toString()));
+        // OOPN end		
 	}
 	
 	/** @param probNet. <code>ProbNet</code>

@@ -121,7 +121,7 @@ public class PGMXReader implements ProbNetReader {
 		SAXBuilder builder = new SAXBuilder();
 		Document document = null;
 		ProbNet probNet = null;
-		ArrayList<EvidenceCase> evidence = null;
+		List<EvidenceCase> evidence = null;
 		try {
 			document = builder.build(file);
 		} catch (JDOMException e) {
@@ -187,12 +187,12 @@ public class PGMXReader implements ProbNetReader {
             getVariables(xMLProbNet, probNet);
             getLinks(xMLProbNet, probNet);
             getPotentials(xMLProbNet, probNet);
+            getAgents(xMLProbNet, probNet);
+            getAdditionalProperties(xMLProbNet, probNet);
             // TODO OOPN start
             getOOPN(netName, xMLProbNet, probNet, classes);
             // TODO OOPN end
-            getAgents(xMLProbNet, probNet);
-
-            getAdditionalProperties(xMLProbNet, probNet);
+            
         }	
         return probNet;
 	}
@@ -294,10 +294,9 @@ public class PGMXReader implements ProbNetReader {
 	}
 
 	@SuppressWarnings("unchecked")
-	protected ArrayList<EvidenceCase> getEvidence(Element root,
-			ProbNet probNet) {
+	protected List<EvidenceCase> getEvidence(Element root, ProbNet probNet) {
 	    Element xMLEvidence = root.getChild(XMLTags.EVIDENCE.toString());
-		ArrayList<EvidenceCase> evidence = new ArrayList<EvidenceCase>();
+		List<EvidenceCase> evidence = new ArrayList<EvidenceCase>();
 		if (xMLEvidence != null) {
 			try {
 				List<Element> xmlEvidenceCases = xMLEvidence.getChildren();
@@ -2472,9 +2471,7 @@ public class PGMXReader implements ProbNetReader {
 						String className = xmlInstance.getAttributeValue("class");
 
 						if (!classes.containsKey(className)) {
-						    classes.put(className,
-									loadProbNet(folder + "\\" + className)
-											.getProbNet());
+						    classes.put(className,loadProbNet(folder + "\\" + className).getProbNet());
 						}
 						ProbNet classNet = classes.get(className);
 
