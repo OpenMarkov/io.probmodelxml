@@ -57,7 +57,7 @@ import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
 import org.openmarkov.core.oon.Instance;
 import org.openmarkov.core.oon.InstanceReferenceLink;
 import org.openmarkov.core.oon.NodeReferenceLink;
-import org.openmarkov.core.oon.OOBNet;
+import org.openmarkov.core.oon.OOPNet;
 import org.openmarkov.core.oon.ReferenceLink;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
@@ -200,9 +200,9 @@ public class PGMXWriter implements ProbNetWriter {
 		getLinks(probNet, probNetElement, new Element(XMLTags.LINKS.toString()));
 		getPotentials(probNet, probNetElement,
 				new Element(XMLTags.POTENTIALS.toString()));
-		// OOBN start
-		if(probNet instanceof OOBNet)getOON((OOBNet)probNet, probNetElement, new Element(XMLTags.OON.toString()));
-        // OOBN end
+		// OOPN start
+		if(probNet instanceof OOPNet)getOON((OOPNet)probNet, probNetElement, new Element(XMLTags.OON.toString()));
+        // OOPN end
 		getAgents(probNet, probNetElement, 
 				new Element(XMLTags.AGENTS.toString()));
 		getDecisionCriteria(probNet, probNetElement, 
@@ -402,10 +402,10 @@ public class PGMXWriter implements ProbNetWriter {
 				.getVariable().getVariableType().toString());
 		variableElement.setAttribute(XMLAttributes.ROLE.toString(), probNode
 				.getNodeType().toString());
-		// OOBN start
+		// OOPN start
 		variableElement.setAttribute(XMLAttributes.IS_INPUT.toString(), new Boolean(probNode
 				.isInput()).toString());
-		// OOBN end
+		// OOPN end
 		getVariableChildren(variableElement, probNode);
 		variablesElement.addContent(variableElement);
 	}
@@ -1447,26 +1447,26 @@ public class PGMXWriter implements ProbNetWriter {
 		return result;
 	}
 	
-	// TODO OOBN start
-    protected void getOON (OOBNet oobNet, Element probNetElement, Element oonElement)
+	// TODO OOPN start
+    protected void getOON (OOPNet OOPNet, Element probNetElement, Element oonElement)
     {
-        if (oobNet.getClasses ().size () > 0)
+        if (OOPNet.getClasses ().size () > 0)
         {
             Element classesElement = new Element (XMLTags.CLASSES.toString ());
-            for (String className : ((OOBNet) oobNet).getClasses ().keySet ())
+            for (String className : ((OOPNet) OOPNet).getClasses ().keySet ())
             {
                 Element classElement = new Element (XMLTags.CLASS.toString ());
                 classElement.setAttribute (new Attribute ("name", className));
-                writeXMLProbNet(((OOBNet) oobNet).getClasses ().get (className), classElement);
+                writeXMLProbNet(((OOPNet) OOPNet).getClasses ().get (className), classElement);
                 classesElement.addContent (classElement);
             }
             oonElement.addContent (classesElement);
         }
         
-        if (oobNet.getInstances ().size () > 0)
+        if (OOPNet.getInstances ().size () > 0)
         {
             Element instancesElement = new Element (XMLTags.INSTANCES.toString ());
-            for (Instance instance : ((OOBNet) oobNet).getInstances ().values ())
+            for (Instance instance : ((OOPNet) OOPNet).getInstances ().values ())
             {
                 Element instanceElement = new Element (XMLTags.INSTANCE.toString ());
                 instanceElement.setAttribute (new Attribute ("name", instance.getName ()));
@@ -1478,10 +1478,10 @@ public class PGMXWriter implements ProbNetWriter {
                 instancesElement.addContent (instanceElement);
             }
             oonElement.addContent (instancesElement);
-            if (oobNet.getReferenceLinks ().size () > 0)
+            if (OOPNet.getReferenceLinks ().size () > 0)
             {
                 Element instanceLinksElement = new Element (XMLTags.REFERENCE_LINKS.toString ());
-                for (ReferenceLink link : oobNet.getReferenceLinks ())
+                for (ReferenceLink link : OOPNet.getReferenceLinks ())
                 {
                     Element linkElement = new Element (XMLTags.REFERENCE_LINK.toString ());
                     if(link instanceof InstanceReferenceLink)
@@ -1511,5 +1511,5 @@ public class PGMXWriter implements ProbNetWriter {
             probNetElement.addContent (oonElement);
         }
     }
-    // TODO OOBN end    
+    // TODO OOPN end    
 }

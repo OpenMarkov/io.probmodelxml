@@ -74,7 +74,7 @@ import org.openmarkov.core.oon.Instance;
 import org.openmarkov.core.oon.Instance.ParameterArity;
 import org.openmarkov.core.oon.InstanceReferenceLink;
 import org.openmarkov.core.oon.NodeReferenceLink;
-import org.openmarkov.core.oon.OOBNet;
+import org.openmarkov.core.oon.OOPNet;
 import org.openmarkov.core.oon.ReferenceLink;
 import org.openmarkov.core.oon.exception.InstanceAlreadyExistsException;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
@@ -168,11 +168,11 @@ public class PGMXReader implements ProbNetReader {
         if (xMLProbNet != null) {// Read prob net
             // = xMLProbNet.getAttribute(XMLAttributes.TYPE.toString());
             NetworkType networkType = getNetworkType(xMLProbNet);
-            // TODO OOBN start
+            // TODO OOPN start
             if (xMLProbNet.getChild(XMLTags.OON.toString()) != null) {
-                probNet = new OOBNet(networkType);
+                probNet = new OOPNet(networkType);
             } else {
-                // TODO OOBN end
+                // TODO OOPN end
                 probNet = new ProbNet(networkType);
             }
             getAdditionalConstraints(probNet, xMLProbNet);
@@ -187,9 +187,9 @@ public class PGMXReader implements ProbNetReader {
             getVariables(xMLProbNet, probNet);
             getLinks(xMLProbNet, probNet);
             getPotentials(xMLProbNet, probNet);
-            // TODO OOBN start
+            // TODO OOPN start
             getOON(netName, xMLProbNet, probNet, classes);
-            // TODO OOBN end
+            // TODO OOPN end
             getAgents(xMLProbNet, probNet);
 
             getAdditionalProperties(xMLProbNet, probNet);
@@ -536,7 +536,7 @@ public class PGMXReader implements ProbNetReader {
 					properties.remove(XMLTags.RELEVANCE.toString());
 				}
 
-				// TODO OOBN start
+				// TODO OOPN start
 				if (variableElement.getAttribute(XMLAttributes.IS_INPUT
 						.toString()) != null) {
 					boolean isInput = Boolean.parseBoolean(variableElement
@@ -544,7 +544,7 @@ public class PGMXReader implements ProbNetReader {
 							.getValue());
 					probNode.setInput(isInput);
 				}
-				// TODO OOBN end
+				// TODO OOPN end
 
 				probNode.setComment(getComment(variableElement));
 				// with the created probNode, put position (x, y)
@@ -2428,7 +2428,7 @@ public class PGMXReader implements ProbNetReader {
 		return result;
 	}
 
-	// TODO OOBN start
+	// TODO OOPN start
 	/**
 	 * @param netName
 	 * @param root
@@ -2442,8 +2442,8 @@ public class PGMXReader implements ProbNetReader {
 	protected void getOON(String netName, Element root, ProbNet probNet, Map<String, ProbNet> classes)
 			throws ParserException {
 
-		if (probNet instanceof OOBNet) {
-			OOBNet ooNet = (OOBNet) probNet;
+		if (probNet instanceof OOPNet) {
+			OOPNet ooNet = (OOPNet) probNet;
 			Element xmlOONRoot = root.getChild(XMLTags.OON.toString());
 
 			if (xmlOONRoot != null) {
@@ -2539,7 +2539,7 @@ public class PGMXReader implements ProbNetReader {
 			}
 		}
 	}
-	// TODO OOBN end
+	// TODO OOPN end
 
     /**
      * @param root
