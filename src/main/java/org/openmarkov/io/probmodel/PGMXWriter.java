@@ -11,6 +11,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 
 import org.jdom.Attribute;
@@ -19,6 +20,7 @@ import org.jdom.Document;
 import org.jdom.Element;
 import org.jdom.output.Format;
 import org.jdom.output.XMLOutputter;
+import org.openmarkov.core.exception.NoFindingException;
 import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.io.ProbNetWriter;
 import org.openmarkov.core.io.format.annotation.FormatType;
@@ -84,9 +86,9 @@ public class PGMXWriter implements ProbNetWriter {
 
 	/** @param netName = path + network name + extension.
 	 * @param probNet. <code>ProbNet</code> <code>String</code>
-	 * @param evidence list of evidence cases. <code>ArrayList</code> of <code>EvidenceCase</code> */
+	 * @param evidences list of evidence cases. <code>ArrayList</code> of <code>EvidenceCase</code> */
 	public void writeProbNet(String netName, ProbNet probNet,
-			ArrayList<EvidenceCase> evidence) throws WriterException {
+			ArrayList<EvidenceCase> evidences) throws WriterException {
 		if (probNet != null) {
 			// PrintWriter out = new PrintWriter(new FileOutputStream(netName));
 			Element root = new Element("ProbModelXML");
@@ -94,7 +96,8 @@ public class PGMXWriter implements ProbNetWriter {
 					FORMAT_VERSION_NUMBER.toString());
 			try {
 				writeXMLProbNet(probNet, root);
-				writeEvidence(evidence, root);
+				removeNotPresentEvidenceVariables(probNet, evidences);
+				writeEvidence(evidences, root);
 				writePolicies(probNet, root);
 				Document document = new Document(root);
 				XMLOutputter xmlOutputter = new XMLOutputter(
@@ -118,6 +121,26 @@ public class PGMXWriter implements ProbNetWriter {
 			} catch (Exception e) {
 				e.printStackTrace();
 				throw new WriterException(e.getMessage());
+			}
+		}
+	}
+
+	/** Removes from <code>evidence</code> the variables that are not present in <code>probNet</code>
+	 * @param probNet. <code>ProbNet</code>
+	 * @param evidence. <code>EvidenceCase</code> */
+	private void removeNotPresentEvidenceVariables(ProbNet probNet,
+			ArrayList<EvidenceCase> evidences) {
+		HashSet<Variable> probNetVariables = new HashSet<Variable>(probNet.getVariables());
+		for (EvidenceCase evidence : evidences) {
+			List<Variable> evidenceVariables = evidence.getVariables();
+			for (Variable variable : evidenceVariables) {
+				if (!probNetVariables.contains(variable)) {
+					try {
+						evidence.removeFinding(variable.getName());
+					} catch (NoFindingException e) {
+						// Unreachable code
+					}
+				}
 			}
 		}
 	}
@@ -701,9 +724,11 @@ public class PGMXWriter implements ProbNetWriter {
 		ArrayList<Potential> potentials = probNet.getPotentials();
 		if (potentials.size() > 0) {
 			for (Potential potential : potentials) {
-				Variable potentialVariable = potential.getUtilityVariable();
-				if (potentialVariable == null) {
-					potential.getVariable(0);
+				Variable potentialVariable = null;
+				if (potential.getVariables() == null) {
+					potentialVariable = potential.getUtilityVariable();
+				} else {
+					potentialVariable = potential.getVariable(0);
 				}
 				// Do not write here policies
 				if ((probNet.getProbNode(potentialVariable).getNodeType() != NodeType.DECISION) &&
@@ -715,7 +740,6 @@ public class PGMXWriter implements ProbNetWriter {
 			}
 			probNetElement.addContent(potentialsElement);
 		}
-		// TODO manejar error en caso de no encontrar potenciales habiendo variables
 	}
 	
 	/**

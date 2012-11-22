@@ -364,5 +364,18 @@ public class XMLWriterTest {
 		}
 		return probNet;
 	}
-	
+
+	@Test
+	public void writeOrphanUtility() {
+		ProbNet probNet = Util.createTrivialID();
+		try {
+			probNet.removeProbNode(probNet.getProbNode("A"));
+			probNet.removeProbNode(probNet.getProbNode("B"));
+			probNet.removeProbNode(probNet.getProbNode("D"));
+		} catch (ProbNodeNotFoundException e) {
+			e.printStackTrace();
+			fail("This can not happen.");
+		}
+	}
+
 }
