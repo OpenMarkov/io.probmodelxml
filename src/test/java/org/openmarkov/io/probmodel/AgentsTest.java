@@ -1,10 +1,11 @@
 package org.openmarkov.io.probmodel;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import java.io.File;
 import java.net.URL;
-import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -34,7 +35,7 @@ public class AgentsTest {
 	@Test
 	public void testAgentsNumber() throws ParserException {
 		manualProbNet = new PGMXReader().loadProbNet(rootPath + probNetManualName).getProbNet();
-		ArrayList<StringWithProperties> agents = manualProbNet.getAgents();
+		List<StringWithProperties> agents = manualProbNet.getAgents();
 		assertEquals(2, agents.size());
 		StringWithProperties agent1 = agents.get(0);
 		assertTrue(agent1.string.contentEquals("Agent 1"));

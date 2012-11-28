@@ -9,7 +9,6 @@ package org.openmarkov.io.probmodel;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -88,7 +87,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param probNet. <code>ProbNet</code> <code>String</code>
 	 * @param evidences list of evidence cases. <code>ArrayList</code> of <code>EvidenceCase</code> */
 	public void writeProbNet(String netName, ProbNet probNet,
-			ArrayList<EvidenceCase> evidences) throws WriterException {
+	                         List<EvidenceCase> evidences) throws WriterException {
 		if (probNet != null) {
 			// PrintWriter out = new PrintWriter(new FileOutputStream(netName));
 			Element root = new Element("ProbModelXML");
@@ -131,7 +130,7 @@ public class PGMXWriter implements ProbNetWriter {
      * @param evidence. <code>EvidenceCase</code>
      */
     private void removeMissingVariablesFromEvidence (ProbNet probNet,
-                                                     ArrayList<EvidenceCase> evidence)
+                                                     List<EvidenceCase> evidence)
     {
         HashSet<Variable> probNetVariables = new HashSet<Variable> (probNet.getVariables ());
         for (EvidenceCase evidenceCase : evidence)
@@ -168,7 +167,7 @@ public class PGMXWriter implements ProbNetWriter {
 	/** Writes evidence nodes into XML format 
 	 * @param evidence. <code>ArrayList</code> of <code>EvidenceCase</code>
 	 * @param root. <code>Element</code> */
-	protected void writeEvidence(ProbNet probNet, ArrayList<EvidenceCase> evidence, Element root) {
+	protected void writeEvidence(ProbNet probNet, List<EvidenceCase> evidence, Element root) {
 		if (evidence != null && !evidence.isEmpty()) {
 		    removeMissingVariablesFromEvidence(probNet, evidence);		    
 			Element evidenceElement = new Element(XMLTags.EVIDENCE.toString());
@@ -206,7 +205,7 @@ public class PGMXWriter implements ProbNetWriter {
 			ProbNode probNode = probNet.getProbNode(variable);
 			if (probNode.hasPolicy()) {
 				existsAtLeastOnePolicy = true;
-				ArrayList<Potential> decisionPotentials = probNode.getPotentials();
+				List<Potential> decisionPotentials = probNode.getPotentials();
 				for (Potential decisionPotential : decisionPotentials) {
 					getPotential(probNet, decisionPotential, 
 							policiesElement, new Element(XMLTags.POTENTIAL.toString()), null);
@@ -265,7 +264,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param probNetElement. <code>Element</code>
 	 * @param agentsElement. <code>Element</code> */
 	protected void getAgents(ProbNet probNet, Element probNetElement, Element agentsElement) {
-		ArrayList<StringWithProperties> agents = probNet.getAgents();
+	    List<StringWithProperties> agents = probNet.getAgents();
 		if (agents != null && !agents.isEmpty()) {
 			for (int i = 0; i < agents.size(); i++) {
 				getAgent(agentsElement, new Element(XMLTags.AGENT.toString()), 
@@ -298,7 +297,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param decisionCriteriaElement. <code>Element</code> */
 	protected void getDecisionCriteria(ProbNet probNet, Element probNetElement,
 			Element decisionCriteriaElement) {
-		ArrayList<StringWithProperties> decisionCritera = probNet.getDecisionCriteria();
+	    List<StringWithProperties> decisionCritera = probNet.getDecisionCriteria();
 		if (decisionCritera != null && !decisionCritera.isEmpty()) {
 			
 		//	for (String criterionName : decisionCritera.getNames()) {
@@ -350,8 +349,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 */
 	protected void getAdditionalConstraints(
 			ProbNet probNet, Element probNetElement, Element constraintsElement) {
-		ArrayList<PNConstraint> constraints = probNet
-				.getAdditionalConstraints();
+	    List<PNConstraint> constraints = probNet.getAdditionalConstraints();
 		NetworkType networkType = probNet.getNetworkType();
 		if (constraints.size() > 1) {
 			for (int i = 1; i < constraints.size(); i++) {
@@ -646,7 +644,7 @@ public class PGMXWriter implements ProbNetWriter {
 		Element revelationConditions = new Element(
 				XMLTags.REVELATION_CONDITIONS.toString());
 		if (varType == VariableType.NUMERIC) {
-			ArrayList<PartitionedInterval> intervals = link
+			List<PartitionedInterval> intervals = link
 					.getRevealingIntervals();
 			for (PartitionedInterval partitionedInterval : intervals) {
 				if (partitionedInterval.getLimits().length > 0) {
@@ -667,7 +665,7 @@ public class PGMXWriter implements ProbNetWriter {
 			}
 		} else {
 
-			ArrayList<State> states = link.getRevealingStates();
+			List<State> states = link.getRevealingStates();
 			for (State state : states) {
 				Element stateElement = new Element(XMLTags.STATE.toString());
 				stateElement.setAttribute(XMLAttributes.NAME.toString(),
@@ -731,7 +729,7 @@ public class PGMXWriter implements ProbNetWriter {
 			Element potentialsElement) {
 		// HashMap of declared TablePotentials
 		HashMap<Potential, String> mapPotentialRefs = new HashMap<Potential, String>();
-		ArrayList<Potential> potentials = probNet.getPotentials();
+		List<Potential> potentials = probNet.getPotentials();
 		if (potentials.size() > 0) {
 			for (Potential potential : potentials) {
 				Variable potentialVariable = null;
@@ -933,7 +931,7 @@ public class PGMXWriter implements ProbNetWriter {
 		case SUM:
 		case UNIFORM:
 			// common code for table and uniform, there is no break in table
-			ArrayList<Variable> potentialVariables = potential.getVariables();
+			List<Variable> potentialVariables = potential.getVariables();
 			if (potentialVariables.size() != 0) {
 				setXMLVariables(potentialVariables, potentialElement);
 			}
@@ -965,7 +963,7 @@ public class PGMXWriter implements ProbNetWriter {
 						.isRightClosed();
 				boolean minBelongsToLeftDomain = !isLeftClosed;
 				boolean maxBelongsToLeftDomain = isRightClosed;
-				ArrayList<TreeADDBranch> branches = treePotential.getBranches();
+				List<TreeADDBranch> branches = treePotential.getBranches();
 				/*// Checking limits of the domain interval
 				if (!(branches.get(0).getMinThreshold().getLimit() == minDomainLimit && branches
 						.get(0).getMinThreshold().belongsToLeft() == minBelongsToLeftDomain)) {
@@ -1092,7 +1090,7 @@ public class PGMXWriter implements ProbNetWriter {
 					.isRightClosed();
 			boolean minBelongsToLeftDomain = !isLeftClosed;
 			boolean maxBelongsToLeftDomain = isRightClosed;
-			ArrayList<TreeADDBranch> branches = treePotential.getBranches();
+			List<TreeADDBranch> branches = treePotential.getBranches();
 			// Checking limits of the domain interval
 			if (!(branches.get(0).getMinThreshold().getLimit() == minDomainLimit && branches
 					.get(0).getMinThreshold().belongsToLeft() == minBelongsToLeftDomain)) {
@@ -1180,7 +1178,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param potentialVariables
 	 * @param targetElement
 	 */
-	protected void setXMLVariables(ArrayList<Variable> potentialVariables,
+	protected void setXMLVariables(List<Variable> potentialVariables,
 			Element targetElement) {
 		if (potentialVariables.size() > 0) {
 			Element variablesElement = new Element(XMLTags.VARIABLES.toString());
@@ -1362,7 +1360,7 @@ public class PGMXWriter implements ProbNetWriter {
 		} else if (topVariable.getVariableType() == VariableType.FINITE_STATES 
 				|| topVariable.getVariableType() == VariableType.DISCRETIZED) {
 			// TODO: test cardinality of variable states and InnerNode
-			ArrayList<State> branchStates = branch.getBranchStates();
+			List<State> branchStates = branch.getBranchStates();
 
 			Element states = new Element(XMLTags.STATES.toString());
 			for (State state : branchStates) {

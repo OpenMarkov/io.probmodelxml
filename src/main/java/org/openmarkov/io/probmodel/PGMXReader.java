@@ -2130,7 +2130,6 @@ public class PGMXReader implements ProbNetReader {
 	 * @return A <code>Graph</code> <code>Node</code> containing tree structure
 	 * @throws ParserException
 	 */
-	@SuppressWarnings("unchecked")
 	/*
 	 * public Node readTreeBranch(Element xmlPotential, ProbNet probNet,
 	 * HashMap<String, Node> mapPotentialRefs, ArrayList<Potential> leaves,
@@ -2365,7 +2364,6 @@ public class PGMXReader implements ProbNetReader {
 	 * @param xmlBranches
 	 * @throws ParserException
 	 */
-	@SuppressWarnings("unchecked")
 	/*
 	 * protected void readFiniteBranches(Graph graph, List<Element> xmlBranches,
 	 * Variable startVariable, Node startNode, ProbNet probNet, HashMap<String,

@@ -18,6 +18,7 @@ import java.io.File;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -32,16 +33,12 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.State;
-import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
-import org.openmarkov.core.model.network.potential.canonical.MinPotential;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
-import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 
 public class XMLWriterTest {
 
@@ -129,7 +126,7 @@ public class XMLWriterTest {
 					probNet2.getNumNodes(nodeType));
 		}
 		// Variables
-		ArrayList<Variable> variables1 = probNet1.getVariables();
+		List<Variable> variables1 = probNet1.getVariables();
 		for (Variable variable1 : variables1) {
 			String variableName1 = variable1.getName();
 			try {
@@ -171,8 +168,8 @@ public class XMLWriterTest {
 				}
 				
 				// Check that the potentials are the same
-				ArrayList<Potential> potentials1 = probNode1.getPotentials();
-				ArrayList<Potential> potentials2 = probNode2.getPotentials();
+				List<Potential> potentials1 = probNode1.getPotentials();
+				List<Potential> potentials2 = probNode2.getPotentials();
 				int numPotentials1 = potentials1.size();
 				assertEquals(numPotentials1, potentials2.size());
 				// Until now (24-11-2011) a node has 0 or 1 potentials
@@ -199,8 +196,8 @@ public class XMLWriterTest {
 				potential1.getComment().contentEquals(potential2.getComment()) &&
 				potential1.getNumVariables() == potential2.getNumVariables() &&
 				potential1.isUtility() == potential2.isUtility()) {
-			ArrayList<Variable> variables1 = potential1.getVariables();
-			ArrayList<Variable> variables2 = potential2.getVariables();
+		    List<Variable> variables1 = potential1.getVariables();
+		    List<Variable> variables2 = potential2.getVariables();
 			int numVariables = variables1.size();
 			int i = 0;
 			while (i < numVariables && equals) {
