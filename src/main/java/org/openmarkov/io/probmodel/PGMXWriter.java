@@ -730,24 +730,22 @@ public class PGMXWriter implements ProbNetWriter {
 		// HashMap of declared TablePotentials
 		HashMap<Potential, String> mapPotentialRefs = new HashMap<Potential, String>();
 		List<Potential> potentials = probNet.getPotentials();
-		if (potentials.size() > 0) {
-			for (Potential potential : potentials) {
-				Variable potentialVariable = null;
-				if (potential.getVariables().isEmpty()) {
-					potentialVariable = potential.getUtilityVariable();
-				} else {
-					potentialVariable = potential.getVariable(0);
-				}
-				// Do not write here policies
-				if ((probNet.getProbNode(potentialVariable).getNodeType() != NodeType.DECISION) &&
-						(potential.getPotentialRole() != PotentialRole.POLICY)) {
-					getPotential(probNet, potential, potentialsElement,
-							new Element(XMLTags.POTENTIAL.toString()),
-							mapPotentialRefs);
-				}
+		for (Potential potential : potentials) {
+			Variable potentialVariable = null;
+			if (potential.getVariables().isEmpty() || potential.getPotentialRole() == PotentialRole.UTILITY) {
+				potentialVariable = potential.getUtilityVariable();
+			} else {
+				potentialVariable = potential.getVariable(0);
 			}
-			probNetElement.addContent(potentialsElement);
+			// Do not write here policies
+			if ((probNet.getProbNode(potentialVariable).getNodeType() != NodeType.DECISION) &&
+					(potential.getPotentialRole() != PotentialRole.POLICY)) {
+				getPotential(probNet, potential, potentialsElement,
+						new Element(XMLTags.POTENTIAL.toString()),
+						mapPotentialRefs);
+			}
 		}
+		probNetElement.addContent(potentialsElement);
 	}
 	
 	/**
