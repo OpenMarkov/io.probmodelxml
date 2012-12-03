@@ -733,7 +733,7 @@ public class PGMXWriter implements ProbNetWriter {
 		if (potentials.size() > 0) {
 			for (Potential potential : potentials) {
 				Variable potentialVariable = null;
-				if (potential.getVariables() == null) {
+				if (potential.getVariables().isEmpty()) {
 					potentialVariable = potential.getUtilityVariable();
 				} else {
 					potentialVariable = potential.getVariable(0);
