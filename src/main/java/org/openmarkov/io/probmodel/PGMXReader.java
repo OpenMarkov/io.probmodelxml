@@ -29,7 +29,6 @@ import org.jdom.JDOMException;
 import org.jdom.input.SAXBuilder;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NodeNotFoundException;
-import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
 import org.openmarkov.core.io.ProbNetInfo;
@@ -71,11 +70,11 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
 import org.openmarkov.core.oopn.Instance;
+import org.openmarkov.core.oopn.Instance.ParameterArity;
 import org.openmarkov.core.oopn.InstanceReferenceLink;
 import org.openmarkov.core.oopn.NodeReferenceLink;
 import org.openmarkov.core.oopn.OOPNet;
 import org.openmarkov.core.oopn.ReferenceLink;
-import org.openmarkov.core.oopn.Instance.ParameterArity;
 import org.openmarkov.core.oopn.exception.InstanceAlreadyExistsException;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
@@ -973,9 +972,6 @@ public class PGMXReader implements ProbNetReader {
 				} catch (DataConversionException e) {
 					throw new ParserException(
 							"Data conversion exception in PGMXReader.getLinks()");
-				} catch (NotEnoughMemoryException e) {
-					throw new ParserException(
-							"NotEnoughMemory in PGMXReader.getLinks() adding link");
 				} catch (NodeNotFoundException e) {
 					throw new ParserException(
 							"Node not found in PGMXReader.getLinks()");

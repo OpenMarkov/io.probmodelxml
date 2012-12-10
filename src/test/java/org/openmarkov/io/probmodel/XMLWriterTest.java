@@ -22,7 +22,6 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
-import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
 import org.openmarkov.core.exception.WriterException;
@@ -322,43 +321,40 @@ public class XMLWriterTest {
 		ProbNet probNet = new ProbNet(
 				DecisionAnalysisNetworkType.getUniqueInstance());
 		probNet.getGraph().makeLinksExplicit(true);
-		try {
-			State[] stateA = new State[] { new State("A1"), new State("A2"),
-					new State("A3") };
-			State[] stateB = new State[] { new State("B1"), new State("B2") };
-			State[] stateC = new State[] { new State("C1"), new State("C2") };
-			Variable varA = new Variable("A", stateA);
-			varA.setAlwaysObserved(true);
-			Variable varB = new Variable("B", stateB);
-			Variable varC = new Variable("C", stateC);
-			ArrayList<Variable> variables = new ArrayList<Variable>();
-			variables.add(varB);
-			variables.add(varA);
-			variables.add(varC);
-			probNet.addVariable(varA, NodeType.CHANCE);
-			probNet.addVariable(varB, NodeType.CHANCE);
-			probNet.addVariable(varC, NodeType.CHANCE);
-			ProbNode nodeB = new ProbNode(probNet, varB, NodeType.CHANCE);
-			ArrayList<Link> links = probNet.getGraph().getLinks();
-			links = probNet.getGraph().getLinks();
-			TablePotential potential = new TablePotential(variables,
-					PotentialRole.CONDITIONAL_PROBABILITY);
-			nodeB.addPotential(potential);
-			probNet.addPotential(potential);
-			links = probNet.getGraph().getLinks();
-			for (Link link : links) {
-				if (((ProbNode) link.getNode1().getObject()).getVariable()
-						.equals(varA)) {
-					link.initializesRestrictionsPotential();
-					link.setCompatibilityValue(stateA[0], stateB[0], 0);
-					link.addRevealingState(stateA[0]);
-				
-				}
-			}
 
-		} catch (NotEnoughMemoryException e) {
-			fail(e.getMessage());
+		State[] stateA = new State[] { new State("A1"), new State("A2"),
+				new State("A3") };
+		State[] stateB = new State[] { new State("B1"), new State("B2") };
+		State[] stateC = new State[] { new State("C1"), new State("C2") };
+		Variable varA = new Variable("A", stateA);
+		varA.setAlwaysObserved(true);
+		Variable varB = new Variable("B", stateB);
+		Variable varC = new Variable("C", stateC);
+		ArrayList<Variable> variables = new ArrayList<Variable>();
+		variables.add(varB);
+		variables.add(varA);
+		variables.add(varC);
+		probNet.addVariable(varA, NodeType.CHANCE);
+		probNet.addVariable(varB, NodeType.CHANCE);
+		probNet.addVariable(varC, NodeType.CHANCE);
+		ProbNode nodeB = new ProbNode(probNet, varB, NodeType.CHANCE);
+		List<Link> links = probNet.getGraph().getLinks();
+		links = probNet.getGraph().getLinks();
+		TablePotential potential = new TablePotential(variables,
+				PotentialRole.CONDITIONAL_PROBABILITY);
+		nodeB.addPotential(potential);
+		probNet.addPotential(potential);
+		links = probNet.getGraph().getLinks();
+		for (Link link : links) {
+			if (((ProbNode) link.getNode1().getObject()).getVariable().equals(
+					varA)) {
+				link.initializesRestrictionsPotential();
+				link.setCompatibilityValue(stateA[0], stateB[0], 0);
+				link.addRevealingState(stateA[0]);
+
+			}
 		}
+
 		return probNet;
 	}
 

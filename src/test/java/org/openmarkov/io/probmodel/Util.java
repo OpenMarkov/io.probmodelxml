@@ -1,10 +1,7 @@
 package org.openmarkov.io.probmodel;
 
-import static org.junit.Assert.fail;
-
 import java.util.ArrayList;
 
-import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.Variable;
@@ -29,26 +26,18 @@ public class Util {
         // TablePotential A
         ArrayList<Variable> aVariable = new ArrayList<Variable>(1);
         aVariable.add(A);
-        TablePotential pA = null;
-        try {
-            pA = new TablePotential(
-                    aVariable, PotentialRole.CONDITIONAL_PROBABILITY);
-            pA.values[0] = 0.9;  pA.values[1] = 0.1;
-        } catch (NotEnoughMemoryException e) {
-            fail(e.getMessage());
-        }
+        TablePotential pA = new TablePotential(aVariable,
+				PotentialRole.CONDITIONAL_PROBABILITY);
+		pA.values[0] = 0.9;
+		pA.values[1] = 0.1;
         
         // TablePotential B
         ArrayList<Variable> bVariable = new ArrayList<Variable>(1);
         bVariable.add(B);
-        TablePotential pB = null;
-        try {
-            pB = new TablePotential(
-                    aVariable, PotentialRole.CONDITIONAL_PROBABILITY);
-            pB.values[0] = 0.8;  pB.values[1] = 0.2;
-        } catch (NotEnoughMemoryException e) {
-            fail(e.getMessage());
-        }
+		TablePotential pB = new TablePotential(aVariable,
+				PotentialRole.CONDITIONAL_PROBABILITY);
+		pB.values[0] = 0.8;
+		pB.values[1] = 0.2;
         
         //ICI Potential
         ArrayList<Variable> iciVariables = new ArrayList<Variable>(3);
@@ -88,42 +77,32 @@ public class Util {
 		// TablePotential X
 		ArrayList<Variable> xVariable = new ArrayList<Variable>(1);
 		xVariable.add(X);
-		TablePotential pX = null;
-		try {
-			pX = new TablePotential(
-					xVariable, PotentialRole.CONDITIONAL_PROBABILITY);
-			pX.values[0] = 0.9;  pX.values[1] = 0.1;
-		} catch (NotEnoughMemoryException e) {
-			fail(e.getMessage());
-		}
+		TablePotential pX = new TablePotential(xVariable,
+				PotentialRole.CONDITIONAL_PROBABILITY);
+		pX.values[0] = 0.9;
+		pX.values[1] = 0.1;
 		// TablePotential YX
 		ArrayList<Variable> yxVariables = new ArrayList<Variable>(2);
 		yxVariables.add(Y);
 		yxVariables.add(X);
-		TablePotential pYX = null;
-		try {
-			pYX = new TablePotential(
-					yxVariables, PotentialRole.CONDITIONAL_PROBABILITY);
-			pYX.values[0] = 0.2; pYX.values[1] = 0.8; 
-			pYX.values[2] = 0.9; pYX.values[3] = 0.1; 
-		} catch (NotEnoughMemoryException e) {
-			fail(e.getMessage());
-		}
+		TablePotential pYX = new TablePotential(yxVariables,
+				PotentialRole.CONDITIONAL_PROBABILITY);
+		pYX.values[0] = 0.2;
+		pYX.values[1] = 0.8;
+		pYX.values[2] = 0.9;
+		pYX.values[3] = 0.1;
 		// Utility potential DX
 		ArrayList<Variable> dxVariables = new ArrayList<Variable>(2);
 		dxVariables.add(D);
 		dxVariables.add(X);
-		TablePotential pDX = null;
-		try {
-			pDX = new TablePotential(
-					dxVariables, PotentialRole.CONDITIONAL_PROBABILITY);
-			pDX.values[0] = 3.0; pDX.values[1] = 1.0; 
-			pDX.values[2] = 0.0; pDX.values[3] = 2.0;
-			// Set utility potential values:
-			pDX.setUtilityVariable(U);
-		} catch (NotEnoughMemoryException e) {
-			fail(e.getMessage());
-		}
+		TablePotential pDX = new TablePotential(dxVariables,
+				PotentialRole.CONDITIONAL_PROBABILITY);
+		pDX.values[0] = 3.0;
+		pDX.values[1] = 1.0;
+		pDX.values[2] = 0.0;
+		pDX.values[3] = 2.0;
+		// Set utility potential values:
+		pDX.setUtilityVariable(U);
 		
 		// Add potentials. Do not add links because addPotential do it.
 		probNet.addPotential(pX);
