@@ -141,7 +141,7 @@ public class XMLWriterTest {
 				// Checks the variable name
 				Variable variable2 = probNode2.getVariable();
 				assertTrue(variableName1.contentEquals(variable2.getName()));
-				assertEquals(variable1.isAlwaysObserved(),variable2.isAlwaysObserved());
+				assertEquals(probNode1.isAlwaysObserved(),probNode2.isAlwaysObserved());
 				// Check that the states are the same
 				int numStates1 = variable1.getNumStates();
 				assertEquals(numStates1, variable2.getNumStates());
@@ -231,7 +231,6 @@ public class XMLWriterTest {
 		boolean equals = true;
 		// TODO Usar en Variable.equals: if (!super.equals(variableReceived)) {...}
 		if (variable1.getVariableType() == variable2.getVariableType() &&
-				variable1.isAlwaysObserved() == variable2.isAlwaysObserved() &&
 				variable1.isTemporal() == variable2.isTemporal() && 
 				variable1.getNumStates() == variable2.getNumStates() &&
 				variable1.getBaseName().contentEquals(variable2.getBaseName()) &&
@@ -327,14 +326,14 @@ public class XMLWriterTest {
 		State[] stateB = new State[] { new State("B1"), new State("B2") };
 		State[] stateC = new State[] { new State("C1"), new State("C2") };
 		Variable varA = new Variable("A", stateA);
-		varA.setAlwaysObserved(true);
 		Variable varB = new Variable("B", stateB);
 		Variable varC = new Variable("C", stateC);
 		ArrayList<Variable> variables = new ArrayList<Variable>();
 		variables.add(varB);
 		variables.add(varA);
 		variables.add(varC);
-		probNet.addVariable(varA, NodeType.CHANCE);
+		ProbNode nodeA = probNet.addVariable(varA, NodeType.CHANCE);
+		nodeA.setAlwaysObserved (true);
 		probNet.addVariable(varB, NodeType.CHANCE);
 		probNet.addVariable(varC, NodeType.CHANCE);
 		ProbNode nodeB = new ProbNode(probNet, varB, NodeType.CHANCE);

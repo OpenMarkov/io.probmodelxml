@@ -573,7 +573,7 @@ public class PGMXWriter implements ProbNetWriter {
 
 	protected void getAlwaysObservedAttribute(Element variableElement,
 			ProbNode probNode) {
-		if (probNode.getVariable().isAlwaysObserved()) {
+		if (probNode.isAlwaysObserved()) {
 			variableElement.addContent(new Element(XMLTags.ALWAYS_OBSERVED
 					.toString()));
 		}
