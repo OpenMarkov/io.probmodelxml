@@ -13,12 +13,12 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 
-import org.jdom.Attribute;
-import org.jdom.CDATA;
-import org.jdom.Document;
-import org.jdom.Element;
-import org.jdom.output.Format;
-import org.jdom.output.XMLOutputter;
+import org.jdom2.Attribute;
+import org.jdom2.CDATA;
+import org.jdom2.Document;
+import org.jdom2.Element;
+import org.jdom2.output.Format;
+import org.jdom2.output.XMLOutputter;
 import org.openmarkov.core.exception.NoFindingException;
 import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.io.ProbNetWriter;
@@ -917,6 +917,9 @@ public class PGMXWriter implements ProbNetWriter {
 				}
 				potentialElement.addContent(utilityElement);
 			}
+            default :
+                // Ignore
+                break;
 		}
 		Element valuesElement = null;
 		switch (getPotentialType(potential)) {
@@ -950,39 +953,6 @@ public class PGMXWriter implements ProbNetWriter {
 			Variable topVariable = treePotential.getTopVariable();
 			// union of intervals must cover the whole range of the
 			// numeric variable
-			if (topVariable.getVariableType() == VariableType.NUMERIC) {
-				Float minDomainLimit = (float) topVariable
-						.getPartitionedInterval().getMin();
-				Float maxDomainLimit = (float) topVariable
-						.getPartitionedInterval().getMax();
-				boolean isLeftClosed = topVariable.getPartitionedInterval()
-						.isLeftClosed(); // true -> [)
-				boolean isRightClosed = topVariable.getPartitionedInterval()
-						.isRightClosed();
-				boolean minBelongsToLeftDomain = !isLeftClosed;
-				boolean maxBelongsToLeftDomain = isRightClosed;
-				List<TreeADDBranch> branches = treePotential.getBranches();
-				/*// Checking limits of the domain interval
-				if (!(branches.get(0).getMinThreshold().getLimit() == minDomainLimit && branches
-						.get(0).getMinThreshold().belongsToLeft() == minBelongsToLeftDomain)) {
-					throw new RuntimeException(
-							"Minimum limit of top variable domain doesn not match with first minimun limit of first branch");
-				} else if (!(branches.get(branches.size() - 1)
-						.getMaxThreshold().getLimit() == maxDomainLimit && branches
-						.get(branches.size() - 1).getMaxThreshold()
-						.belongsToLeft() == maxBelongsToLeftDomain)) {
-					throw new RuntimeException(
-							"Maximum limit of top variable domain does not match with first maximun limit of last branch");
-				}
-				// Checkeing branch limits
-				for (int i = 1; i < branches.size(); i++) {
-					if (!(branches.get(i - 1).getMaxThreshold().equals(branches
-							.get(i).getMinThreshold()))) {
-						throw new RuntimeException(
-								"union of intervals must cover the whole range of the top variables");
-					}
-				}*/
-			}
 			setXMLVariables(treePotential.getVariables(), potentialElement);
 			// Write the variable of the root node as the top variable of
 			// the
@@ -1067,6 +1037,8 @@ public class PGMXWriter implements ProbNetWriter {
 			subpotentialsElement.addContent(potentialChildElement);
 			potentialElement.addContent(subpotentialsElement);
 			break;
+            default :
+                break;
 		}
 	}
 
