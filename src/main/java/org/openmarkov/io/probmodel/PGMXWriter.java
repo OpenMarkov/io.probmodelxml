@@ -46,6 +46,7 @@ import org.openmarkov.core.model.network.potential.SameAsPrevious;
 import org.openmarkov.core.model.network.potential.SumPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
+import org.openmarkov.core.model.network.potential.WeibullPotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
@@ -1432,6 +1433,8 @@ public class PGMXWriter implements ProbNetWriter {
 			return PotentialType.SUM;
 		} else if (potentialClass == ProductPotential.class) {
 			return PotentialType.PRODUCT;
+		}else if (potentialClass == WeibullPotential.class) {
+			return PotentialType.WEIBULL;
 		}
 		// TODO To be extended with more potentials types
 		return null;

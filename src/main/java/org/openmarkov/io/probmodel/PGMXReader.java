@@ -932,8 +932,8 @@ public class PGMXReader
             {
                 // get link information from xmlLink
                 List<Element> variablesElement = xmlLink.getChildren (XMLTags.VARIABLE.toString ());
-                // TODO obtener el timeSlice cuando esté implementado
-                // de momento el nombre contiene el timeSlice
+                // TODO get timeSlice when it is implemented
+                // for the time being the name contains the time slice
                 try
                 {
                     Variable variable1 = probNet.getVariable (variablesElement.get (0).getAttributeValue (XMLAttributes.NAME.toString ()));
@@ -1560,6 +1560,9 @@ public class PGMXReader
             case ICIMODEL :
                 potential = getICIPotential (xmlPotential, probNet, xmlRole, variables);
                 break;
+            case WEIBULL :
+                potential = getWeibullPotential (xmlPotential, probNet, xmlRole, variables);
+                break;
             default :
                 throw new ParserException ("XMLReader exception: Potential type "
                                            + xmlType.toString () + " not supported");
@@ -1567,7 +1570,7 @@ public class PGMXReader
         return potential;
     }
 
-    /**
+	/**
      * Get Branch potential, the main difference with other potentials in the
      * probNet is that inherit potential role from treeADD parent
      * @param xmlPotential
@@ -1951,6 +1954,20 @@ public class PGMXReader
         }
         return iciPotential;
     }
+    
+    /**
+     * 
+     * @param xmlPotential
+     * @param probNet
+     * @param xmlRole
+     * @param variables
+     * @return
+     */
+    private Potential getWeibullPotential(Element xmlPotential, ProbNet probNet,
+			PotentialRole xmlRole, ArrayList<Variable> variables) {
+		// TODO Auto-generated method stub
+		return null;
+	}    
 
     protected Potential getSumPotential (Element xmlPotential,
                                          ProbNet probNet,
