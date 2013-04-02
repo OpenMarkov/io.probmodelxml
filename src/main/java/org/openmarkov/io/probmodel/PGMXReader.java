@@ -56,6 +56,7 @@ import org.openmarkov.core.model.network.potential.SameAsPrevious;
 import org.openmarkov.core.model.network.potential.SumPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
+import org.openmarkov.core.model.network.potential.WeibullPotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
@@ -1503,7 +1504,7 @@ public class PGMXReader
             String namePDF = xmlUncertainValue.getAttributeValue (XMLAttributes.NAME.toString ());
             String arguments = xmlUncertainValue.getTextNormalize ();
             auxUncertainValue = new UncertainValue (TypeProbDensityFunction.valueEnumOf (typePDF),
-                                                    arguments, namePDF, true, true);
+                                                    arguments, namePDF);
             // auxUncertainValue.splitArgumentsInListOfDouble();
         }
         else
@@ -1622,6 +1623,9 @@ public class PGMXReader
                 break;
             case ICIMODEL :
                 potential = getICIPotential (xmlPotential, probNet, role, variables);
+                break;
+            case WEIBULL :
+                potential = getWeibullPotential (xmlPotential, probNet, role, variables);
                 break;
             default :
                 throw new ParserException ("XMLReader exception: Potential type "
@@ -1964,9 +1968,20 @@ public class PGMXReader
      * @return
      */
     private Potential getWeibullPotential(Element xmlPotential, ProbNet probNet,
-			PotentialRole xmlRole, ArrayList<Variable> variables) {
-		// TODO Auto-generated method stub
-		return null;
+			PotentialRole xmlRole, List<Variable> variables) {
+        WeibullPotential potential = new WeibullPotential (variables, xmlRole);
+        Element xmlConstant = xmlPotential.getChild (XMLTags.CONSTANT.toString ());
+        double constant = Double.parseDouble (xmlConstant.getAttributeValue ("value"));
+        List<Double> coefficients = new ArrayList<> ();
+        Element xmlCoefficients = xmlPotential.getChild (XMLTags.COEFFICIENTS.toString ());
+        String[] coefficientValues = xmlCoefficients.getText ().split (" ");
+        for(String coefficient : coefficientValues)
+        {
+            coefficients.add (Double.parseDouble (coefficient));
+        }
+        potential.setConstant (constant);
+        potential.setCoefficients (coefficients);
+		return potential;
 	}    
 
     protected Potential getSumPotential (Element xmlPotential,

@@ -768,280 +768,164 @@ public class PGMXWriter implements ProbNetWriter {
 		// TODO add comment child
 		// TODO add aditionalProperties child
 		getPotentialLabel(potential, potentialElement, probNet);
-
-		/*
-		 * switch (potentialRole) { case UTILITY: Variable utilityVariable =
-		 * potential.getUtilityVariable(); if (utilityVariable != null) {
-		 * Element utilityElement = new Element(
-		 * XMLTags.UTILITY_VARIABLE.toString());
-		 * utilityElement.setAttribute(XMLAttributes.NAME.toString(),
-		 * utilityVariable.getName()); if (utilityVariable.getTimeSlice() >= 0)
-		 * { utilityElement.setAttribute( XMLAttributes.TIMESLICE.toString(),
-		 * String.valueOf(utilityVariable.getTimeSlice())); }
-		 * potentialElement.addContent(utilityElement); } } Element
-		 * valuesElement = null; switch (potentialType) { case TABLE:
-		 * valuesElement = new Element(XMLTags.VALUES.toString())
-		 * .setText(getString(((TablePotential) potential).values)); case
-		 * SAME_AS_PREVIOUS: case CYCLE_LENGTH_SHIFT: case PRODUCT: case SUM:
-		 * case UNIFORM: ArrayList<Variable> potentialVariables =
-		 * potential.getVariables(); if (potentialVariables.size() > 0) {
-		 * Element variablesElement = new Element(
-		 * XMLTags.VARIABLES.toString()); for (Variable variable :
-		 * potentialVariables) { Element variableElement = new Element(
-		 * XMLTags.VARIABLE.toString());
-		 * variableElement.setAttribute(XMLAttributes.NAME.toString(),
-		 * variable.getName()); if (variable.getTimeSlice() >= 0) {
-		 * variableElement.setAttribute( XMLAttributes.TIMESLICE.toString(),
-		 * String.valueOf(variable.getTimeSlice())); }
-		 * variablesElement.addContent(variableElement); } // Write var names of
-		 * the table potential to the XML file
-		 * potentialElement.addContent(variablesElement); } if (valuesElement !=
-		 * null) { // Write table values to the XML file
-		 * potentialElement.addContent(valuesElement); } if (potentialType ==
-		 * PotentialType.TABLE) { if (((TablePotential)
-		 * potential).getUncertainTable() != null) { Element
-		 * uncertainValuesElement = getUncertainValuesElement(potential);
-		 * potentialElement.addContent(uncertainValuesElement); } } break; case
-		 * TREE_ADD: /*TreeADDPotential treePotential = (TreeADDPotential)
-		 * potential; // Get the root node of the TreeADD
-		 * 
-		 * Variable topVariable = treePotential.getTopVariable();
-		 * setXMLVariables(treePotential.getVariables(), potentialElement); //
-		 * Write the variable of the root node as the top variable of // the //
-		 * potential Element topVarElement = new
-		 * Element(XMLTags.TOP_VARIABLE.toString());
-		 * topVarElement.setAttribute(XMLAttributes.NAME.toString(),
-		 * topVariable.getName()); potentialElement.addContent(topVarElement);
-		 * // Branches of the topVariable Element branchesElement = new
-		 * Element(XMLTags.BRANCHES.toString()); int branchIndex = 0; for (Node
-		 * child : root.getChildren()) { // Recursive writing of every branch in
-		 * the treeADD // structure
-		 * branchesElement.addContent(getBranchElement(root, child,
-		 * mapPotentialRefs, branchIndex++)); } // Write var names of the table
-		 * potential to the XML file
-		 * potentialElement.addContent(branchesElement);
-		 * 
-		 * 
-		 * 
-		 * TreeADDPotential treePotential = (TreeADDPotential) potential; // Get
-		 * the root node of the TreeADD
-		 * 
-		 * Variable topVariable = treePotential.getTopVariable();
-		 * setXMLVariables(treePotential.getVariables(), potentialElement); //
-		 * Write the variable of the root node as the top variable of // the //
-		 * potential Element topVarElement = new
-		 * Element(XMLTags.TOP_VARIABLE.toString());
-		 * topVarElement.setAttribute(XMLAttributes.NAME.toString(),
-		 * topVariable.getName()); potentialElement.addContent(topVarElement);
-		 * 
-		 * // Branches of the topVariable Element branchesElement = new
-		 * Element(XMLTags.BRANCHES.toString()); int branchIndex = 0; for
-		 * (TreeADDBranch branch : treePotential.getBranches()) { // Recursive
-		 * writing of every branch in the treeADD // structure
-		 * branchesElement.addContent(getBranchElement(branch, topVariable); }
-		 * // Write var names of the table potential to the XML file
-		 * potentialElement.addContent(branchesElement); break; case ICIMODEL:
-		 * ICIPotential iciPotential = (ICIPotential) potential; // Model
-		 * Element Element modelElement = new Element(XMLTags.MODEL.toString());
-		 * modelElement.setText(iciPotential.getClass()
-		 * .getAnnotation(RelationType.class).name());
-		 * potentialElement.addContent(modelElement); // Variables element
-		 * Element varsElement = new Element(XMLTags.VARIABLES.toString()); for
-		 * (Variable variable : iciPotential.getVariables()) { Element
-		 * variableElement = new Element( XMLTags.VARIABLE.toString());
-		 * variableElement.setAttribute("name", variable.getName());
-		 * varsElement.addContent(variableElement); }
-		 * potentialElement.addContent(varsElement); // Subpotentials element
-		 * Element subpotentialsElement = new Element(
-		 * XMLTags.SUBPOTENTIALS.toString()); Variable conditionedVariable =
-		 * iciPotential.getVariables().get(0); // Noisy parameters for (int i =
-		 * 1; i < iciPotential.getNumVariables(); ++i) { Variable parentVariable
-		 * = iciPotential.getVariables().get(i); Element potentialChildElement =
-		 * new Element( XMLTags.POTENTIAL.toString());
-		 * potentialChildElement.setAttribute("type", "Table"); Element
-		 * variablesElement = new Element( XMLTags.VARIABLES.toString());
-		 * Element conditionedVariableElement = new Element(
-		 * XMLTags.VARIABLE.toString());
-		 * conditionedVariableElement.setAttribute("name",
-		 * conditionedVariable.getName()); Element parentVariableElement = new
-		 * Element( XMLTags.VARIABLE.toString());
-		 * parentVariableElement.setAttribute("name", parentVariable.getName());
-		 * variablesElement.addContent(conditionedVariableElement);
-		 * variablesElement.addContent(parentVariableElement); Element
-		 * parameterValuesElement = new Element( XMLTags.VALUES.toString());
-		 * parameterValuesElement.setText(getString(iciPotential
-		 * .getNoisyParameters(parentVariable)));
-		 * potentialChildElement.addContent(variablesElement);
-		 * potentialChildElement.addContent(parameterValuesElement);
-		 * subpotentialsElement.addContent(potentialChildElement); } // Leaky
-		 * parameters Element potentialChildElement = new Element(
-		 * XMLTags.POTENTIAL.toString());
-		 * potentialChildElement.setAttribute("type", "Table"); Element
-		 * variablesElement = new Element(XMLTags.VARIABLES.toString()); Element
-		 * conditionedVariableElement = new Element(
-		 * XMLTags.VARIABLE.toString());
-		 * conditionedVariableElement.setAttribute("name",
-		 * conditionedVariable.getName());
-		 * variablesElement.addContent(conditionedVariableElement); Element
-		 * parameterValuesElement = new Element( XMLTags.VALUES.toString());
-		 * parameterValuesElement.setText(getString(iciPotential
-		 * .getLeakyParameters()));
-		 * potentialChildElement.addContent(variablesElement);
-		 * potentialChildElement.addContent(parameterValuesElement);
-		 * subpotentialsElement.addContent(potentialChildElement);
-		 * potentialElement.addContent(subpotentialsElement); break; }
-		 */
 		potentialsElement.addContent(potentialElement);
 	}
 
-	/**
-	 * 
-	 * @param potential
-	 * @param potentialElement
-	 */
-	protected void getPotentialLabel(Potential potential,
-			Element potentialElement, ProbNet probNet) {
-
-		switch (getPotentialRole(probNet, potential)) {
-		case UTILITY:
-			Variable utilityVariable = potential.getUtilityVariable();
-			// it could be null in Branches potentials
-			if (utilityVariable != null) {
-				Element utilityElement = new Element(
-						XMLTags.UTILITY_VARIABLE.toString());
-				utilityElement.setAttribute(XMLAttributes.NAME.toString(),
-						utilityVariable.getName());
-				if (utilityVariable.getTimeSlice() >= 0) {
-					utilityElement.setAttribute(
-							XMLAttributes.TIMESLICE.toString(),
-							String.valueOf(utilityVariable.getTimeSlice()));
-				}
-				potentialElement.addContent(utilityElement);
-			}
+    /**
+     * @param potential
+     * @param potentialElement
+     */
+    protected void getPotentialLabel (Potential potential, Element potentialElement, ProbNet probNet)
+    {
+        switch (getPotentialRole (probNet, potential))
+        {
+            case UTILITY :
+                Variable utilityVariable = potential.getUtilityVariable ();
+                // it could be null in Branches potentials
+                if (utilityVariable != null)
+                {
+                    Element utilityElement = new Element (XMLTags.UTILITY_VARIABLE.toString ());
+                    utilityElement.setAttribute (XMLAttributes.NAME.toString (),
+                                                 utilityVariable.getName ());
+                    if (utilityVariable.getTimeSlice () >= 0)
+                    {
+                        utilityElement.setAttribute (XMLAttributes.TIMESLICE.toString (),
+                                                     String.valueOf (utilityVariable.getTimeSlice ()));
+                    }
+                    potentialElement.addContent (utilityElement);
+                }
             default :
                 // Ignore
                 break;
-		}
-		Element valuesElement = null;
-		switch (getPotentialType(potential)) {
-		case TABLE:
-			valuesElement = new Element(XMLTags.VALUES.toString())
-					.setText(getString(((TablePotential) potential).values));
-		case SAME_AS_PREVIOUS:
-		case CYCLE_LENGTH_SHIFT:
-		case PRODUCT:
-		case SUM:
-		case UNIFORM:
-			// common code for table and uniform, there is no break in table
-			List<Variable> potentialVariables = potential.getVariables();
-			if (potentialVariables.size() != 0) {
-				setXMLVariables(potentialVariables, potentialElement);
-			}
-			if (valuesElement != null) {
-				// Write table values to the XML file
-				potentialElement.addContent(valuesElement);
-			}
-			if (potential.getPotentialType() == PotentialType.TABLE) {
-				if (((TablePotential) potential).getUncertainTable() != null) {
-					Element uncertainValuesElement = getUncertainValuesElement(potential);
-					potentialElement.addContent(uncertainValuesElement);
-				}
-			}
-			break;
-		case TREE_ADD:
-			TreeADDPotential treePotential = (TreeADDPotential) potential;
-			// Get the root node of the TreeADD
-			Variable topVariable = treePotential.getTopVariable();
-			// union of intervals must cover the whole range of the
-			// numeric variable
-			setXMLVariables(treePotential.getVariables(), potentialElement);
-			// Write the variable of the root node as the top variable of
-			// the
-			// potential
-			Element topVarElement = new Element(XMLTags.TOP_VARIABLE.toString());
-			topVarElement.setAttribute(XMLAttributes.NAME.toString(),
-					topVariable.getName());
-			potentialElement.addContent(topVarElement);
-			// Branches of the topVariable
-			Element branchesElement = new Element(XMLTags.BRANCHES.toString());
-			for (TreeADDBranch branch : treePotential.getBranches()) {
-				// Recursive writing of every branch in the treeADD
-				// structure
-				branchesElement.addContent(getBranchElement(branch,
-						topVariable, probNet));
-			}
-			// Write var names of the table potential to the XML file
-			potentialElement.addContent(branchesElement);
-			break;
-		case ICIMODEL:
-			ICIPotential iciPotential = (ICIPotential) potential;
-			// Model Element
-			Element modelElement = new Element(XMLTags.MODEL.toString());
-			modelElement.setText(iciPotential.getClass()
-					.getAnnotation(RelationPotentialType.class).name());
-			potentialElement.addContent(modelElement);
-			// Variables element
-			Element varsElement = new Element(XMLTags.VARIABLES.toString());
-			for (Variable variable : iciPotential.getVariables()) {
-				Element variableElement = new Element(
-						XMLTags.VARIABLE.toString());
-				variableElement.setAttribute("name", variable.getName());
-				varsElement.addContent(variableElement);
-			}
-			potentialElement.addContent(varsElement);
-			// Subpotentials element
-			Element subpotentialsElement = new Element(
-					XMLTags.SUBPOTENTIALS.toString());
-			Variable conditionedVariable = iciPotential.getVariables().get(0);
-			// Noisy parameters
-			for (int i = 1; i < iciPotential.getNumVariables(); ++i) {
-				Variable parentVariable = iciPotential.getVariables().get(i);
-				Element potentialChildElement = new Element(
-						XMLTags.POTENTIAL.toString());
-				potentialChildElement.setAttribute("type", "Table");
-				Element variablesElement = new Element(
-						XMLTags.VARIABLES.toString());
-				Element conditionedVariableElement = new Element(
-						XMLTags.VARIABLE.toString());
-				conditionedVariableElement.setAttribute("name",
-						conditionedVariable.getName());
-				Element parentVariableElement = new Element(
-						XMLTags.VARIABLE.toString());
-				parentVariableElement.setAttribute("name",
-						parentVariable.getName());
-				variablesElement.addContent(conditionedVariableElement);
-				variablesElement.addContent(parentVariableElement);
-				Element parameterValuesElement = new Element(
-						XMLTags.VALUES.toString());
-				parameterValuesElement.setText(getString(iciPotential
-						.getNoisyParameters(parentVariable)));
-				potentialChildElement.addContent(variablesElement);
-				potentialChildElement.addContent(parameterValuesElement);
-				subpotentialsElement.addContent(potentialChildElement);
-			}
-			// Leaky parameters
-			Element potentialChildElement = new Element(
-					XMLTags.POTENTIAL.toString());
-			potentialChildElement.setAttribute("type", "Table");
-			Element variablesElement = new Element(XMLTags.VARIABLES.toString());
-			Element conditionedVariableElement = new Element(
-					XMLTags.VARIABLE.toString());
-			conditionedVariableElement.setAttribute("name",
-					conditionedVariable.getName());
-			variablesElement.addContent(conditionedVariableElement);
-			Element parameterValuesElement = new Element(
-					XMLTags.VALUES.toString());
-			parameterValuesElement.setText(getString(iciPotential
-					.getLeakyParameters()));
-			potentialChildElement.addContent(variablesElement);
-			potentialChildElement.addContent(parameterValuesElement);
-			subpotentialsElement.addContent(potentialChildElement);
-			potentialElement.addContent(subpotentialsElement);
-			break;
+        }
+        Element valuesElement = null;
+        switch (getPotentialType (potential))
+        {
+            case TABLE :
+                valuesElement = new Element (XMLTags.VALUES.toString ()).setText (getString (((TablePotential) potential).values));
+            case SAME_AS_PREVIOUS :
+            case CYCLE_LENGTH_SHIFT :
+            case PRODUCT :
+            case SUM :
+            case UNIFORM :
+                // common code for table and uniform, there is no break in table
+                List<Variable> potentialVariables = potential.getVariables ();
+                if (potentialVariables.size () != 0)
+                {
+                    setXMLVariables (potentialVariables, potentialElement);
+                }
+                if (valuesElement != null)
+                {
+                    // Write table values to the XML file
+                    potentialElement.addContent (valuesElement);
+                }
+                if (potential.getPotentialType () == PotentialType.TABLE)
+                {
+                    if (((TablePotential) potential).getUncertainTable () != null)
+                    {
+                        Element uncertainValuesElement = getUncertainValuesElement (potential);
+                        potentialElement.addContent (uncertainValuesElement);
+                    }
+                }
+                break;
+            case TREE_ADD :
+                TreeADDPotential treePotential = (TreeADDPotential) potential;
+                // Get the root node of the TreeADD
+                Variable topVariable = treePotential.getTopVariable ();
+                // union of intervals must cover the whole range of the
+                // numeric variable
+                setXMLVariables (treePotential.getVariables (), potentialElement);
+                // Write the variable of the root node as the top variable of
+                // the
+                // potential
+                Element topVarElement = new Element (XMLTags.TOP_VARIABLE.toString ());
+                topVarElement.setAttribute (XMLAttributes.NAME.toString (), topVariable.getName ());
+                potentialElement.addContent (topVarElement);
+                // Branches of the topVariable
+                Element branchesElement = new Element (XMLTags.BRANCHES.toString ());
+                for (TreeADDBranch branch : treePotential.getBranches ())
+                {
+                    // Recursive writing of every branch in the treeADD
+                    // structure
+                    branchesElement.addContent (getBranchElement (branch, topVariable, probNet));
+                }
+                // Write var names of the table potential to the XML file
+                potentialElement.addContent (branchesElement);
+                break;
+            case ICIMODEL :
+                ICIPotential iciPotential = (ICIPotential) potential;
+                // Model Element
+                Element modelElement = new Element (XMLTags.MODEL.toString ());
+                modelElement.setText (iciPotential.getClass ().getAnnotation (RelationPotentialType.class).name ());
+                potentialElement.addContent (modelElement);
+                // Variables element
+                Element varsElement = new Element (XMLTags.VARIABLES.toString ());
+                for (Variable variable : iciPotential.getVariables ())
+                {
+                    Element variableElement = new Element (XMLTags.VARIABLE.toString ());
+                    variableElement.setAttribute ("name", variable.getName ());
+                    varsElement.addContent (variableElement);
+                }
+                potentialElement.addContent (varsElement);
+                // Subpotentials element
+                Element subpotentialsElement = new Element (XMLTags.SUBPOTENTIALS.toString ());
+                Variable conditionedVariable = iciPotential.getVariables ().get (0);
+                // Noisy parameters
+                for (int i = 1; i < iciPotential.getNumVariables (); ++i)
+                {
+                    Variable parentVariable = iciPotential.getVariables ().get (i);
+                    Element potentialChildElement = new Element (XMLTags.POTENTIAL.toString ());
+                    potentialChildElement.setAttribute ("type", "Table");
+                    Element variablesElement = new Element (XMLTags.VARIABLES.toString ());
+                    Element conditionedVariableElement = new Element (XMLTags.VARIABLE.toString ());
+                    conditionedVariableElement.setAttribute ("name", conditionedVariable.getName ());
+                    Element parentVariableElement = new Element (XMLTags.VARIABLE.toString ());
+                    parentVariableElement.setAttribute ("name", parentVariable.getName ());
+                    variablesElement.addContent (conditionedVariableElement);
+                    variablesElement.addContent (parentVariableElement);
+                    Element parameterValuesElement = new Element (XMLTags.VALUES.toString ());
+                    parameterValuesElement.setText (getString (iciPotential.getNoisyParameters (parentVariable)));
+                    potentialChildElement.addContent (variablesElement);
+                    potentialChildElement.addContent (parameterValuesElement);
+                    subpotentialsElement.addContent (potentialChildElement);
+                }
+                // Leaky parameters
+                Element potentialChildElement = new Element (XMLTags.POTENTIAL.toString ());
+                potentialChildElement.setAttribute ("type", "Table");
+                Element variablesElement = new Element (XMLTags.VARIABLES.toString ());
+                Element conditionedVariableElement = new Element (XMLTags.VARIABLE.toString ());
+                conditionedVariableElement.setAttribute ("name", conditionedVariable.getName ());
+                variablesElement.addContent (conditionedVariableElement);
+                Element parameterValuesElement = new Element (XMLTags.VALUES.toString ());
+                parameterValuesElement.setText (getString (iciPotential.getLeakyParameters ()));
+                potentialChildElement.addContent (variablesElement);
+                potentialChildElement.addContent (parameterValuesElement);
+                subpotentialsElement.addContent (potentialChildElement);
+                potentialElement.addContent (subpotentialsElement);
+                break;
+            case WEIBULL:
+                WeibullPotential weibullPotential = (WeibullPotential)potential;
+                if (potential.getVariables ().size () != 0)
+                {
+                    setXMLVariables (potential.getVariables (), potentialElement);
+                }                
+                Element constantElement =  new Element (XMLTags.CONSTANT.toString ());
+                constantElement.setAttribute ("value", weibullPotential.getConstant () + "");
+                potentialElement.addContent (constantElement);
+                Element coefficientsElement =  new Element (XMLTags.COEFFICIENTS.toString ());
+                StringBuilder sb = new StringBuilder ();
+                for(double coefficient : weibullPotential.getCoefficients ())
+                {
+                    sb.append (coefficient + " ");
+                }
+                sb.deleteCharAt (sb.length ()-1);
+                coefficientsElement.setText (sb.toString ());
+                potentialElement.addContent (coefficientsElement);
+                break;
             default :
                 break;
-		}
-	}
+        }
+    }
 
 	protected void getSubtreePotentialLabel(Potential potential,
 			Element potentialElement, ProbNet probNet) {
@@ -1066,12 +950,12 @@ public class PGMXWriter implements ProbNetWriter {
 			if (!(branches.get(0).getMinThreshold().getLimit() == minDomainLimit && branches
 					.get(0).getMinThreshold().belongsToLeft() == minBelongsToLeftDomain)) {
 				throw new RuntimeException(
-						"Minimum limit of top variable domain doesn�t match with first minimun limit of first branch");
+						"Minimum limit of top variable domain doesn't match with first minimun limit of first branch");
 			} else if (!(branches.get(branches.size() - 1).getMaxThreshold()
 					.getLimit() == maxDomainLimit && branches
 					.get(branches.size() - 1).getMaxThreshold().belongsToLeft() == maxBelongsToLeftDomain)) {
 				throw new RuntimeException(
-						"Maximum limit of top variable domain doesn�t match with first maximun limit of last branch");
+						"Maximum limit of top variable domain doesn't match with first maximun limit of last branch");
 			}
 			// Checkeing branch limits
 			for (int i = 1; i < branches.size(); i++) {
@@ -1144,31 +1028,30 @@ public class PGMXWriter implements ProbNetWriter {
 		return elem;
 	}
 
-	/**
-	 * 
-	 * @param potentialVariables
-	 * @param targetElement
-	 */
-	protected void setXMLVariables(List<Variable> potentialVariables,
-			Element targetElement) {
-		if (potentialVariables.size() > 0) {
-			Element variablesElement = new Element(XMLTags.VARIABLES.toString());
-			for (Variable variable : potentialVariables) {
-				Element variableElement = new Element(
-						XMLTags.VARIABLE.toString());
-				variableElement.setAttribute(XMLAttributes.NAME.toString(),
-						variable.getName());
-				if (variable.getTimeSlice() >= 0) {
-					variableElement.setAttribute(
-							XMLAttributes.TIMESLICE.toString(),
-							String.valueOf(variable.getTimeSlice()));
-				}
-				variablesElement.addContent(variableElement);
-			}
-			// Write var names of the table potential to the XML file
-			targetElement.addContent(variablesElement);
-		}
-	}
+    /**
+     * @param potentialVariables
+     * @param targetElement
+     */
+    protected void setXMLVariables (List<Variable> potentialVariables, Element targetElement)
+    {
+        if (potentialVariables.size () > 0)
+        {
+            Element variablesElement = new Element (XMLTags.VARIABLES.toString ());
+            for (Variable variable : potentialVariables)
+            {
+                Element variableElement = new Element (XMLTags.VARIABLE.toString ());
+                variableElement.setAttribute (XMLAttributes.NAME.toString (), variable.getName ());
+                if (variable.getTimeSlice () >= 0)
+                {
+                    variableElement.setAttribute (XMLAttributes.TIMESLICE.toString (),
+                                                  String.valueOf (variable.getTimeSlice ()));
+                }
+                variablesElement.addContent (variableElement);
+            }
+            // Write var names of the table potential to the XML file
+            targetElement.addContent (variablesElement);
+        }
+    }
 
 	/**
 	 * Writes recursively the structure of the subtree pointed by
