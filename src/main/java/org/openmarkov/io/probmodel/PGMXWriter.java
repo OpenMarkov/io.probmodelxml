@@ -912,6 +912,9 @@ public class PGMXWriter implements ProbNetWriter {
                 Element constantElement =  new Element (XMLTags.CONSTANT.toString ());
                 constantElement.setAttribute ("value", weibullPotential.getConstant () + "");
                 potentialElement.addContent (constantElement);
+                Element relativeRiskElement =  new Element ("RelativeRisk");
+                relativeRiskElement.setAttribute ("value", weibullPotential.getRelativeRisk () + "");
+                potentialElement.addContent (relativeRiskElement);
                 Element coefficientsElement =  new Element (XMLTags.COEFFICIENTS.toString ());
                 StringBuilder sb = new StringBuilder ();
                 for(double coefficient : weibullPotential.getCoefficients ())

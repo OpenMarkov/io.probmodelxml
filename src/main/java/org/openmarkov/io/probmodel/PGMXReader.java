@@ -1972,6 +1972,8 @@ public class PGMXReader
         WeibullPotential potential = new WeibullPotential (variables, xmlRole);
         Element xmlConstant = xmlPotential.getChild (XMLTags.CONSTANT.toString ());
         double constant = Double.parseDouble (xmlConstant.getAttributeValue ("value"));
+        Element xmlRelativeRisk = xmlPotential.getChild ("RelativeRisk");
+        double relativeRisk = Double.parseDouble (xmlRelativeRisk.getAttributeValue ("value"));
         List<Double> coefficients = new ArrayList<> ();
         Element xmlCoefficients = xmlPotential.getChild (XMLTags.COEFFICIENTS.toString ());
         String[] coefficientValues = xmlCoefficients.getText ().split (" ");
@@ -1979,6 +1981,7 @@ public class PGMXReader
         {
             coefficients.add (Double.parseDouble (coefficient));
         }
+        potential.setRelativeRisk(relativeRisk);
         potential.setConstant (constant);
         potential.setCoefficients (coefficients);
 		return potential;
