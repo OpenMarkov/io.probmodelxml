@@ -912,6 +912,9 @@ public class PGMXWriter implements ProbNetWriter {
                 Element constantElement =  new Element (XMLTags.CONSTANT.toString ());
                 constantElement.setAttribute ("value", weibullPotential.getConstant () + "");
                 potentialElement.addContent (constantElement);
+                Element gammaElement =  new Element ("Gamma");
+                gammaElement.setAttribute ("value", weibullPotential.getGamma() + "");
+                potentialElement.addContent (gammaElement);
                 Element relativeRiskElement =  new Element ("RelativeRisk");
                 relativeRiskElement.setAttribute ("value", weibullPotential.getRelativeRisk () + "");
                 potentialElement.addContent (relativeRiskElement);
