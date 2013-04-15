@@ -1380,7 +1380,7 @@ public class PGMXReader
                 Element xmlRootUncertainValues = xmlPotential.getChild (XMLTags.UNCERTAIN_VALUES.toString ());
                 if (xmlRootUncertainValues != null)
                 {
-                    tablePotential.setUncertainTable (getUncertainValues (xmlRootUncertainValues));
+                    tablePotential.setUncertaintyTable (getUncertainValues (xmlRootUncertainValues));
                 }
                 break;
             case JOINT_PROBABILITY :
@@ -1454,7 +1454,7 @@ public class PGMXReader
                 Element xmlRootUncertainValues = xmlPotential.getChild (XMLTags.UNCERTAIN_VALUES.toString ());
                 if (xmlRootUncertainValues != null)
                 {
-                    tablePotential.setUncertainTable (getUncertainValues (xmlRootUncertainValues));
+                    tablePotential.setUncertaintyTable (getUncertainValues (xmlRootUncertainValues));
                 }
                 break;
             case JOINT_PROBABILITY :

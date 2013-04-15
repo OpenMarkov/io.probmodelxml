@@ -821,7 +821,7 @@ public class PGMXWriter implements ProbNetWriter {
                 }
                 if (potential.getPotentialType () == PotentialType.TABLE)
                 {
-                    if (((TablePotential) potential).getUncertainTable () != null)
+                    if (((TablePotential) potential).getUncertaintyTable () != null)
                     {
                         Element uncertainValuesElement = getUncertainValuesElement (potential);
                         potentialElement.addContent (uncertainValuesElement);
@@ -1002,7 +1002,7 @@ public class PGMXWriter implements ProbNetWriter {
 		Element uncertainValuesElement = new Element(
 				XMLTags.UNCERTAIN_VALUES.toString());
 		UncertainValue[] table = ((TablePotential) potential)
-				.getUncertainTable();
+				.getUncertaintyTable();
 		int size = table.length;
 		for (int i = 0; i < size; i++) {
 			UncertainValue auxValue = table[i];
