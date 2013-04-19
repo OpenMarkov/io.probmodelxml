@@ -45,7 +45,7 @@ import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
-import org.openmarkov.core.model.network.modelUncertainty.TypeProbDensityFunction;
+import org.openmarkov.core.model.network.modelUncertainty.ProbDensityFunctionType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -1503,7 +1503,7 @@ public class PGMXReader
         {
             String namePDF = xmlUncertainValue.getAttributeValue (XMLAttributes.NAME.toString ());
             String arguments = xmlUncertainValue.getTextNormalize ();
-            auxUncertainValue = new UncertainValue (TypeProbDensityFunction.valueEnumOf (typePDF),
+            auxUncertainValue = new UncertainValue (ProbDensityFunctionType.valueEnumOf (typePDF),
                                                     arguments, namePDF);
             // auxUncertainValue.splitArgumentsInListOfDouble();
         }
