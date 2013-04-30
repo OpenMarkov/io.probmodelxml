@@ -424,11 +424,11 @@ public class PGMXWriter implements ProbNetWriter {
 	protected void getVariable(Element variablesElement, Element variableElement,
 			ProbNode probNode) {
 		String baseName = probNode.getVariable().getBaseName();
+        variableElement.setAttribute(XMLAttributes.NAME.toString(), baseName);
 		if (probNode.getVariable().getTimeSlice() >= 0) {
 			variableElement.setAttribute(XMLAttributes.TIMESLICE.toString(),
 					String.valueOf(probNode.getVariable().getTimeSlice()));
 		}
-		variableElement.setAttribute(XMLAttributes.NAME.toString(), baseName);
 		variableElement.setAttribute(XMLAttributes.TYPE.toString(), probNode
 				.getVariable().getVariableType().toString());
 		variableElement.setAttribute(XMLAttributes.ROLE.toString(), probNode
@@ -585,10 +585,9 @@ public class PGMXWriter implements ProbNetWriter {
 		if (probNet.getGraph().getLinks().size() > 0) {
 			for (Link link : probNet.getGraph().getLinks()) {
 				Element linkElement = new Element(XMLTags.LINK.toString());
-				Element variableElement1 = new Element(
-						XMLTags.VARIABLE.toString());
-				variableElement1.setAttribute(XMLAttributes.NAME.toString(),
-						((ProbNode) link.getNode1().getObject()).getName());
+				Element variableElement1 = new Element(XMLTags.VARIABLE.toString());
+				Variable variable1 = ((ProbNode) link.getNode1().getObject()).getVariable();
+				variableElement1.setAttribute(XMLAttributes.NAME.toString(), variable1.getBaseName());
 				if (((ProbNode) link.getNode1().getObject()).getVariable()
 						.getTimeSlice() >= 0) {
 					variableElement1.setAttribute(XMLAttributes.TIMESLICE
@@ -598,8 +597,8 @@ public class PGMXWriter implements ProbNetWriter {
 				}
 				Element variableElement2 = new Element(
 						XMLTags.VARIABLE.toString());
-				variableElement2.setAttribute(XMLAttributes.NAME.toString(),
-						((ProbNode) link.getNode2().getObject()).getName());
+                Variable variable2 = ((ProbNode) link.getNode2().getObject()).getVariable();
+				variableElement2.setAttribute(XMLAttributes.NAME.toString(), variable2.getBaseName());
 				if (((ProbNode) link.getNode2().getObject()).getVariable()
 						.getTimeSlice() >= 0) {
 					variableElement2.setAttribute(XMLAttributes.TIMESLICE
@@ -786,7 +785,7 @@ public class PGMXWriter implements ProbNetWriter {
                 {
                     Element utilityElement = new Element (XMLTags.UTILITY_VARIABLE.toString ());
                     utilityElement.setAttribute (XMLAttributes.NAME.toString (),
-                                                 utilityVariable.getName ());
+                                                 utilityVariable.getBaseName ());
                     if (utilityVariable.getTimeSlice () >= 0)
                     {
                         utilityElement.setAttribute (XMLAttributes.TIMESLICE.toString (),
@@ -839,7 +838,12 @@ public class PGMXWriter implements ProbNetWriter {
                 // the
                 // potential
                 Element topVarElement = new Element (XMLTags.TOP_VARIABLE.toString ());
-                topVarElement.setAttribute (XMLAttributes.NAME.toString (), topVariable.getName ());
+                topVarElement.setAttribute (XMLAttributes.NAME.toString (), topVariable.getBaseName ());
+                if(topVariable.isTemporal())
+                {
+                    topVarElement.setAttribute(XMLAttributes.TIMESLICE.toString (),
+                            String.valueOf (topVariable.getTimeSlice ()));
+                }
                 potentialElement.addContent (topVarElement);
                 // Branches of the topVariable
                 Element branchesElement = new Element (XMLTags.BRANCHES.toString ());
@@ -1046,7 +1050,7 @@ public class PGMXWriter implements ProbNetWriter {
             for (Variable variable : potentialVariables)
             {
                 Element variableElement = new Element (XMLTags.VARIABLE.toString ());
-                variableElement.setAttribute (XMLAttributes.NAME.toString (), variable.getName ());
+                variableElement.setAttribute (XMLAttributes.NAME.toString (), variable.getBaseName ());
                 if (variable.getTimeSlice () >= 0)
                 {
                     variableElement.setAttribute (XMLAttributes.TIMESLICE.toString (),
