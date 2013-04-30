@@ -423,12 +423,7 @@ public class PGMXWriter implements ProbNetWriter {
 	 */
 	protected void getVariable(Element variablesElement, Element variableElement,
 			ProbNode probNode) {
-		String baseName = probNode.getVariable().getBaseName();
-        variableElement.setAttribute(XMLAttributes.NAME.toString(), baseName);
-		if (probNode.getVariable().getTimeSlice() >= 0) {
-			variableElement.setAttribute(XMLAttributes.TIMESLICE.toString(),
-					String.valueOf(probNode.getVariable().getTimeSlice()));
-		}
+		writeVariableName(probNode.getVariable(), variableElement);
 		variableElement.setAttribute(XMLAttributes.TYPE.toString(), probNode
 				.getVariable().getVariableType().toString());
 		variableElement.setAttribute(XMLAttributes.ROLE.toString(), probNode
@@ -587,25 +582,10 @@ public class PGMXWriter implements ProbNetWriter {
 				Element linkElement = new Element(XMLTags.LINK.toString());
 				Element variableElement1 = new Element(XMLTags.VARIABLE.toString());
 				Variable variable1 = ((ProbNode) link.getNode1().getObject()).getVariable();
-				variableElement1.setAttribute(XMLAttributes.NAME.toString(), variable1.getBaseName());
-				if (((ProbNode) link.getNode1().getObject()).getVariable()
-						.getTimeSlice() >= 0) {
-					variableElement1.setAttribute(XMLAttributes.TIMESLICE
-							.toString(), String.valueOf(((ProbNode) link
-							.getNode1().getObject()).getVariable()
-							.getTimeSlice()));
-				}
-				Element variableElement2 = new Element(
-						XMLTags.VARIABLE.toString());
+				writeVariableName(variable1, variableElement1);
+				Element variableElement2 = new Element(XMLTags.VARIABLE.toString());
                 Variable variable2 = ((ProbNode) link.getNode2().getObject()).getVariable();
-				variableElement2.setAttribute(XMLAttributes.NAME.toString(), variable2.getBaseName());
-				if (((ProbNode) link.getNode2().getObject()).getVariable()
-						.getTimeSlice() >= 0) {
-					variableElement2.setAttribute(XMLAttributes.TIMESLICE
-							.toString(), String.valueOf(((ProbNode) link
-							.getNode2().getObject()).getVariable()
-							.getTimeSlice()));
-				}
+                writeVariableName(variable2, variableElement2);
 				linkElement.addContent(variableElement1);
 				linkElement.addContent(variableElement2);
 				/*
@@ -784,13 +764,7 @@ public class PGMXWriter implements ProbNetWriter {
                 if (utilityVariable != null)
                 {
                     Element utilityElement = new Element (XMLTags.UTILITY_VARIABLE.toString ());
-                    utilityElement.setAttribute (XMLAttributes.NAME.toString (),
-                                                 utilityVariable.getBaseName ());
-                    if (utilityVariable.getTimeSlice () >= 0)
-                    {
-                        utilityElement.setAttribute (XMLAttributes.TIMESLICE.toString (),
-                                                     String.valueOf (utilityVariable.getTimeSlice ()));
-                    }
+                    writeVariableName(utilityVariable, utilityElement);
                     potentialElement.addContent (utilityElement);
                 }
             default :
@@ -838,12 +812,7 @@ public class PGMXWriter implements ProbNetWriter {
                 // the
                 // potential
                 Element topVarElement = new Element (XMLTags.TOP_VARIABLE.toString ());
-                topVarElement.setAttribute (XMLAttributes.NAME.toString (), topVariable.getBaseName ());
-                if(topVariable.isTemporal())
-                {
-                    topVarElement.setAttribute(XMLAttributes.TIMESLICE.toString (),
-                            String.valueOf (topVariable.getTimeSlice ()));
-                }
+                writeVariableName(topVariable, topVarElement);
                 potentialElement.addContent (topVarElement);
                 // Branches of the topVariable
                 Element branchesElement = new Element (XMLTags.BRANCHES.toString ());
@@ -981,8 +950,7 @@ public class PGMXWriter implements ProbNetWriter {
 		// the
 		// potential
 		Element topVarElement = new Element(XMLTags.TOP_VARIABLE.toString());
-		topVarElement.setAttribute(XMLAttributes.NAME.toString(),
-				topVariable.getName());
+		writeVariableName(topVariable, topVarElement);
 		potentialElement.addContent(topVarElement);
 		// Branches of the topVariable
 		Element branchesElement = new Element(XMLTags.BRANCHES.toString());
@@ -1050,17 +1018,22 @@ public class PGMXWriter implements ProbNetWriter {
             for (Variable variable : potentialVariables)
             {
                 Element variableElement = new Element (XMLTags.VARIABLE.toString ());
-                variableElement.setAttribute (XMLAttributes.NAME.toString (), variable.getBaseName ());
-                if (variable.getTimeSlice () >= 0)
-                {
-                    variableElement.setAttribute (XMLAttributes.TIMESLICE.toString (),
-                                                  String.valueOf (variable.getTimeSlice ()));
-                }
+                writeVariableName(variable, variableElement);
                 variablesElement.addContent (variableElement);
             }
             // Write var names of the table potential to the XML file
             targetElement.addContent (variablesElement);
         }
+    }
+    
+    protected void writeVariableName(Variable variable, Element xmlElement)
+    {
+        xmlElement.setAttribute (XMLAttributes.NAME.toString (), variable.getBaseName ());
+        if (variable.getTimeSlice () >= 0)
+        {
+            xmlElement.setAttribute (XMLAttributes.TIMESLICE.toString (),
+                                          String.valueOf (variable.getTimeSlice ()));
+        } 
     }
 
 	/**
