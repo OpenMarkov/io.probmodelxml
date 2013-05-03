@@ -1,7 +1,5 @@
 package org.openmarkov.io.probmodel;
 
-import static org.junit.Assert.*;
-
 import java.io.File;
 import java.net.URL;
 
