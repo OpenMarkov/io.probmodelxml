@@ -1318,7 +1318,7 @@ public class PGMXReader implements ProbNetReader {
             // afecta a la siguiente línea
             try {
                 sameAsPrevious = new SameAsPrevious(probNet, variable, 1);
-            } catch (NodeNotFoundException e) {
+            } catch (ProbNodeNotFoundException e) {
                 throw new ParserException("XMLReader exception: "
                         + "the SameAsPrevious potential cannot be created to "
                         + variable.getName()
