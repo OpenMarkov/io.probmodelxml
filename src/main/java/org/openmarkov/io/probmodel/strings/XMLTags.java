@@ -22,7 +22,6 @@ public enum XMLTags implements Serializable {
 	COEFFICIENTS("Coefficients"),
 	COVARIANCE_MATRIX("CovarianceMatrix"),
 	COMMENT("Comment"),
-	CONSTANT("Constant"),
 	COORDINATES("Coordinates"),
 	COORDINATES_SHIFT("CoordinatesShift"),
 	CONSTRAINT("Constraint"),

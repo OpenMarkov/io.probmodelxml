@@ -863,20 +863,23 @@ public class PGMXWriter implements ProbNetWriter {
             break;
         case WEIBULL:
             WeibullPotential weibullPotential = (WeibullPotential) potential;
-            if (potential.getVariables().size() != 0) {
-                writePotentialVariables(potential.getVariables(), potentialElement);
-            }
-            Element constantElement = new Element(XMLTags.CONSTANT.toString());
-            constantElement.setAttribute("value", weibullPotential.getConstant() + "");
-            potentialElement.addContent(constantElement);
-            Element gammaElement = new Element("Gamma");
-            gammaElement.setAttribute("value", weibullPotential.getGamma() + "");
-            potentialElement.addContent(gammaElement);
             Element relativeRiskElement = new Element("RelativeRisk");
             relativeRiskElement.setAttribute("value", weibullPotential.getRelativeRisk() + "");
             potentialElement.addContent(relativeRiskElement);
+
+            Variable timeVariable = weibullPotential.getTimeVariable();
+            if(timeVariable != null)
+            {
+                Element timeVariableElement = new Element(XMLTags.TIME_VARIABLE.toString());
+                timeVariableElement.setAttribute(XMLAttributes.NAME.toString(), timeVariable.getBaseName() + "");
+                timeVariableElement.setAttribute(XMLAttributes.TIMESLICE.toString(), timeVariable.getTimeSlice() + "");
+                potentialElement.addContent(timeVariableElement);
+            }
+            
             Element coefficientsElement = new Element(XMLTags.COEFFICIENTS.toString());
             StringBuilder sb = new StringBuilder();
+            sb.append(weibullPotential.getShape() + " ");
+            sb.append(weibullPotential.getConstant() + " ");
             for (double coefficient : weibullPotential.getCoefficients()) {
                 sb.append(coefficient + " ");
             }

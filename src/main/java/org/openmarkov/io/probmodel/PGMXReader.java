@@ -1273,27 +1273,38 @@ public class PGMXReader implements ProbNetReader {
      * @param xmlRole
      * @param variables
      * @return
+     * @throws ParserException 
      */
     protected Potential getWeibullPotential(Element xmlPotential,
             ProbNet probNet,
             PotentialRole xmlRole,
-            List<Variable> variables) {
+            List<Variable> variables) throws ParserException {
         WeibullPotential potential = new WeibullPotential(variables, xmlRole);
-        Element xmlConstant = xmlPotential.getChild(XMLTags.CONSTANT.toString());
-        double constant = Double.parseDouble(xmlConstant.getAttributeValue("value"));
+        Element xmlTimeVariable = xmlPotential.getChild(XMLTags.TIME_VARIABLE.toString());
+        if(xmlTimeVariable != null)
+        {
+            String variableName = xmlTimeVariable.getAttributeValue(XMLAttributes.NAME.toString());
+            String timeSlice = xmlTimeVariable.getAttributeValue(XMLAttributes.TIMESLICE.toString());
+            try {
+                Variable timeVariable = probNet.getVariable(variableName, Integer.parseInt(timeSlice));
+                potential.setTimeVariable(timeVariable);
+            } catch (ProbNodeNotFoundException e) {
+                e.printStackTrace();
+                throw new ParserException(e.getMessage());
+            }
+        }
+
         Element xmlRelativeRisk = xmlPotential.getChild("RelativeRisk");
-        double relativeRisk = Double.parseDouble(xmlRelativeRisk.getAttributeValue("value"));
-        Element xmlGammaRisk = xmlPotential.getChild("Gamma");
-        double gamma = Double.parseDouble(xmlGammaRisk.getAttributeValue("value"));
+        double relativeRisk = Double.parseDouble(xmlRelativeRisk.getAttributeValue(XMLAttributes.VALUE.toString()));
         List<Double> coefficients = new ArrayList<>();
         Element xmlCoefficients = xmlPotential.getChild(XMLTags.COEFFICIENTS.toString());
         String[] coefficientValues = xmlCoefficients.getText().split(" ");
-        for (String coefficient : coefficientValues) {
-            coefficients.add(Double.parseDouble(coefficient));
+        for (int i=2; i < coefficientValues.length; ++i) {
+            coefficients.add(Double.parseDouble(coefficientValues[i]));
         }
-        potential.setGamma(gamma);
+        potential.setShape(Double.parseDouble(coefficientValues[0]));
+        potential.setConstant(Double.parseDouble(coefficientValues[1]));
         potential.setRelativeRisk(relativeRisk);
-        potential.setConstant(constant);
         potential.setCoefficients(coefficients);
         return potential;
     }
