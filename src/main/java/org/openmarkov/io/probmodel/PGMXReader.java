@@ -43,7 +43,8 @@ import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
-import org.openmarkov.core.model.network.modelUncertainty.ProbDensityFunctionType;
+import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
+import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -1092,12 +1093,17 @@ public class PGMXReader implements ProbNetReader {
 
     protected UncertainValue getUncertainValue(Element xmlUncertainValue) {
         UncertainValue auxUncertainValue = null;
-        String typePDF = xmlUncertainValue.getAttributeValue(XMLAttributes.DISTRIBUTION.toString());
-        if (typePDF != null) {
-            String namePDF = xmlUncertainValue.getAttributeValue(XMLAttributes.NAME.toString());
-            String arguments = xmlUncertainValue.getTextNormalize();
-            ProbDensityFunctionType probDensType = ProbDensityFunctionType.valueEnumOf(typePDF);
-            auxUncertainValue = new UncertainValue(probDensType, arguments, namePDF);
+        String functionName = xmlUncertainValue.getAttributeValue(XMLAttributes.DISTRIBUTION.toString());
+        if (functionName != null) {
+            String name = xmlUncertainValue.getAttributeValue(XMLAttributes.NAME.toString());
+            String[] arguments = xmlUncertainValue.getTextNormalize().split(" ");
+            double[] parameters = new double[arguments.length];
+            for(int i=0; i<parameters.length;++i)
+            {
+                parameters[i] = Double.parseDouble(arguments[i]);
+            }
+            ProbDensFunction function = ProbDensFunctionManager.getUniqueInstance().newInstance(functionName, parameters);
+            auxUncertainValue = new UncertainValue(function, name);
         }
         return auxUncertainValue;
     }

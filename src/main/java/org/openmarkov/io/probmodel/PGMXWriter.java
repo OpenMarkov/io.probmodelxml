@@ -35,6 +35,8 @@ import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
+import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
+import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -912,22 +914,22 @@ public class PGMXWriter implements ProbNetWriter {
 
     /**
      * 
-     * @param auxValue
+     * @param uncertainValue
      * @return
      */
-    protected Element getUncertainValueElement(UncertainValue auxValue) {
-        Element elem;
-        elem = new Element(XMLTags.VALUE.toString());
-        if (auxValue != null) {
-            String nameDist = auxValue.getProbDensityFunction().getType().toString();
-            elem.setAttribute(XMLAttributes.DISTRIBUTION.toString(), nameDist);
-            String nameParam = auxValue.getName();
+    protected Element getUncertainValueElement(UncertainValue uncertainValue) {
+        Element element = new Element(XMLTags.VALUE.toString());
+        if (uncertainValue != null) {
+            ProbDensFunction function = uncertainValue.getProbDensFunction();
+            String functionName = function.getClass().getAnnotation(ProbDensFunctionType.class).name();
+            element.setAttribute(XMLAttributes.DISTRIBUTION.toString(), functionName);
+            String nameParam = uncertainValue.getName();
             if (nameParam != null) {
-                elem.setAttribute(XMLAttributes.NAME.toString(), nameParam);
+                element.setAttribute(XMLAttributes.NAME.toString(), nameParam);
             }
-            elem.setText(getString(auxValue.getProbDensityFunction().getParameters()));
+            element.setText(getString(uncertainValue.getProbDensFunction().getParameters()));
         }
-        return elem;
+        return element;
     }
 
     /**
