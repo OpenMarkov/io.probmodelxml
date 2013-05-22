@@ -865,10 +865,6 @@ public class PGMXWriter implements ProbNetWriter {
             break;
         case WEIBULL:
             WeibullPotential weibullPotential = (WeibullPotential) potential;
-            Element relativeRiskElement = new Element("RelativeRisk");
-            relativeRiskElement.setAttribute("value", weibullPotential.getRelativeRisk() + "");
-            potentialElement.addContent(relativeRiskElement);
-
             Variable timeVariable = weibullPotential.getTimeVariable();
             if(timeVariable != null)
             {
@@ -888,6 +884,15 @@ public class PGMXWriter implements ProbNetWriter {
             sb.deleteCharAt(sb.length() - 1);
             coefficientsElement.setText(sb.toString());
             potentialElement.addContent(coefficientsElement);
+            
+            Element covarianceMatrixElement = new Element(XMLTags.COVARIANCE_MATRIX.toString());
+            StringBuilder covarianceMatrixValues = new StringBuilder();
+            for (double covariance : weibullPotential.getCovarianceMatrix()) {
+                covarianceMatrixValues.append(covariance + " ");
+            }
+            covarianceMatrixValues.deleteCharAt(covarianceMatrixValues.length() - 1);
+            covarianceMatrixElement.setText(covarianceMatrixValues.toString());
+            potentialElement.addContent(covarianceMatrixElement);
             break;
         default:
             break;
