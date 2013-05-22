@@ -1300,11 +1300,11 @@ public class PGMXReader implements ProbNetReader {
             }
         }
 
-        List<Double> coefficients = new ArrayList<>();
         Element xmlCoefficients = xmlPotential.getChild(XMLTags.COEFFICIENTS.toString());
         String[] coefficientValues = xmlCoefficients.getText().split(" ");
+        double[] coefficients = new double[coefficientValues.length- 2];
         for (int i=2; i < coefficientValues.length; ++i) {
-            coefficients.add(Double.parseDouble(coefficientValues[i]));
+            coefficients[i-2] = Double.parseDouble(coefficientValues[i]);
         }
         potential.setShape(Double.parseDouble(coefficientValues[0]));
         potential.setConstant(Double.parseDouble(coefficientValues[1]));
@@ -1312,10 +1312,10 @@ public class PGMXReader implements ProbNetReader {
         Element xmlCovarianceMatrix = xmlPotential.getChild(XMLTags.COVARIANCE_MATRIX.toString());
         if(xmlCovarianceMatrix != null)
         {
-            List<Double> covarianceMatrix = new ArrayList<>();
             String[] covarianceValues = xmlCovarianceMatrix.getText().split(" ");
+            double[] covarianceMatrix = new double[covarianceValues.length];
             for (int i=0; i < covarianceValues.length; ++i) {
-                covarianceMatrix.add(Double.parseDouble(covarianceValues[i]));
+                covarianceMatrix[i] = Double.parseDouble(covarianceValues[i]);
             }
             potential.setCovarianceMatrix(covarianceMatrix);
         }
