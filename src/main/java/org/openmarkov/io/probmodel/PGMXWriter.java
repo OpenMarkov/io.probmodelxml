@@ -876,8 +876,6 @@ public class PGMXWriter implements ProbNetWriter {
             
             Element coefficientsElement = new Element(XMLTags.COEFFICIENTS.toString());
             StringBuilder sb = new StringBuilder();
-            sb.append(weibullPotential.getShape() + " ");
-            sb.append(weibullPotential.getConstant() + " ");
             for (double coefficient : weibullPotential.getCoefficients()) {
                 sb.append(coefficient + " ");
             }
@@ -885,14 +883,17 @@ public class PGMXWriter implements ProbNetWriter {
             coefficientsElement.setText(sb.toString());
             potentialElement.addContent(coefficientsElement);
             
-            Element covarianceMatrixElement = new Element(XMLTags.COVARIANCE_MATRIX.toString());
-            StringBuilder covarianceMatrixValues = new StringBuilder();
-            for (double covariance : weibullPotential.getCovarianceMatrix()) {
-                covarianceMatrixValues.append(covariance + " ");
+            if(weibullPotential.getCovarianceMatrix() != null)
+            {
+                Element covarianceMatrixElement = new Element(XMLTags.COVARIANCE_MATRIX.toString());
+                StringBuilder covarianceMatrixValues = new StringBuilder();
+                for (double covariance : weibullPotential.getCovarianceMatrix()) {
+                    covarianceMatrixValues.append(covariance + " ");
+                }
+                covarianceMatrixValues.deleteCharAt(covarianceMatrixValues.length() - 1);
+                covarianceMatrixElement.setText(covarianceMatrixValues.toString());
+                potentialElement.addContent(covarianceMatrixElement);
             }
-            covarianceMatrixValues.deleteCharAt(covarianceMatrixValues.length() - 1);
-            covarianceMatrixElement.setText(covarianceMatrixValues.toString());
-            potentialElement.addContent(covarianceMatrixElement);
             break;
         default:
             break;

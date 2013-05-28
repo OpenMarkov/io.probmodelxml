@@ -1302,12 +1302,10 @@ public class PGMXReader implements ProbNetReader {
 
         Element xmlCoefficients = xmlPotential.getChild(XMLTags.COEFFICIENTS.toString());
         String[] coefficientValues = xmlCoefficients.getText().split(" ");
-        double[] coefficients = new double[coefficientValues.length- 2];
-        for (int i=2; i < coefficientValues.length; ++i) {
-            coefficients[i-2] = Double.parseDouble(coefficientValues[i]);
+        double[] coefficients = new double[coefficientValues.length];
+        for (int i=0; i < coefficientValues.length; ++i) {
+            coefficients[i] = Double.parseDouble(coefficientValues[i]);
         }
-        potential.setShape(Double.parseDouble(coefficientValues[0]));
-        potential.setConstant(Double.parseDouble(coefficientValues[1]));
         potential.setCoefficients(coefficients);
         Element xmlCovarianceMatrix = xmlPotential.getChild(XMLTags.COVARIANCE_MATRIX.toString());
         if(xmlCovarianceMatrix != null)
