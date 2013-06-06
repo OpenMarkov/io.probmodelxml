@@ -39,6 +39,7 @@ import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
+import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.PotentialType;
@@ -895,6 +896,20 @@ public class PGMXWriter implements ProbNetWriter {
                 potentialElement.addContent(covarianceMatrixElement);
             }
             break;
+        case DELTA:
+            DeltaPotential deltaPotential = (DeltaPotential)potential;
+            if(deltaPotential.getConditionedVariable().getVariableType() == VariableType.NUMERIC)
+            {
+                Element numericValueElement = new Element(XMLTags.NUMERIC_VALUE.toString());
+                numericValueElement.setText( String.valueOf(deltaPotential.getNumericValue()));
+                potentialElement.addContent(numericValueElement);
+            }else
+            {
+                Element stateElement = new Element(XMLTags.STATE.toString());
+                stateElement.setText(deltaPotential.getState().getName());
+                potentialElement.addContent(stateElement);
+            }
+            break;
         default:
             break;
         }
@@ -1200,6 +1215,8 @@ public class PGMXWriter implements ProbNetWriter {
             return PotentialType.PRODUCT;
         } else if (potentialClass == WeibullPotential.class) {
             return PotentialType.WEIBULL;
+        } else if (potentialClass == DeltaPotential.class) {
+            return PotentialType.DELTA;
         }
         // TODO To be extended with more potentials types
         return null;

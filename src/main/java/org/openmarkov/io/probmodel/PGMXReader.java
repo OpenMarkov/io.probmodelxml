@@ -47,6 +47,7 @@ import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
+import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.PotentialType;
@@ -1172,6 +1173,9 @@ public class PGMXReader implements ProbNetReader {
         case WEIBULL:
             potential = getWeibullPotential(xmlPotential, probNet, xmlRole, variables);
             break;
+        case DELTA:
+            potential = getDeltaPotential(xmlPotential, probNet, xmlRole, variables); 
+            break;
         default:
             throw new ParserException("XMLReader exception: Potential type "
                     + xmlType.toString()
@@ -1319,6 +1323,44 @@ public class PGMXReader implements ProbNetReader {
         }
         return potential;
     }
+    
+    /**
+     * 
+     * @param xmlPotential
+     * @param probNet
+     * @param role
+     * @param variables
+     * @return
+     * @throws ParserException 
+     */
+    private Potential getDeltaPotential(Element xmlPotential,
+            ProbNet probNet,
+            PotentialRole role,
+            List<Variable> variables) throws ParserException {
+        DeltaPotential deltaPotential = null; 
+                
+        Element xmlNumericValue = xmlPotential.getChild(XMLTags.NUMERIC_VALUE.toString());
+        Element xmlState = xmlPotential.getChild(XMLTags.STATE.toString());
+        Element xmlStateIndex = xmlPotential.getChild(XMLTags.STATE_INDEX.toString());
+        if(xmlNumericValue != null)
+        {
+            double value = Double.parseDouble(xmlNumericValue.getText());
+            deltaPotential = new DeltaPotential(variables, role, value);
+        }else if(xmlState != null)
+        {
+            State state = new State(xmlState.getText());
+            deltaPotential = new DeltaPotential(variables, role, state);
+        }else if(xmlStateIndex != null)
+        {
+            int stateIndex = Integer.parseInt(xmlStateIndex.getText());
+            State state = variables.get(0).getStates()[stateIndex];
+            deltaPotential = new DeltaPotential(variables, role, state);
+        }else
+        {
+            throw new ParserException("A delta potential has to specify either a State, a StateIndex or a NumericValue");
+        }
+        return deltaPotential;
+    }    
 
     protected Potential getSumPotential(Element xmlPotential,
             ProbNet probNet,
