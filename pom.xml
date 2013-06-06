@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.openmarkov</groupId>
   <artifactId>org.openmarkov.io.probmodelxml</artifactId>
-  <version>0.1.2</version>
+  <version>0.1.3-SNAPSHOT</version>
   <name>org.openmarkov.io.probmodelxml</name>
   <description>Read and write probabilistic models in XML</description>
   
@@ -59,7 +59,7 @@
   	<dependency>
   		<groupId>org.openmarkov</groupId>
   		<artifactId>org.openmarkov.core</artifactId>
-  		<version>0.1.2</version>
+  		<version>0.1.3-SNAPSHOT</version>
   	</dependency>
 	<dependency>
 		<groupId>commons-io</groupId>
