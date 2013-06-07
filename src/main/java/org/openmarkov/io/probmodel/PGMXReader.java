@@ -48,6 +48,7 @@ import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManage
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
+import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.PotentialType;
@@ -56,7 +57,7 @@ import org.openmarkov.core.model.network.potential.SameAsPrevious;
 import org.openmarkov.core.model.network.potential.SumPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
-import org.openmarkov.core.model.network.potential.WeibullPotential;
+import org.openmarkov.core.model.network.potential.WeibullHazardPotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
@@ -1173,6 +1174,9 @@ public class PGMXReader implements ProbNetReader {
         case WEIBULL:
             potential = getWeibullPotential(xmlPotential, probNet, xmlRole, variables);
             break;
+        case EXPONENTIAL:
+            potential = getExponentialPotential(xmlPotential, probNet, xmlRole, variables);
+            break;
         case DELTA:
             potential = getDeltaPotential(xmlPotential, probNet, xmlRole, variables); 
             break;
@@ -1289,7 +1293,7 @@ public class PGMXReader implements ProbNetReader {
             ProbNet probNet,
             PotentialRole xmlRole,
             List<Variable> variables) throws ParserException {
-        WeibullPotential potential = new WeibullPotential(variables, xmlRole);
+        WeibullHazardPotential potential = new WeibullHazardPotential(variables, xmlRole);
         Element xmlTimeVariable = xmlPotential.getChild(XMLTags.TIME_VARIABLE.toString());
         if(xmlTimeVariable != null)
         {
@@ -1305,23 +1309,48 @@ public class PGMXReader implements ProbNetReader {
         }
 
         Element xmlCoefficients = xmlPotential.getChild(XMLTags.COEFFICIENTS.toString());
+        potential.setCoefficients(getCoefficients(xmlCoefficients));
+        Element xmlCovarianceMatrix = xmlPotential.getChild(XMLTags.COVARIANCE_MATRIX.toString());
+        if(xmlCovarianceMatrix != null)
+        {
+            potential.setCovarianceMatrix(getCovarianceMatrix(xmlCovarianceMatrix));
+        }
+        return potential;
+    }
+    
+    private Potential getExponentialPotential(Element xmlPotential,
+            ProbNet probNet,
+            PotentialRole xmlRole,
+            List<Variable> variables) {
+        ExponentialHazardPotential potential = new ExponentialHazardPotential(variables, xmlRole);
+        Element xmlCoefficients = xmlPotential.getChild(XMLTags.COEFFICIENTS.toString());
+        potential.setCoefficients(getCoefficients(xmlCoefficients));
+        Element xmlCovarianceMatrix = xmlPotential.getChild(XMLTags.COVARIANCE_MATRIX.toString());
+        if(xmlCovarianceMatrix != null)
+        {
+            potential.setCovarianceMatrix(getCovarianceMatrix(xmlCovarianceMatrix));
+        }
+        return potential;
+    }    
+    
+    private double[] getCoefficients(Element xmlCoefficients)
+    {
         String[] coefficientValues = xmlCoefficients.getText().split(" ");
         double[] coefficients = new double[coefficientValues.length];
         for (int i=0; i < coefficientValues.length; ++i) {
             coefficients[i] = Double.parseDouble(coefficientValues[i]);
         }
-        potential.setCoefficients(coefficients);
-        Element xmlCovarianceMatrix = xmlPotential.getChild(XMLTags.COVARIANCE_MATRIX.toString());
-        if(xmlCovarianceMatrix != null)
-        {
-            String[] covarianceValues = xmlCovarianceMatrix.getText().split(" ");
-            double[] covarianceMatrix = new double[covarianceValues.length];
-            for (int i=0; i < covarianceValues.length; ++i) {
-                covarianceMatrix[i] = Double.parseDouble(covarianceValues[i]);
-            }
-            potential.setCovarianceMatrix(covarianceMatrix);
+        return coefficients;
+    }
+    
+    private double[] getCovarianceMatrix(Element xmlCovarianceMatrix)
+    {
+        String[] covarianceValues = xmlCovarianceMatrix.getText().split(" ");
+        double[] covarianceMatrix = new double[covarianceValues.length];
+        for (int i=0; i < covarianceValues.length; ++i) {
+            covarianceMatrix[i] = Double.parseDouble(covarianceValues[i]);
         }
-        return potential;
+        return covarianceMatrix;
     }
     
     /**

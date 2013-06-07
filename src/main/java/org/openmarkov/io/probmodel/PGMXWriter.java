@@ -40,6 +40,7 @@ import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
+import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.PotentialType;
@@ -48,7 +49,7 @@ import org.openmarkov.core.model.network.potential.SameAsPrevious;
 import org.openmarkov.core.model.network.potential.SumPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
-import org.openmarkov.core.model.network.potential.WeibullPotential;
+import org.openmarkov.core.model.network.potential.WeibullHazardPotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
@@ -865,7 +866,7 @@ public class PGMXWriter implements ProbNetWriter {
             potentialElement.addContent(subpotentialsElement);
             break;
         case WEIBULL:
-            WeibullPotential weibullPotential = (WeibullPotential) potential;
+            WeibullHazardPotential weibullPotential = (WeibullHazardPotential) potential;
             Variable timeVariable = weibullPotential.getTimeVariable();
             if(timeVariable != null)
             {
@@ -875,25 +876,19 @@ public class PGMXWriter implements ProbNetWriter {
                 potentialElement.addContent(timeVariableElement);
             }
             
-            Element coefficientsElement = new Element(XMLTags.COEFFICIENTS.toString());
-            StringBuilder sb = new StringBuilder();
-            for (double coefficient : weibullPotential.getCoefficients()) {
-                sb.append(coefficient + " ");
-            }
-            sb.deleteCharAt(sb.length() - 1);
-            coefficientsElement.setText(sb.toString());
-            potentialElement.addContent(coefficientsElement);
+            potentialElement.addContent(getCoefficientsElement(weibullPotential.getCoefficients()));
             
             if(weibullPotential.getCovarianceMatrix() != null)
             {
-                Element covarianceMatrixElement = new Element(XMLTags.COVARIANCE_MATRIX.toString());
-                StringBuilder covarianceMatrixValues = new StringBuilder();
-                for (double covariance : weibullPotential.getCovarianceMatrix()) {
-                    covarianceMatrixValues.append(covariance + " ");
-                }
-                covarianceMatrixValues.deleteCharAt(covarianceMatrixValues.length() - 1);
-                covarianceMatrixElement.setText(covarianceMatrixValues.toString());
-                potentialElement.addContent(covarianceMatrixElement);
+                potentialElement.addContent(getCovarianceMatrixElement(weibullPotential.getCovarianceMatrix()));
+            }
+            break;
+        case EXPONENTIAL:
+            ExponentialHazardPotential exponentialPotential = (ExponentialHazardPotential) potential;
+            potentialElement.addContent(getCoefficientsElement(exponentialPotential.getCoefficients()));
+            if(exponentialPotential.getCovarianceMatrix() != null)
+            {
+                potentialElement.addContent(getCovarianceMatrixElement(exponentialPotential.getCovarianceMatrix()));
             }
             break;
         case DELTA:
@@ -915,6 +910,30 @@ public class PGMXWriter implements ProbNetWriter {
         }
     }
 
+    private Element getCoefficientsElement(double[] coefficients)
+    {
+        Element coefficientsElement = new Element(XMLTags.COEFFICIENTS.toString());
+        StringBuilder sb = new StringBuilder();
+        for (double coefficient : coefficients) {
+            sb.append(coefficient + " ");
+        }
+        sb.deleteCharAt(sb.length() - 1);
+        coefficientsElement.setText(sb.toString());        
+        return coefficientsElement;
+    }
+    
+    private Element getCovarianceMatrixElement(double[] covarianceMatrix)
+    {    
+        Element covarianceMatrixElement = new Element(XMLTags.COVARIANCE_MATRIX.toString());
+        StringBuilder covarianceMatrixValues = new StringBuilder();
+        for (double covariance : covarianceMatrix) {
+            covarianceMatrixValues.append(covariance + " ");
+        }
+        covarianceMatrixValues.deleteCharAt(covarianceMatrixValues.length() - 1);
+        covarianceMatrixElement.setText(covarianceMatrixValues.toString());
+        return covarianceMatrixElement;
+    }
+    
     /**
      * 
      * @param potential
@@ -1213,7 +1232,7 @@ public class PGMXWriter implements ProbNetWriter {
             return PotentialType.SUM;
         } else if (potentialClass == ProductPotential.class) {
             return PotentialType.PRODUCT;
-        } else if (potentialClass == WeibullPotential.class) {
+        } else if (potentialClass == WeibullHazardPotential.class) {
             return PotentialType.WEIBULL;
         } else if (potentialClass == DeltaPotential.class) {
             return PotentialType.DELTA;
