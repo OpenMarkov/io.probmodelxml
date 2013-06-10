@@ -19,6 +19,7 @@ public enum XMLTags implements Serializable {
 	ALWAYS_OBSERVED("AlwaysObserved"),
 	ARGUMENT("Argument"),
 	BRANCH("Branch"),
+	CHOLESKY_DECOMPOSITION("CholeskyDecomposition"),
 	COEFFICIENTS("Coefficients"),
 	COVARIANCE_MATRIX("CovarianceMatrix"),
 	COMMENT("Comment"),

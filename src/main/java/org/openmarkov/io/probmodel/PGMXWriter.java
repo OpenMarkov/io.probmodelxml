@@ -881,7 +881,11 @@ public class PGMXWriter implements ProbNetWriter {
             if(weibullPotential.getCovarianceMatrix() != null)
             {
                 potentialElement.addContent(getCovarianceMatrixElement(weibullPotential.getCovarianceMatrix()));
+            }else if(weibullPotential.getCholeskyDecomposition() != null)
+            {
+                potentialElement.addContent(getCholeskyDecompositionElement(weibullPotential.getCholeskyDecomposition()));
             }
+            
             break;
         case EXPONENTIAL:
             ExponentialHazardPotential exponentialPotential = (ExponentialHazardPotential) potential;
@@ -933,6 +937,17 @@ public class PGMXWriter implements ProbNetWriter {
         covarianceMatrixElement.setText(covarianceMatrixValues.toString());
         return covarianceMatrixElement;
     }
+    
+    private Element getCholeskyDecompositionElement(double[] choleskyDecomposition) {
+        Element choleskyDecompositionElement = new Element(XMLTags.CHOLESKY_DECOMPOSITION.toString());
+        StringBuilder choleskyDecompositionValues = new StringBuilder();
+        for (double choleskyValue : choleskyDecomposition) {
+            choleskyDecompositionValues.append(choleskyValue + " ");
+        }
+        choleskyDecompositionValues.deleteCharAt(choleskyDecompositionValues.length() - 1);
+        choleskyDecompositionElement.setText(choleskyDecompositionValues.toString());
+        return choleskyDecompositionElement;
+    }    
     
     /**
      * 
