@@ -1070,8 +1070,7 @@ public class PGMXReader implements ProbNetReader {
             throws ParserException {
         // get table
         Element xmlRootTable = xmlPotential.getChild(XMLTags.VALUES.toString());
-        String[] sValues = xmlRootTable.getTextNormalize().split(" ");
-        double[] table = parseDoubles(sValues);
+        double[] table = parseDoubles(xmlRootTable.getTextNormalize());
         TablePotential tablePotential = new TablePotential(variables, xmlRole, table);
         Element xmlRootUncertainValues = xmlPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString());
         if (xmlRootUncertainValues != null) {
@@ -1268,7 +1267,7 @@ public class PGMXReader implements ProbNetReader {
         }
         for (Element subpotential : xmlPotential.getChild(XMLTags.SUBPOTENTIALS.toString()).getChildren()) {
             List<Element> subpotentialVariables = subpotential.getChild(XMLTags.VARIABLES.toString()).getChildren();
-            double[] values = parseDoubles(subpotential.getChild(XMLTags.VALUES.toString()).getTextNormalize().split(" "));
+            double[] values = parseDoubles(subpotential.getChild(XMLTags.VALUES.toString()).getTextNormalize());
             if (subpotentialVariables.size() > 1) {
                 Variable variable = getVariable(subpotentialVariables.get(1), probNet);
                 iciPotential.setNoisyParameters(variable, values);
@@ -1309,15 +1308,22 @@ public class PGMXReader implements ProbNetReader {
         }
 
         Element xmlCoefficients = xmlPotential.getChild(XMLTags.COEFFICIENTS.toString());
-        potential.setCoefficients(getDoubleArray(xmlCoefficients.getText()));
+        potential.setCoefficients(parseDoubles(xmlCoefficients.getText()));
+
+        Element xmlCovariates = xmlPotential.getChild(XMLTags.COVARIATES.toString());
+        if(xmlCovariates != null)
+        {
+            potential.setCovariates(getCovariates(xmlCovariates));
+        }
+        
         Element xmlCovarianceMatrix = xmlPotential.getChild(XMLTags.COVARIANCE_MATRIX.toString());
         Element xmlCholeskyDecomposition = xmlPotential.getChild(XMLTags.CHOLESKY_DECOMPOSITION.toString());
         if(xmlCovarianceMatrix != null)
         {
-            potential.setCovarianceMatrix(getDoubleArray(xmlCovarianceMatrix.getText()));
+            potential.setCovarianceMatrix(parseDoubles(xmlCovarianceMatrix.getText()));
         }else if(xmlCholeskyDecomposition != null)
         {
-            potential.setCholeskyDecomposition(getDoubleArray(xmlCholeskyDecomposition.getText()));
+            potential.setCholeskyDecomposition(parseDoubles(xmlCholeskyDecomposition.getText()));
         }
         return potential;
     }
@@ -1327,29 +1333,27 @@ public class PGMXReader implements ProbNetReader {
             PotentialRole xmlRole,
             List<Variable> variables) {
         ExponentialHazardPotential potential = new ExponentialHazardPotential(variables, xmlRole);
+        
         Element xmlCoefficients = xmlPotential.getChild(XMLTags.COEFFICIENTS.toString());
-        potential.setCoefficients(getDoubleArray(xmlCoefficients.getText()));
+        potential.setCoefficients(parseDoubles(xmlCoefficients.getText()));
+        
+        Element xmlCovariates = xmlPotential.getChild(XMLTags.COVARIATES.toString());
+        if(xmlCovariates != null)
+        {
+            potential.setCovariates(getCovariates(xmlCovariates));
+        }
+        
         Element xmlCovarianceMatrix = xmlPotential.getChild(XMLTags.COVARIANCE_MATRIX.toString());
         Element xmlCholeskyDecomposition = xmlPotential.getChild(XMLTags.CHOLESKY_DECOMPOSITION.toString());
         if(xmlCovarianceMatrix != null)
         {
-            potential.setCovarianceMatrix(getDoubleArray(xmlCovarianceMatrix.getText()));
+            potential.setCovarianceMatrix(parseDoubles(xmlCovarianceMatrix.getText()));
         }else if(xmlCholeskyDecomposition != null)
         {
-            potential.setCholeskyDecomposition(getDoubleArray(xmlCholeskyDecomposition.getText()));
+            potential.setCholeskyDecomposition(parseDoubles(xmlCholeskyDecomposition.getText()));
         }
         return potential;
     }    
-    
-    private double[] getDoubleArray(String string)
-    {
-        String[] stringValues = string.split(" ");
-        double[] values = new double[stringValues.length];
-        for (int i=0; i < stringValues.length; ++i) {
-            values[i] = Double.parseDouble(stringValues[i]);
-        }
-        return values;
-    }
     
     /**
      * 
@@ -1448,7 +1452,7 @@ public class PGMXReader implements ProbNetReader {
                 cycleLengthShift = new CycleLengthShift(variables);
             } else {
                 throw new ParserException("XMLReader exception: "
-                        + "can not assign a CycleLengthShif potential: "
+                        + "can not assign a CycleLengthShift potential: "
                         + variables
                         + " to a static variable: "
                         + variable);
@@ -1457,7 +1461,8 @@ public class PGMXReader implements ProbNetReader {
         return cycleLengthShift;
     }
 
-    protected double[] parseDoubles(String[] sValues) {
+    protected double[] parseDoubles(String string) {
+        String[] sValues = string.split(" ");
         double[] table = new double[sValues.length];
         int i = 0;
         for (String sValue : sValues) {
@@ -1465,6 +1470,16 @@ public class PGMXReader implements ProbNetReader {
         }
         return table;
     }
+    
+    private String[] getCovariates(Element xmlCovariates) {
+        String[] covariates = new String[xmlCovariates.getChildren().size()];
+        int i= 0;
+        for(Element xmlCovariate : xmlCovariates.getChildren())
+        {
+            covariates[i++] = xmlCovariate.getText();
+        }
+        return covariates;
+    }    
 
 /**
 	 * transform a text in a HTML string, if possible by a full substitution of

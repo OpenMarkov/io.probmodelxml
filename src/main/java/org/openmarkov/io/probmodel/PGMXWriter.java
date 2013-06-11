@@ -877,7 +877,14 @@ public class PGMXWriter implements ProbNetWriter {
             }
             
             potentialElement.addContent(getCoefficientsElement(weibullPotential.getCoefficients()));
-            
+            Element covariatesElement = new Element(XMLTags.COVARIATES.toString());
+            for(String covariate : weibullPotential.getCovariates())
+            {
+                Element covariateElement = new Element(XMLTags.COVARIATE.toString());
+                covariateElement.setText(covariate);
+                covariatesElement.addContent(covariateElement);
+            }
+            potentialElement.addContent(covariatesElement);
             if(weibullPotential.getCovarianceMatrix() != null)
             {
                 potentialElement.addContent(getCovarianceMatrixElement(weibullPotential.getCovarianceMatrix()));
@@ -885,7 +892,6 @@ public class PGMXWriter implements ProbNetWriter {
             {
                 potentialElement.addContent(getCholeskyDecompositionElement(weibullPotential.getCholeskyDecomposition()));
             }
-            
             break;
         case EXPONENTIAL:
             ExponentialHazardPotential exponentialPotential = (ExponentialHazardPotential) potential;
@@ -914,47 +920,29 @@ public class PGMXWriter implements ProbNetWriter {
         }
     }
 
-    private Element getCoefficientsElement(double[] coefficients)
-    {
+    private Element getCoefficientsElement(double[] coefficients) {
         Element coefficientsElement = new Element(XMLTags.COEFFICIENTS.toString());
-        StringBuilder sb = new StringBuilder();
-        for (double coefficient : coefficients) {
-            sb.append(coefficient + " ");
-        }
-        sb.deleteCharAt(sb.length() - 1);
-        coefficientsElement.setText(sb.toString());        
+        coefficientsElement.setText(getString(coefficients));
         return coefficientsElement;
     }
-    
-    private Element getCovarianceMatrixElement(double[] covarianceMatrix)
-    {    
+
+    private Element getCovarianceMatrixElement(double[] covarianceMatrix) {
         Element covarianceMatrixElement = new Element(XMLTags.COVARIANCE_MATRIX.toString());
-        StringBuilder covarianceMatrixValues = new StringBuilder();
-        for (double covariance : covarianceMatrix) {
-            covarianceMatrixValues.append(covariance + " ");
-        }
-        covarianceMatrixValues.deleteCharAt(covarianceMatrixValues.length() - 1);
-        covarianceMatrixElement.setText(covarianceMatrixValues.toString());
+        covarianceMatrixElement.setText(getString(covarianceMatrix));
         return covarianceMatrixElement;
     }
-    
+
     private Element getCholeskyDecompositionElement(double[] choleskyDecomposition) {
         Element choleskyDecompositionElement = new Element(XMLTags.CHOLESKY_DECOMPOSITION.toString());
-        StringBuilder choleskyDecompositionValues = new StringBuilder();
-        for (double choleskyValue : choleskyDecomposition) {
-            choleskyDecompositionValues.append(choleskyValue + " ");
-        }
-        choleskyDecompositionValues.deleteCharAt(choleskyDecompositionValues.length() - 1);
-        choleskyDecompositionElement.setText(choleskyDecompositionValues.toString());
+        choleskyDecompositionElement.setText(getString(choleskyDecomposition));
         return choleskyDecompositionElement;
-    }    
+    }
     
     /**
      * 
      * @param potential
      * @return
      */
-
     protected Element getUncertainValuesElement(Potential potential) {
         Element uncertainValuesElement = new Element(XMLTags.UNCERTAIN_VALUES.toString());
         UncertainValue[] table = ((TablePotential) potential).getUncertaintyTable();

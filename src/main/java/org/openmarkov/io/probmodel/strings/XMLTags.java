@@ -22,6 +22,8 @@ public enum XMLTags implements Serializable {
 	CHOLESKY_DECOMPOSITION("CholeskyDecomposition"),
 	COEFFICIENTS("Coefficients"),
 	COVARIANCE_MATRIX("CovarianceMatrix"),
+    COVARIATE("Covariate"),
+	COVARIATES("Covariates"),
 	COMMENT("Comment"),
 	COORDINATES("Coordinates"),
 	COORDINATES_SHIFT("CoordinatesShift"),
