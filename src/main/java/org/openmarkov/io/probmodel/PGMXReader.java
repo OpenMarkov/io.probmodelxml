@@ -49,6 +49,7 @@ import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
+import org.openmarkov.core.model.network.potential.LinearRegressionPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.PotentialType;
@@ -1176,6 +1177,9 @@ public class PGMXReader implements ProbNetReader {
         case EXPONENTIAL:
             potential = getExponentialPotential(xmlPotential, probNet, xmlRole, variables);
             break;
+        case LINEAR_REGRESSION:
+            potential = getLinearRegressionPotential(xmlPotential, probNet, xmlRole, variables);
+            break;
         case DELTA:
             potential = getDeltaPotential(xmlPotential, probNet, xmlRole, variables); 
             break;
@@ -1328,7 +1332,7 @@ public class PGMXReader implements ProbNetReader {
         return potential;
     }
     
-    private Potential getExponentialPotential(Element xmlPotential,
+    protected Potential getExponentialPotential(Element xmlPotential,
             ProbNet probNet,
             PotentialRole xmlRole,
             List<Variable> variables) {
@@ -1354,6 +1358,33 @@ public class PGMXReader implements ProbNetReader {
         }
         return potential;
     }    
+    
+    protected Potential getLinearRegressionPotential(Element xmlPotential,
+            ProbNet probNet,
+            PotentialRole xmlRole,
+            List<Variable> variables) {
+        LinearRegressionPotential potential = new LinearRegressionPotential(variables, xmlRole);
+        
+        Element xmlCoefficients = xmlPotential.getChild(XMLTags.COEFFICIENTS.toString());
+        potential.setCoefficients(parseDoubles(xmlCoefficients.getText()));
+        
+        Element xmlCovariates = xmlPotential.getChild(XMLTags.COVARIATES.toString());
+        if(xmlCovariates != null)
+        {
+            potential.setCovariates(getCovariates(xmlCovariates));
+        }
+        
+        Element xmlCovarianceMatrix = xmlPotential.getChild(XMLTags.COVARIANCE_MATRIX.toString());
+        Element xmlCholeskyDecomposition = xmlPotential.getChild(XMLTags.CHOLESKY_DECOMPOSITION.toString());
+        if(xmlCovarianceMatrix != null)
+        {
+            potential.setCovarianceMatrix(parseDoubles(xmlCovarianceMatrix.getText()));
+        }else if(xmlCholeskyDecomposition != null)
+        {
+            potential.setCholeskyDecomposition(parseDoubles(xmlCholeskyDecomposition.getText()));
+        }
+        return potential;
+    }        
     
     /**
      * 

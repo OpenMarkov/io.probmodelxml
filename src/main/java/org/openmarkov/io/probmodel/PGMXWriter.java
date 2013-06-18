@@ -41,6 +41,7 @@ import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
+import org.openmarkov.core.model.network.potential.LinearRegressionPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.PotentialType;
@@ -877,14 +878,7 @@ public class PGMXWriter implements ProbNetWriter {
             }
             
             potentialElement.addContent(getCoefficientsElement(weibullPotential.getCoefficients()));
-            Element covariatesElement = new Element(XMLTags.COVARIATES.toString());
-            for(String covariate : weibullPotential.getCovariates())
-            {
-                Element covariateElement = new Element(XMLTags.COVARIATE.toString());
-                covariateElement.setText(covariate);
-                covariatesElement.addContent(covariateElement);
-            }
-            potentialElement.addContent(covariatesElement);
+            potentialElement.addContent(getCovariatesElement(weibullPotential.getCovariates()));
             if(weibullPotential.getCovarianceMatrix() != null)
             {
                 potentialElement.addContent(getCovarianceMatrixElement(weibullPotential.getCovarianceMatrix()));
@@ -896,9 +890,25 @@ public class PGMXWriter implements ProbNetWriter {
         case EXPONENTIAL:
             ExponentialHazardPotential exponentialPotential = (ExponentialHazardPotential) potential;
             potentialElement.addContent(getCoefficientsElement(exponentialPotential.getCoefficients()));
+            potentialElement.addContent(getCovariatesElement(exponentialPotential.getCovariates()));
             if(exponentialPotential.getCovarianceMatrix() != null)
             {
                 potentialElement.addContent(getCovarianceMatrixElement(exponentialPotential.getCovarianceMatrix()));
+            }else if(exponentialPotential.getCholeskyDecomposition() != null)
+            {
+                potentialElement.addContent(getCholeskyDecompositionElement(exponentialPotential.getCholeskyDecomposition()));
+            }
+            break;
+        case LINEAR_REGRESSION:
+            LinearRegressionPotential linearRegressionPotential = (LinearRegressionPotential) potential;
+            potentialElement.addContent(getCoefficientsElement(linearRegressionPotential.getCoefficients()));
+            potentialElement.addContent(getCovariatesElement(linearRegressionPotential.getCovariates()));
+            if(linearRegressionPotential.getCovarianceMatrix() != null)
+            {
+                potentialElement.addContent(getCovarianceMatrixElement(linearRegressionPotential.getCovarianceMatrix()));
+            }else if(linearRegressionPotential.getCholeskyDecomposition() != null)
+            {
+                potentialElement.addContent(getCholeskyDecompositionElement(linearRegressionPotential.getCholeskyDecomposition()));
             }
             break;
         case DELTA:
@@ -924,6 +934,16 @@ public class PGMXWriter implements ProbNetWriter {
         Element coefficientsElement = new Element(XMLTags.COEFFICIENTS.toString());
         coefficientsElement.setText(getString(coefficients));
         return coefficientsElement;
+    }
+    
+    private Element getCovariatesElement(String[] covariates) {
+        Element covariatesElement = new Element(XMLTags.COVARIATES.toString());
+        for (String covariate : covariates) {
+            Element covariateElement = new Element(XMLTags.COVARIATE.toString());
+            covariateElement.setText(covariate);
+            covariatesElement.addContent(covariateElement);
+        }
+        return covariatesElement;
     }
 
     private Element getCovarianceMatrixElement(double[] covarianceMatrix) {
@@ -1237,6 +1257,10 @@ public class PGMXWriter implements ProbNetWriter {
             return PotentialType.PRODUCT;
         } else if (potentialClass == WeibullHazardPotential.class) {
             return PotentialType.WEIBULL;
+        } else if (potentialClass == ExponentialHazardPotential.class) {
+            return PotentialType.EXPONENTIAL;
+        } else if (potentialClass == LinearRegressionPotential.class) {
+            return PotentialType.LINEAR_REGRESSION;
         } else if (potentialClass == DeltaPotential.class) {
             return PotentialType.DELTA;
         }
