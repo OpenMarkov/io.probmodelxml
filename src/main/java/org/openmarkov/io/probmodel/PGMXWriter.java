@@ -41,11 +41,13 @@ import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
+import org.openmarkov.core.model.network.potential.ExponentialPotential;
 import org.openmarkov.core.model.network.potential.LinearRegressionPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.PotentialType;
 import org.openmarkov.core.model.network.potential.ProductPotential;
+import org.openmarkov.core.model.network.potential.RegressionPotential;
 import org.openmarkov.core.model.network.potential.SameAsPrevious;
 import org.openmarkov.core.model.network.potential.SumPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -866,7 +868,7 @@ public class PGMXWriter implements ProbNetWriter {
             subpotentialsElement.addContent(potentialChildElement);
             potentialElement.addContent(subpotentialsElement);
             break;
-        case WEIBULL:
+        case WEIBULL_HAZARD:
             WeibullHazardPotential weibullPotential = (WeibullHazardPotential) potential;
             Variable timeVariable = weibullPotential.getTimeVariable();
             if(timeVariable != null)
@@ -876,41 +878,20 @@ public class PGMXWriter implements ProbNetWriter {
                 timeVariableElement.setAttribute(XMLAttributes.TIMESLICE.toString(), timeVariable.getTimeSlice() + "");
                 potentialElement.addContent(timeVariableElement);
             }
-            
-            potentialElement.addContent(getCoefficientsElement(weibullPotential.getCoefficients()));
-            potentialElement.addContent(getCovariatesElement(weibullPotential.getCovariates()));
-            if(weibullPotential.getCovarianceMatrix() != null)
-            {
-                potentialElement.addContent(getCovarianceMatrixElement(weibullPotential.getCovarianceMatrix()));
-            }else if(weibullPotential.getCholeskyDecomposition() != null)
-            {
-                potentialElement.addContent(getCholeskyDecompositionElement(weibullPotential.getCholeskyDecomposition()));
-            }
+            getRegressionPotential(potentialElement, weibullPotential);
             break;
-        case EXPONENTIAL:
-            ExponentialHazardPotential exponentialPotential = (ExponentialHazardPotential) potential;
-            potentialElement.addContent(getCoefficientsElement(exponentialPotential.getCoefficients()));
-            potentialElement.addContent(getCovariatesElement(exponentialPotential.getCovariates()));
-            if(exponentialPotential.getCovarianceMatrix() != null)
-            {
-                potentialElement.addContent(getCovarianceMatrixElement(exponentialPotential.getCovarianceMatrix()));
-            }else if(exponentialPotential.getCholeskyDecomposition() != null)
-            {
-                potentialElement.addContent(getCholeskyDecompositionElement(exponentialPotential.getCholeskyDecomposition()));
-            }
+        case EXPONENTIAL_HAZARD:
+            ExponentialHazardPotential exponentialHazardPotential = (ExponentialHazardPotential) potential;
+            getRegressionPotential(potentialElement, exponentialHazardPotential);
             break;
         case LINEAR_REGRESSION:
             LinearRegressionPotential linearRegressionPotential = (LinearRegressionPotential) potential;
-            potentialElement.addContent(getCoefficientsElement(linearRegressionPotential.getCoefficients()));
-            potentialElement.addContent(getCovariatesElement(linearRegressionPotential.getCovariates()));
-            if(linearRegressionPotential.getCovarianceMatrix() != null)
-            {
-                potentialElement.addContent(getCovarianceMatrixElement(linearRegressionPotential.getCovarianceMatrix()));
-            }else if(linearRegressionPotential.getCholeskyDecomposition() != null)
-            {
-                potentialElement.addContent(getCholeskyDecompositionElement(linearRegressionPotential.getCholeskyDecomposition()));
-            }
+            getRegressionPotential(potentialElement, linearRegressionPotential);
             break;
+        case EXPONENTIAL:
+            ExponentialPotential exponentialPotential = (ExponentialPotential) potential;
+            getRegressionPotential(potentialElement, exponentialPotential);
+            break;            
         case DELTA:
             DeltaPotential deltaPotential = (DeltaPotential)potential;
             if(deltaPotential.getConditionedVariable().getVariableType() == VariableType.NUMERIC)
@@ -956,6 +937,19 @@ public class PGMXWriter implements ProbNetWriter {
         Element choleskyDecompositionElement = new Element(XMLTags.CHOLESKY_DECOMPOSITION.toString());
         choleskyDecompositionElement.setText(getString(choleskyDecomposition));
         return choleskyDecompositionElement;
+    }
+    
+    private void getRegressionPotential(Element xmlElement, RegressionPotential potential)
+    {
+        xmlElement.addContent(getCoefficientsElement(potential.getCoefficients()));
+        xmlElement.addContent(getCovariatesElement(potential.getCovariates()));
+        if(potential.getCovarianceMatrix() != null)
+        {
+            xmlElement.addContent(getCovarianceMatrixElement(potential.getCovarianceMatrix()));
+        }else if(potential.getCholeskyDecomposition() != null)
+        {
+            xmlElement.addContent(getCholeskyDecompositionElement(potential.getCholeskyDecomposition()));
+        }
     }
     
     /**
@@ -1256,13 +1250,15 @@ public class PGMXWriter implements ProbNetWriter {
         } else if (potentialClass == ProductPotential.class) {
             return PotentialType.PRODUCT;
         } else if (potentialClass == WeibullHazardPotential.class) {
-            return PotentialType.WEIBULL;
+            return PotentialType.WEIBULL_HAZARD;
         } else if (potentialClass == ExponentialHazardPotential.class) {
-            return PotentialType.EXPONENTIAL;
+            return PotentialType.EXPONENTIAL_HAZARD;
         } else if (potentialClass == LinearRegressionPotential.class) {
             return PotentialType.LINEAR_REGRESSION;
         } else if (potentialClass == DeltaPotential.class) {
             return PotentialType.DELTA;
+        } else if (potentialClass == ExponentialPotential.class) {
+            return PotentialType.EXPONENTIAL;
         }
         // TODO To be extended with more potentials types
         return null;

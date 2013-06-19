@@ -49,11 +49,13 @@ import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
+import org.openmarkov.core.model.network.potential.ExponentialPotential;
 import org.openmarkov.core.model.network.potential.LinearRegressionPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.PotentialType;
 import org.openmarkov.core.model.network.potential.ProductPotential;
+import org.openmarkov.core.model.network.potential.RegressionPotential;
 import org.openmarkov.core.model.network.potential.SameAsPrevious;
 import org.openmarkov.core.model.network.potential.SumPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -1171,17 +1173,20 @@ public class PGMXReader implements ProbNetReader {
         case ICIMODEL:
             potential = getICIPotential(xmlPotential, probNet, xmlRole, variables);
             break;
-        case WEIBULL:
+        case WEIBULL_HAZARD:
             potential = getWeibullPotential(xmlPotential, probNet, xmlRole, variables);
             break;
-        case EXPONENTIAL:
-            potential = getExponentialPotential(xmlPotential, probNet, xmlRole, variables);
+        case EXPONENTIAL_HAZARD:
+            potential = getExponentialHazardPotential(xmlPotential, probNet, xmlRole, variables);
             break;
         case LINEAR_REGRESSION:
             potential = getLinearRegressionPotential(xmlPotential, probNet, xmlRole, variables);
             break;
         case DELTA:
             potential = getDeltaPotential(xmlPotential, probNet, xmlRole, variables); 
+            break;
+        case EXPONENTIAL:
+            potential = getExponentialPotential(xmlPotential, probNet, xmlRole, variables); 
             break;
         default:
             throw new ParserException("XMLReader exception: Potential type "
@@ -1310,52 +1315,25 @@ public class PGMXReader implements ProbNetReader {
                 throw new ParserException(e.getMessage());
             }
         }
-
-        Element xmlCoefficients = xmlPotential.getChild(XMLTags.COEFFICIENTS.toString());
-        potential.setCoefficients(parseDoubles(xmlCoefficients.getText()));
-
-        Element xmlCovariates = xmlPotential.getChild(XMLTags.COVARIATES.toString());
-        if(xmlCovariates != null)
-        {
-            potential.setCovariates(getCovariates(xmlCovariates));
-        }
-        
-        Element xmlCovarianceMatrix = xmlPotential.getChild(XMLTags.COVARIANCE_MATRIX.toString());
-        Element xmlCholeskyDecomposition = xmlPotential.getChild(XMLTags.CHOLESKY_DECOMPOSITION.toString());
-        if(xmlCovarianceMatrix != null)
-        {
-            potential.setCovarianceMatrix(parseDoubles(xmlCovarianceMatrix.getText()));
-        }else if(xmlCholeskyDecomposition != null)
-        {
-            potential.setCholeskyDecomposition(parseDoubles(xmlCholeskyDecomposition.getText()));
-        }
+        getRegressionPotential(xmlPotential, potential);
         return potential;
     }
     
-    protected Potential getExponentialPotential(Element xmlPotential,
+    protected Potential getExponentialHazardPotential(Element xmlPotential,
             ProbNet probNet,
             PotentialRole xmlRole,
             List<Variable> variables) {
         ExponentialHazardPotential potential = new ExponentialHazardPotential(variables, xmlRole);
-        
-        Element xmlCoefficients = xmlPotential.getChild(XMLTags.COEFFICIENTS.toString());
-        potential.setCoefficients(parseDoubles(xmlCoefficients.getText()));
-        
-        Element xmlCovariates = xmlPotential.getChild(XMLTags.COVARIATES.toString());
-        if(xmlCovariates != null)
-        {
-            potential.setCovariates(getCovariates(xmlCovariates));
-        }
-        
-        Element xmlCovarianceMatrix = xmlPotential.getChild(XMLTags.COVARIANCE_MATRIX.toString());
-        Element xmlCholeskyDecomposition = xmlPotential.getChild(XMLTags.CHOLESKY_DECOMPOSITION.toString());
-        if(xmlCovarianceMatrix != null)
-        {
-            potential.setCovarianceMatrix(parseDoubles(xmlCovarianceMatrix.getText()));
-        }else if(xmlCholeskyDecomposition != null)
-        {
-            potential.setCholeskyDecomposition(parseDoubles(xmlCholeskyDecomposition.getText()));
-        }
+        getRegressionPotential(xmlPotential, potential);
+        return potential;
+    }    
+    
+    private Potential getExponentialPotential(Element xmlPotential,
+            ProbNet probNet,
+            PotentialRole xmlRole,
+            List<Variable> variables) {
+        ExponentialPotential potential = new ExponentialPotential(variables, xmlRole);
+        getRegressionPotential(xmlPotential, potential);
         return potential;
     }    
     
@@ -1364,7 +1342,11 @@ public class PGMXReader implements ProbNetReader {
             PotentialRole xmlRole,
             List<Variable> variables) {
         LinearRegressionPotential potential = new LinearRegressionPotential(variables, xmlRole);
-        
+        getRegressionPotential(xmlPotential, potential);
+        return potential;
+    }  
+    
+    protected void getRegressionPotential(Element xmlPotential, RegressionPotential potential) {
         Element xmlCoefficients = xmlPotential.getChild(XMLTags.COEFFICIENTS.toString());
         potential.setCoefficients(parseDoubles(xmlCoefficients.getText()));
         
@@ -1382,9 +1364,8 @@ public class PGMXReader implements ProbNetReader {
         }else if(xmlCholeskyDecomposition != null)
         {
             potential.setCholeskyDecomposition(parseDoubles(xmlCholeskyDecomposition.getText()));
-        }
-        return potential;
-    }        
+        }        
+    }
     
     /**
      * 
