@@ -1202,7 +1202,12 @@ public class PGMXReader implements ProbNetReader {
                 potential.setUtilityVariable(utilityVariable);
             }
         }
-
+        
+        Element xmlComment = xmlPotential.getChild(XMLTags.COMMENT.toString());
+        if(xmlComment != null)
+        {
+            potential.setComment(xmlComment.getText());
+        }
         return potential;
     }
 

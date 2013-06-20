@@ -769,7 +769,14 @@ public class PGMXWriter implements ProbNetWriter {
         potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType.toString());
         
         // TODO add function attribute
-        // TODO add comment child
+        // add comment child
+        if(potential.getComment() != null && !potential.getComment().isEmpty())
+        {
+            Element commentElement = new Element(XMLTags.COMMENT.toString());
+            commentElement.setText(potential.getComment());
+            potentialElement.addContent(commentElement);
+        }
+        
         // TODO add aditionalProperties child
         if (potential.getPotentialRole() == PotentialRole.UTILITY) {
             Variable utilityVariable = potential.getUtilityVariable();
