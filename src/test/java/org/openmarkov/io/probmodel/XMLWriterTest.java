@@ -332,10 +332,10 @@ public class XMLWriterTest {
 		variables.add(varB);
 		variables.add(varA);
 		variables.add(varC);
-		ProbNode nodeA = probNet.addVariable(varA, NodeType.CHANCE);
+		ProbNode nodeA = probNet.addProbNode(varA, NodeType.CHANCE);
 		nodeA.setAlwaysObserved (true);
-		probNet.addVariable(varB, NodeType.CHANCE);
-		probNet.addVariable(varC, NodeType.CHANCE);
+		probNet.addProbNode(varB, NodeType.CHANCE);
+		probNet.addProbNode(varC, NodeType.CHANCE);
 		ProbNode nodeB = new ProbNode(probNet, varB, NodeType.CHANCE);
 		List<Link> links = probNet.getGraph().getLinks();
 		links = probNet.getGraph().getLinks();

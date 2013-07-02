@@ -446,7 +446,7 @@ public class PGMXReader implements ProbNetReader {
                 // other additionalProperties
                 HashMap<String, String> properties = getProperties(variableElement);
                 // comment
-                ProbNode probNode = probNet.addVariable(variable, nodeType);
+                ProbNode probNode = probNet.addProbNode(variable, nodeType);
                 // always Observed property
                 Element alwaysObserved = variableElement.getChild(XMLTags.ALWAYS_OBSERVED.toString());
                 if (alwaysObserved != null) {
