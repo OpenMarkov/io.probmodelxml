@@ -125,7 +125,7 @@ public class PGMXReader implements ProbNetReader {
         } catch (JDOMException e) {
             throw new ParserException("Can not parse XML document " + netName + ".");
         } catch (IOException e) {
-            throw new ParserException("General Input/Output error reading " + netName + ".");
+            throw new ParserException("General Input/Output error reading " + netName + ".\n" + e.getMessage());
         }
         Element root = document.getRootElement();
         version = root.getAttributeValue(XMLAttributes.FORMAT_VERSION.toString());
