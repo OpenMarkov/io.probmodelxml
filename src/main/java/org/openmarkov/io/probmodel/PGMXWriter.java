@@ -492,7 +492,7 @@ public class PGMXWriter implements ProbNetWriter {
         getCoordinates(variableElement, probNode);
         getAdditionalProperties(variableElement,
                 new Element(XMLTags.ADDITIONAL_PROPERTIES.toString()), probNode);
-        String unit = probNode.additionalProperties.get(XMLTags.UNIT.toString());
+        String unit = probNode.getVariable().getUnit().getString();
         if (unit != null)
         {
             Element unitElement = new Element(XMLTags.UNIT.toString());

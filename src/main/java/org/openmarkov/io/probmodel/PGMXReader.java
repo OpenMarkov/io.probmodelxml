@@ -443,6 +443,12 @@ public class PGMXReader implements ProbNetReader {
                 if (stringTimeSlice != null) {
                     variable.setTimeSlice(Integer.parseInt(stringTimeSlice));
                 }
+                // Set unit
+                Element xMLUnit = variableElement.getChild(XMLTags.UNIT.toString());
+                if (xMLUnit != null) {
+                    String unit = xMLUnit.getText();
+                    variable.setUnit(new StringWithProperties(unit));
+                }                
                 // other additionalProperties
                 HashMap<String, String> properties = getProperties(variableElement);
                 // comment
