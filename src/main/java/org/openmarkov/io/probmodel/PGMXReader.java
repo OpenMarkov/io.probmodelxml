@@ -174,7 +174,7 @@ public class PGMXReader implements ProbNetReader {
             probNet = getConstraints(xMLProbNet, probNet);
             probNet.setComment(getComment(xMLProbNet));
             probNet.setName(FilenameUtils.getName(netName));
-            getDecisionCriteria(xMLProbNet, probNet);
+            getDecisionCriterion(xMLProbNet, probNet);
             getVariables(xMLProbNet, probNet);
             getLinks(xMLProbNet, probNet);
             getPotentials(xMLProbNet, probNet);
@@ -229,22 +229,22 @@ public class PGMXReader implements ProbNetReader {
      * @param probNet
      *            . <code>ProbNet</code>
      */
-    protected void getDecisionCriteria(Element root, ProbNet probNet) {
+    protected void getDecisionCriterion(Element root, ProbNet probNet) {
         Element xmlCriteronRoot = root.getChild(XMLTags.DECISION_CRITERIA.toString());
         if (xmlCriteronRoot != null) {
             List<Element> xmlCriterion = xmlCriteronRoot.getChildren();
-            ArrayList<StringWithProperties> criterias = new ArrayList<>();
+            ArrayList<StringWithProperties> criteria = new ArrayList<>();
             for (Element criterionElement : xmlCriterion) {
                 String criterionName = criterionElement.getAttributeValue(XMLAttributes.NAME.toString());
                 AdditionalProperties criterionProperties = getAdditionalProperties(criterionElement);
-                StringWithProperties decisionCriteria = new StringWithProperties(criterionName);
+                StringWithProperties decisionCriterion = new StringWithProperties(criterionName);
                 if (criterionProperties != null) {
-                    decisionCriteria.put(criterionProperties);
+                    decisionCriterion.put(criterionProperties);
                 }
-                criterias.add(decisionCriteria);
+                criteria.add(decisionCriterion);
                 // criterions.put(criterionName, criterionProperties);
             }
-            probNet.setDecisionCriteria2(criterias);
+            probNet.setDecisionCriteria2(criteria);
         }
     }
 
@@ -426,13 +426,13 @@ public class PGMXReader implements ProbNetReader {
                     }
                 } else { // utility only??
                     variable = new Variable(variableName);
-                    // decision criteria
+                    // decision criterion
                     if (nodeType == NodeType.UTILITY) {
                         Element decisionCriteria = variableElement.getChild(XMLTags.DECISION_CRITERIA.toString());
                         if (decisionCriteria != null) {
-                            for (StringWithProperties criteria : probNet.getDecisionCriteria()) {
-                                if (criteria.getString().equals(decisionCriteria.getAttributeValue(XMLAttributes.NAME.toString()))) {
-                                    variable.setDecisionCriteria(criteria);
+                            for (StringWithProperties criterion : probNet.getDecisionCriteria()) {
+                                if (criterion.getString().equals(decisionCriteria.getAttributeValue(XMLAttributes.NAME.toString()))) {
+                                    variable.setDecisionCriterion(criterion);
                                     break;
                                 }
                             }

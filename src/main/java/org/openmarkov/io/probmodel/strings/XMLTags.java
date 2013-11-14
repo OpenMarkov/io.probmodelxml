@@ -32,6 +32,7 @@ public enum XMLTags implements Serializable {
 	CRITERION("Criterion"),
 	CYCLE_LENGTH("CycleLength"),
 	DECISION_CRITERIA("DecisionCriteria"),
+	DECISION_CRITERION("DecisionCriterion"),
 	DISCOUNT_RATE("DiscountRate"),
 	EVIDENCE("Evidence"),
 	EVIDENCE_CASE("EvidenceCase"),	

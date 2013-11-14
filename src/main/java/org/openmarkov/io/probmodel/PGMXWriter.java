@@ -254,7 +254,7 @@ public class PGMXWriter implements ProbNetWriter {
         getPotentials(probNet, probNetElement, new Element(XMLTags.POTENTIALS.toString()));
         getAgents(probNet, probNetElement, new Element(XMLTags.AGENTS.toString()));
         getDecisionCriteria(probNet, probNetElement,
-                new Element(XMLTags.DECISION_CRITERIA.toString()));
+                new Element(XMLTags.DECISION_CRITERION.toString()));
         getAdditionalProperties(probNet, probNetElement,
                 new Element(XMLTags.ADDITIONAL_PROPERTIES.toString()));
         // OOPN start
@@ -348,7 +348,7 @@ public class PGMXWriter implements ProbNetWriter {
                 // Element(XMLTags.CRITERION.toString()),
                 // criterionName, decisionCritera.getProperties(criterionName));
 
-                getCriteria(decisionCriteriaElement, new Element(XMLTags.CRITERION.toString()),
+                getCriterion(decisionCriteriaElement, new Element(XMLTags.CRITERION.toString()),
                         decisionCritera.get(i).getString(), decisionCritera.get(i)
                                 .getAdditionalProperties());
 
@@ -367,7 +367,7 @@ public class PGMXWriter implements ProbNetWriter {
      * @param properties
      *            . <code>AdditionalProperties</code>
      */
-    protected void getCriteria(Element decisionCriteriaElement, Element criterionElement,
+    protected void getCriterion(Element decisionCriteriaElement, Element criterionElement,
             String criterionName, AdditionalProperties properties) {
         criterionElement.setAttribute(XMLAttributes.NAME.toString(), criterionName);
         if (properties != null && properties.size() > 0) {
@@ -506,8 +506,8 @@ public class PGMXWriter implements ProbNetWriter {
         variableElement.addContent(precisionElement);
         NodeType nodeType = probNode.getNodeType();
         if (nodeType == NodeType.UTILITY) {
-            Element decisionCriteriaElement = new Element(XMLTags.DECISION_CRITERIA.toString());
-            getDecisionCriteria(variableElement, decisionCriteriaElement, probNode);
+            Element decisionCriterionElement = new Element(XMLTags.DECISION_CRITERION.toString());
+            getDecisionCriterion(variableElement, decisionCriterionElement, probNode);
         }
         // states reading
         switch (probNode.getVariable().getVariableType()) {
@@ -549,18 +549,18 @@ public class PGMXWriter implements ProbNetWriter {
         variableElement.addContent(statesElement);
     }
 
-    protected void getDecisionCriteria(Element variableElement, Element decisionCriteria,
+    protected void getDecisionCriterion(Element variableElement, Element decisionCriterion,
             ProbNode probNode) {
-        if (probNode.getVariable().getDecisionCriteria() != null) {
-            decisionCriteria.setAttribute(XMLAttributes.NAME.toString(), probNode.getVariable()
-                    .getDecisionCriteria().getString());
-            if (probNode.getVariable().getDecisionCriteria().getAdditionalProperties() != null
-                    && probNode.getVariable().getDecisionCriteria().getAdditionalProperties()
+        if (probNode.getVariable().getDecisionCriterion() != null) {
+            decisionCriterion.setAttribute(XMLAttributes.NAME.toString(), probNode.getVariable()
+                    .getDecisionCriterion().getString());
+            if (probNode.getVariable().getDecisionCriterion().getAdditionalProperties() != null
+                    && probNode.getVariable().getDecisionCriterion().getAdditionalProperties()
                             .size() > 0) {
                 Element additionalProperties = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
-                decisionCriteria.addContent(additionalProperties);
+                decisionCriterion.addContent(additionalProperties);
             }
-            variableElement.addContent(decisionCriteria);
+            variableElement.addContent(decisionCriterion);
         }
     }
 
