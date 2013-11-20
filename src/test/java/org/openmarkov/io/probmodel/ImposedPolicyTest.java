@@ -8,7 +8,7 @@ import org.junit.Test;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.model.network.ProbNet;
 
-public class ImposedPolicy {
+public class ImposedPolicyTest {
 
 	private String networkTestName = "ImposedPolicy.pgmx";
 	
