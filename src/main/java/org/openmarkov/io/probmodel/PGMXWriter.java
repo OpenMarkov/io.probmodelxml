@@ -773,8 +773,8 @@ public class PGMXWriter implements ProbNetWriter {
         if(potential.getComment() != null && !potential.getComment().isEmpty())
         {
             Element commentElement = new Element(XMLTags.COMMENT.toString());
-            commentElement.setText(potential.getComment());
-            potentialElement.addContent(commentElement);
+            CDATA cdata = new CDATA(potential.getComment());
+            potentialElement.addContent(commentElement.setContent(cdata));
         }
         
         // TODO add aditionalProperties child
