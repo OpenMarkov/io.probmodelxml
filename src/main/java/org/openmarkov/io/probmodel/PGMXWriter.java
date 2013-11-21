@@ -506,7 +506,7 @@ public class PGMXWriter implements ProbNetWriter {
         variableElement.addContent(precisionElement);
         NodeType nodeType = probNode.getNodeType();
         if (nodeType == NodeType.UTILITY) {
-            Element decisionCriterionElement = new Element(XMLTags.DECISION_CRITERION.toString());
+            Element decisionCriterionElement = new Element(XMLTags.CRITERION.toString());
             getDecisionCriterion(variableElement, decisionCriterionElement, probNode);
         }
         // states reading

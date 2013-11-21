@@ -428,7 +428,7 @@ public class PGMXReader implements ProbNetReader {
                     variable = new Variable(variableName);
                     // decision criterion
                     if (nodeType == NodeType.UTILITY) {
-                        Element decisionCriteria = variableElement.getChild(XMLTags.DECISION_CRITERIA.toString());
+                        Element decisionCriteria = variableElement.getChild(XMLTags.CRITERION.toString());
                         if (decisionCriteria != null) {
                             for (StringWithProperties criterion : probNet.getDecisionCriteria()) {
                                 if (criterion.getString().equals(decisionCriteria.getAttributeValue(XMLAttributes.NAME.toString()))) {
