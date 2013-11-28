@@ -17,6 +17,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.management.relation.RelationType;
+
 import org.apache.commons.io.FilenameUtils;
 import org.jdom2.DataConversionException;
 import org.jdom2.Document;
@@ -53,7 +55,6 @@ import org.openmarkov.core.model.network.potential.ExponentialPotential;
 import org.openmarkov.core.model.network.potential.LinearRegressionPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
-import org.openmarkov.core.model.network.potential.PotentialType;
 import org.openmarkov.core.model.network.potential.ProductPotential;
 import org.openmarkov.core.model.network.potential.RegressionPotential;
 import org.openmarkov.core.model.network.potential.SameAsPrevious;
@@ -65,7 +66,7 @@ import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
 import org.openmarkov.core.model.network.potential.canonical.TuningPotential;
-import org.openmarkov.core.model.network.potential.plugin.RelationPotentialType;
+import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
@@ -1152,51 +1153,38 @@ public class PGMXReader implements ProbNetReader {
         Potential potential = null;
         // get type and role of potential
         String sXmlPotentialType = xmlPotential.getAttributeValue(XMLAttributes.TYPE.toString());
-        PotentialType xmlType = PotentialType.getEnumMember(sXmlPotentialType);
         List<Variable> variables = getReferencedVariables(xmlPotential, probNet);
-        switch (xmlType) {
-        case UNIFORM:
+        if (sXmlPotentialType.equals(getPotentialName(UniformPotential.class))) {
             potential = getUniformPotential(xmlPotential, probNet, xmlRole, variables);
-            break;
-        case TABLE:
+        }else if (sXmlPotentialType.equals(getPotentialName(TablePotential.class))) {
             potential = getTablePotential(xmlPotential, probNet, xmlRole, variables);
-            break;
-        case TREE_ADD:
+        }else if (sXmlPotentialType.equals(getPotentialName(TreeADDPotential.class))) {
             potential = getTreeADDPotential(xmlPotential, probNet, xmlRole, variables);
-            break;
-        case CYCLE_LENGTH_SHIFT:
+        }else if (sXmlPotentialType.equals(getPotentialName(CycleLengthShift.class))) {
             potential = getCycleLengthShiftPotential(xmlPotential, probNet, xmlRole, variables);
-            break;
-        case SAME_AS_PREVIOUS:
+        }else if (sXmlPotentialType.equals(getPotentialName(SameAsPrevious.class))) {
             potential = getSameAsPrevious(xmlPotential, probNet, xmlRole, variables);
-            break;
-        case SUM:
+        }else if (sXmlPotentialType.equals(getPotentialName(SumPotential.class))) {
             potential = getSumPotential(xmlPotential, probNet, xmlRole, variables);
-            break;
-        case PRODUCT:
+        }else if (sXmlPotentialType.equals(getPotentialName(ProductPotential.class))) {
             potential = getProductPotential(xmlPotential, probNet, xmlRole, variables);
-            break;
-        case ICIMODEL:
-            potential = getICIPotential(xmlPotential, probNet, xmlRole, variables);
-            break;
-        case WEIBULL_HAZARD:
+		} else if (sXmlPotentialType.equals(getPotentialName(MinPotential.class))
+				|| sXmlPotentialType.equals(getPotentialName(MaxPotential.class))
+				|| sXmlPotentialType.equals(getPotentialName(TuningPotential.class))) {
+			potential = getICIPotential(xmlPotential, probNet, xmlRole, variables);
+        }else if (sXmlPotentialType.equals(getPotentialName(WeibullHazardPotential.class))) {
             potential = getWeibullPotential(xmlPotential, probNet, xmlRole, variables);
-            break;
-        case EXPONENTIAL_HAZARD:
+        }else if (sXmlPotentialType.equals(getPotentialName(ExponentialHazardPotential.class))) {
             potential = getExponentialHazardPotential(xmlPotential, probNet, xmlRole, variables);
-            break;
-        case LINEAR_REGRESSION:
+        }else if (sXmlPotentialType.equals(getPotentialName(LinearRegressionPotential.class))) {
             potential = getLinearRegressionPotential(xmlPotential, probNet, xmlRole, variables);
-            break;
-        case DELTA:
+        }else if (sXmlPotentialType.equals(getPotentialName(DeltaPotential.class))) {
             potential = getDeltaPotential(xmlPotential, probNet, xmlRole, variables); 
-            break;
-        case EXPONENTIAL:
+        }else if (sXmlPotentialType.equals(getPotentialName(ExponentialPotential.class))) {
             potential = getExponentialPotential(xmlPotential, probNet, xmlRole, variables); 
-            break;
-        default:
+        }else {
             throw new ParserException("XMLReader exception: Potential type "
-                    + xmlType.toString()
+                    + sXmlPotentialType
                     + " not supported");
         }
 
@@ -1215,6 +1203,15 @@ public class PGMXReader implements ProbNetReader {
             potential.setComment(xmlComment.getText());
         }
         return potential;
+    }
+    
+    private String getPotentialName(Class<?> clazz)
+    {
+    	if(clazz.getAnnotation(PotentialType.class) == null)
+    	{
+    		System.out.println("bubalu");
+    	}
+    	return clazz.getAnnotation(PotentialType.class).name();
     }
 
     /**
@@ -1276,13 +1273,13 @@ public class PGMXReader implements ProbNetReader {
             throws ParserException {
         Element xmlModel = xmlPotential.getChild(XMLTags.MODEL.toString());
         ICIPotential iciPotential = null;
-        if (xmlModel.getText().equals(MaxPotential.class.getAnnotation(RelationPotentialType.class).name())
+        if (xmlModel.getText().equals(MaxPotential.class.getAnnotation(PotentialType.class).name())
                 || xmlModel.getText().equals("GeneralizedMax")) {
             iciPotential = new MaxPotential(variables);
-        } else if (xmlModel.getText().equals(MinPotential.class.getAnnotation(RelationPotentialType.class).name())
+        } else if (xmlModel.getText().equals(MinPotential.class.getAnnotation(PotentialType.class).name())
                 || xmlModel.getText().equals("GeneralizedMin")) {
             iciPotential = new MinPotential(variables);
-        } else if (xmlModel.getText().equals(TuningPotential.class.getAnnotation(RelationPotentialType.class).name())) {
+        } else if (xmlModel.getText().equals(TuningPotential.class.getAnnotation(PotentialType.class).name())) {
             iciPotential = new TuningPotential(variables);
         }
         for (Element subpotential : xmlPotential.getChild(XMLTags.SUBPOTENTIALS.toString()).getChildren()) {

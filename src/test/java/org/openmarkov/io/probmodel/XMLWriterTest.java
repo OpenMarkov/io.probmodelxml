@@ -191,7 +191,7 @@ public class XMLWriterTest {
 	private boolean equalPotentials(Potential potential1, Potential potential2) {
 		boolean equals = true;
 		if (potential1.getPotentialRole() == potential2.getPotentialRole() &&
-				potential1.getPotentialType() == potential2.getPotentialType() &&
+				potential1.getClass() == potential2.getClass() &&
 				potential1.getComment().contentEquals(potential2.getComment()) &&
 				potential1.getNumVariables() == potential2.getNumVariables() &&
 				potential1.isUtility() == potential2.isUtility()) {

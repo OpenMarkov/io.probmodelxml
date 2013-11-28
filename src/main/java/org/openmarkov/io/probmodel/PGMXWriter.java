@@ -38,26 +38,17 @@ import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
-import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
 import org.openmarkov.core.model.network.potential.ExponentialPotential;
 import org.openmarkov.core.model.network.potential.LinearRegressionPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
-import org.openmarkov.core.model.network.potential.PotentialType;
-import org.openmarkov.core.model.network.potential.ProductPotential;
 import org.openmarkov.core.model.network.potential.RegressionPotential;
-import org.openmarkov.core.model.network.potential.SameAsPrevious;
-import org.openmarkov.core.model.network.potential.SumPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.WeibullHazardPotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
-import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
-import org.openmarkov.core.model.network.potential.canonical.MinPotential;
-import org.openmarkov.core.model.network.potential.canonical.TuningPotential;
-import org.openmarkov.core.model.network.potential.plugin.RelationPotentialType;
+import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.NetworkType;
@@ -705,10 +696,9 @@ public class PGMXWriter implements ProbNetWriter {
         if (hasRestriction) {
             Potential potential = link.getRestrictionsPotential();
             Element restrictionPotential = new Element(XMLTags.POTENTIAL.toString());
-            PotentialType potentialType = getPotentialType(link.getRestrictionsPotential());
+            String potentialType = potential.getClass().getAnnotation(PotentialType.class).name();
             PotentialRole potentialRole = PotentialRole.LINK_RESTRICTION;
-            restrictionPotential.setAttribute(XMLAttributes.TYPE.toString(),
-                    potentialType.toString());
+            restrictionPotential.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
             restrictionPotential.setAttribute(XMLAttributes.ROLE.toString(),
                     potentialRole.toString());
             Element variables = new Element(XMLTags.VARIABLES.toString());
@@ -765,8 +755,8 @@ public class PGMXWriter implements ProbNetWriter {
     protected void getPotential(ProbNet probNet,
             Potential potential,
             Element potentialElement) {
-        PotentialType potentialType = getPotentialType(potential);
-        potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType.toString());
+        String potentialType = potential.getClass().getAnnotation(PotentialType.class).name();
+        potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
         
         // TODO add function attribute
         // add comment child
@@ -793,8 +783,7 @@ public class PGMXWriter implements ProbNetWriter {
         }
         
         Element valuesElement = null;
-        switch (potentialType) {
-        case TABLE:
+        if (potential instanceof TablePotential) {
             valuesElement = new Element(XMLTags.VALUES.toString());
             valuesElement.setText(getString(((TablePotential) potential).values));
             // Write table values to the XML file
@@ -803,8 +792,7 @@ public class PGMXWriter implements ProbNetWriter {
                 Element uncertainValuesElement = getUncertainValuesElement(potential);
                 potentialElement.addContent(uncertainValuesElement);
             }
-            break;
-        case TREE_ADD:
+        } else if (potential instanceof TreeADDPotential) {
             TreeADDPotential treePotential = (TreeADDPotential) potential;
             // Get the root node of the TreeADD
             Variable topVariable = treePotential.getRootVariable();
@@ -823,12 +811,11 @@ public class PGMXWriter implements ProbNetWriter {
             }
             // Write var names of the table potential to the XML file
             potentialElement.addContent(branchesElement);
-            break;
-        case ICIMODEL:
-            ICIPotential iciPotential = (ICIPotential) potential;
+        } else if (potential instanceof ICIPotential) {
+        	ICIPotential iciPotential = (ICIPotential) potential;
             // Model Element
             Element modelElement = new Element(XMLTags.MODEL.toString());
-            modelElement.setText(iciPotential.getClass().getAnnotation(RelationPotentialType.class)
+            modelElement.setText(iciPotential.getClass().getAnnotation(PotentialType.class)
                     .name());
             potentialElement.addContent(modelElement);
             // Variables element
@@ -874,8 +861,7 @@ public class PGMXWriter implements ProbNetWriter {
             potentialChildElement.addContent(parameterValuesElement);
             subpotentialsElement.addContent(potentialChildElement);
             potentialElement.addContent(subpotentialsElement);
-            break;
-        case WEIBULL_HAZARD:
+        } else if (potential instanceof WeibullHazardPotential) {
             WeibullHazardPotential weibullPotential = (WeibullHazardPotential) potential;
             Variable timeVariable = weibullPotential.getTimeVariable();
             if(timeVariable != null)
@@ -886,20 +872,16 @@ public class PGMXWriter implements ProbNetWriter {
                 potentialElement.addContent(timeVariableElement);
             }
             getRegressionPotential(potentialElement, weibullPotential);
-            break;
-        case EXPONENTIAL_HAZARD:
+        } else if (potential instanceof ExponentialHazardPotential) {
             ExponentialHazardPotential exponentialHazardPotential = (ExponentialHazardPotential) potential;
             getRegressionPotential(potentialElement, exponentialHazardPotential);
-            break;
-        case LINEAR_REGRESSION:
+        } else if (potential instanceof LinearRegressionPotential) {
             LinearRegressionPotential linearRegressionPotential = (LinearRegressionPotential) potential;
             getRegressionPotential(potentialElement, linearRegressionPotential);
-            break;
-        case EXPONENTIAL:
+        } else if (potential instanceof ExponentialPotential) {
             ExponentialPotential exponentialPotential = (ExponentialPotential) potential;
             getRegressionPotential(potentialElement, exponentialPotential);
-            break;            
-        case DELTA:
+        } else if (potential instanceof DeltaPotential) {
             DeltaPotential deltaPotential = (DeltaPotential)potential;
             if(deltaPotential.getConditionedVariable().getVariableType() == VariableType.NUMERIC)
             {
@@ -912,9 +894,6 @@ public class PGMXWriter implements ProbNetWriter {
                 stateElement.setText(deltaPotential.getState().getName());
                 potentialElement.addContent(stateElement);
             }
-            break;
-        default:
-            break;
         }
     }
 
@@ -1229,46 +1208,6 @@ public class PGMXWriter implements ProbNetWriter {
     protected String getXMLNetworkType(ProbNet probNet) {
         NetworkTypeManager networkTypeManager = new NetworkTypeManager();
         return networkTypeManager.getName(probNet.getNetworkType());
-    }
-
-     /**
-     * @return XMLPotentialType
-     * @version 1.0
-     * @version 1.1 - Added TreeADDPotential detection (2011 04 21)
-     */
-    protected PotentialType getPotentialType(Potential potential) {
-        @SuppressWarnings("rawtypes")
-        Class potentialClass = potential.getClass();
-        if (potentialClass == TablePotential.class) {
-            return PotentialType.TABLE;
-        } else if ((potentialClass == MaxPotential.class) || (potentialClass == MinPotential.class)
-                || (potentialClass == TuningPotential.class)) {
-            return PotentialType.ICIMODEL;
-        } else if (potentialClass == TreeADDPotential.class) {
-            return PotentialType.TREE_ADD;
-        } else if (potentialClass == UniformPotential.class) {
-            return PotentialType.UNIFORM;
-        } else if (potentialClass == SameAsPrevious.class) {
-            return PotentialType.SAME_AS_PREVIOUS;
-        } else if (potentialClass == CycleLengthShift.class) {
-            return PotentialType.CYCLE_LENGTH_SHIFT;
-        } else if (potentialClass == SumPotential.class) {
-            return PotentialType.SUM;
-        } else if (potentialClass == ProductPotential.class) {
-            return PotentialType.PRODUCT;
-        } else if (potentialClass == WeibullHazardPotential.class) {
-            return PotentialType.WEIBULL_HAZARD;
-        } else if (potentialClass == ExponentialHazardPotential.class) {
-            return PotentialType.EXPONENTIAL_HAZARD;
-        } else if (potentialClass == LinearRegressionPotential.class) {
-            return PotentialType.LINEAR_REGRESSION;
-        } else if (potentialClass == DeltaPotential.class) {
-            return PotentialType.DELTA;
-        } else if (potentialClass == ExponentialPotential.class) {
-            return PotentialType.EXPONENTIAL;
-        }
-        // TODO To be extended with more potentials types
-        return null;
     }
 
     /**

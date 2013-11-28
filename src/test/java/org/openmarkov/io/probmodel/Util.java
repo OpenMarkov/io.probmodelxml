@@ -1,6 +1,7 @@
 package org.openmarkov.io.probmodel;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.StringWithProperties;
@@ -40,7 +41,7 @@ public class Util {
 		pB.values[1] = 0.2;
         
         //ICI Potential
-        ArrayList<Variable> iciVariables = new ArrayList<Variable>(3);
+        List<Variable> iciVariables = new ArrayList<Variable>(3);
         iciVariables.add(C);
         iciVariables.add(A);
         iciVariables.add(B);
@@ -75,14 +76,14 @@ public class Util {
 
 		// Create potentials
 		// TablePotential X
-		ArrayList<Variable> xVariable = new ArrayList<Variable>(1);
+		List<Variable> xVariable = new ArrayList<Variable>(1);
 		xVariable.add(X);
 		TablePotential pX = new TablePotential(xVariable,
 				PotentialRole.CONDITIONAL_PROBABILITY);
 		pX.values[0] = 0.9;
 		pX.values[1] = 0.1;
 		// TablePotential YX
-		ArrayList<Variable> yxVariables = new ArrayList<Variable>(2);
+		List<Variable> yxVariables = new ArrayList<Variable>(2);
 		yxVariables.add(Y);
 		yxVariables.add(X);
 		TablePotential pYX = new TablePotential(yxVariables,
@@ -92,7 +93,7 @@ public class Util {
 		pYX.values[2] = 0.9;
 		pYX.values[3] = 0.1;
 		// Utility potential DX
-		ArrayList<Variable> dxVariables = new ArrayList<Variable>(2);
+		List<Variable> dxVariables = new ArrayList<Variable>(2);
 		dxVariables.add(D);
 		dxVariables.add(X);
 		TablePotential pDX = new TablePotential(dxVariables,
@@ -110,7 +111,7 @@ public class Util {
 		probNet.addPotential(pDX);
 		
 		// Create agents
-		ArrayList<StringWithProperties> agents = new ArrayList<StringWithProperties>();
+		List<StringWithProperties> agents = new ArrayList<StringWithProperties>();
 		StringWithProperties agent1 = new StringWithProperties("Agent 1 (no properties)");
 		StringWithProperties agent2 = new StringWithProperties("Agent 2");
 		agent2.put("DrNo","007");
