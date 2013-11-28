@@ -419,7 +419,7 @@ public class PGMXWriter implements ProbNetWriter {
     }
 
     protected void getProbNetComment(ProbNet probNet, Element probNetElement, Element commentElement) {
-        if (!probNet.getComment().isEmpty()) {
+        if (probNet.getComment() != null && !probNet.getComment().isEmpty()) {
             CDATA cdata = new CDATA(probNet.getComment());
             /*
              * probNetElement.addContent( commentElement.setText( probNet.
@@ -592,7 +592,7 @@ public class PGMXWriter implements ProbNetWriter {
     }
 
     protected void getCommment(Element variableElement, ProbNode probNode) {
-        if (!probNode.getComment().isEmpty()) {
+        if (probNode.getComment() != null && !probNode.getComment().isEmpty()) {
             CDATA cdata = new CDATA(probNode.getComment());
             variableElement.addContent(new Element(XMLTags.COMMENT.toString()).setContent(cdata));
         }
