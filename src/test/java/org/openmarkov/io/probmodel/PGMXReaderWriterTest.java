@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.exception.ParserException;
@@ -37,9 +38,11 @@ import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
+import org.openmarkov.core.model.network.potential.canonical.TuningPotential;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 
-public class XMLWriterTest {
+public class PGMXReaderWriterTest {
 
     private String rootPath;
     private PGMXWriter writer;
@@ -266,7 +269,28 @@ public class XMLWriterTest {
 	}
 	
     @Test
-    public void iciPotentialsTest() {
+    public void iciPotentialsReadingTest() throws ProbNodeNotFoundException {
+        
+        // Read test network
+        String testNetworkName = rootPath +  "/test-ici-reading.pgmx";
+        
+        ProbNet readProbNet = null;
+        try {
+            readProbNet = reader.loadProbNet(testNetworkName).getProbNet ();
+        } catch (ParserException e) {
+			fail("Can not read network:" + e.getLocalizedMessage ());
+        }
+        
+        Assert.assertNotNull(readProbNet);
+        Assert.assertEquals(9, readProbNet.getNumNodes());
+        Assert.assertEquals(1, readProbNet.getProbNode("I").getNumPotentials());
+        Assert.assertTrue(readProbNet.getProbNode("I").getPotentials().get(0) instanceof TuningPotential);
+        Assert.assertEquals(1, readProbNet.getProbNode("H").getNumPotentials());
+        Assert.assertTrue(readProbNet.getProbNode("H").getPotentials().get(0) instanceof MaxPotential);
+    }
+    
+    @Test
+    public void iciPotentialsWritingTest() {
         ProbNet probNet = Util.buildNetWithICI ();
         
         // Write test network
@@ -328,7 +352,7 @@ public class XMLWriterTest {
 		Variable varA = new Variable("A", stateA);
 		Variable varB = new Variable("B", stateB);
 		Variable varC = new Variable("C", stateC);
-		ArrayList<Variable> variables = new ArrayList<Variable>();
+		List<Variable> variables = new ArrayList<Variable>();
 		variables.add(varB);
 		variables.add(varA);
 		variables.add(varC);

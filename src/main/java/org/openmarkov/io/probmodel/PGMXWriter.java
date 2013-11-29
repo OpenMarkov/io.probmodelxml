@@ -812,20 +812,13 @@ public class PGMXWriter implements ProbNetWriter {
             // Write var names of the table potential to the XML file
             potentialElement.addContent(branchesElement);
         } else if (potential instanceof ICIPotential) {
+        	potentialElement.setAttribute(XMLAttributes.TYPE.toString(), "ICIModel");
         	ICIPotential iciPotential = (ICIPotential) potential;
             // Model Element
             Element modelElement = new Element(XMLTags.MODEL.toString());
             modelElement.setText(iciPotential.getClass().getAnnotation(PotentialType.class)
                     .name());
             potentialElement.addContent(modelElement);
-            // Variables element
-            Element varsElement = new Element(XMLTags.VARIABLES.toString());
-            for (Variable variable : iciPotential.getVariables()) {
-                Element variableElement = new Element(XMLTags.VARIABLE.toString());
-                variableElement.setAttribute("name", variable.getName());
-                varsElement.addContent(variableElement);
-            }
-            potentialElement.addContent(varsElement);
             // Subpotentials element
             Element subpotentialsElement = new Element(XMLTags.SUBPOTENTIALS.toString());
             Variable conditionedVariable = iciPotential.getVariables().get(0);

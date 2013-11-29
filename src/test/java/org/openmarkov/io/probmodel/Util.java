@@ -25,7 +25,7 @@ public class Util {
 
         // Create potentials
         // TablePotential A
-        ArrayList<Variable> aVariable = new ArrayList<Variable>(1);
+        List<Variable> aVariable = new ArrayList<Variable>(1);
         aVariable.add(A);
         TablePotential pA = new TablePotential(aVariable,
 				PotentialRole.CONDITIONAL_PROBABILITY);
@@ -33,7 +33,7 @@ public class Util {
 		pA.values[1] = 0.1;
         
         // TablePotential B
-        ArrayList<Variable> bVariable = new ArrayList<Variable>(1);
+        List<Variable> bVariable = new ArrayList<Variable>(1);
         bVariable.add(B);
 		TablePotential pB = new TablePotential(aVariable,
 				PotentialRole.CONDITIONAL_PROBABILITY);

@@ -233,7 +233,7 @@ public class PGMXReader implements ProbNetReader {
         Element xmlCriteronRoot = root.getChild(XMLTags.DECISION_CRITERIA.toString());
         if (xmlCriteronRoot != null) {
             List<Element> xmlCriterion = xmlCriteronRoot.getChildren();
-            ArrayList<StringWithProperties> criteria = new ArrayList<>();
+            List<StringWithProperties> criteria = new ArrayList<>();
             for (Element criterionElement : xmlCriterion) {
                 String criterionName = criterionElement.getAttributeValue(XMLAttributes.NAME.toString());
                 AdditionalProperties criterionProperties = getAdditionalProperties(criterionElement);
@@ -1167,9 +1167,7 @@ public class PGMXReader implements ProbNetReader {
             potential = getSumPotential(xmlPotential, probNet, xmlRole, variables);
         }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(ProductPotential.class))) {
             potential = getProductPotential(xmlPotential, probNet, xmlRole, variables);
-		} else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(MinPotential.class))
-				|| sXmlPotentialType.equals(PotentialManager.getPotentialName(MaxPotential.class))
-				|| sXmlPotentialType.equals(PotentialManager.getPotentialName(TuningPotential.class))) {
+		} else if (sXmlPotentialType.equals("ICIModel")){
 			potential = getICIPotential(xmlPotential, probNet, xmlRole, variables);
         }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(WeibullHazardPotential.class))) {
             potential = getWeibullPotential(xmlPotential, probNet, xmlRole, variables);
