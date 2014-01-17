@@ -425,6 +425,7 @@ public class PGMXWriter implements ProbNetWriter {
              * probNetElement.addContent( commentElement.setText( probNet.
              * getComment() ) );
              */
+            commentElement.setAttribute(XMLAttributes.SHOW_COMMENT.toString(), String.valueOf(probNet.getShowCommentWhenOpening()));
             probNetElement.addContent(commentElement.addContent(cdata));
         }
     }

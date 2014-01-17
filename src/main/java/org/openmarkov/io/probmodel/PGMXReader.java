@@ -172,7 +172,7 @@ public class PGMXReader implements ProbNetReader {
             // TODO Read Inference options
             // TODO Read Policies
             probNet = getConstraints(xMLProbNet, probNet);
-            probNet.setComment(getComment(xMLProbNet));
+            probNet.setComment(getProbNetComment(xMLProbNet, probNet));
             probNet.setName(FilenameUtils.getName(netName));
             getDecisionCriterion(xMLProbNet, probNet);
             getVariables(xMLProbNet, probNet);
@@ -352,10 +352,25 @@ public class PGMXReader implements ProbNetReader {
      * @param root
      *            . <code>Element</code>
      */
+    protected String getProbNetComment(Element root, ProbNet probNet) {
+        Element xmlComments = root.getChild(XMLTags.COMMENT.toString());
+        if (xmlComments != null) {
+        	String showCommentWhenOpening = xmlComments.getAttributeValue(XMLAttributes.SHOW_COMMENT.toString());
+            probNet.setShowCommentWhenOpening(Boolean.valueOf(showCommentWhenOpening));
+        	String comment = xmlComments.getText();
+            return textToHtml(comment);
+        }
+        return "";
+    }
+    
+    /**
+     * @param root
+     *            . <code>Element</code>
+     */
     protected String getComment(Element root) {
         Element xmlComments = root.getChild(XMLTags.COMMENT.toString());
         if (xmlComments != null) {
-            String comment = xmlComments.getText();
+        	String comment = xmlComments.getText();
             return textToHtml(comment);
         }
         return "";

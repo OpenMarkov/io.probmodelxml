@@ -20,6 +20,7 @@ public enum XMLAttributes {
 	NUMERIC_VALUE("numericValue"),
 	ORDER("order"),
 	ROLE("role"),
+	SHOW_COMMENT("showWhenOpeningNetwork"),
 	TYPE("type"),
 	VALUE("value"),
 	VAR1("var1"),
