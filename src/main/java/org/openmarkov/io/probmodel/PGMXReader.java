@@ -118,8 +118,6 @@ public class PGMXReader implements ProbNetReader {
             throws ParserException {
         SAXBuilder builder = new SAXBuilder();
         Document document = null;
-        ProbNet probNet = null;
-        List<EvidenceCase> evidence = null;
         try {
             document = builder.build(file);
         } catch (JDOMException e) {
@@ -128,13 +126,23 @@ public class PGMXReader implements ProbNetReader {
             throw new ParserException("General Input/Output error reading " + netName + ".\n" + e.getMessage());
         }
         Element root = document.getRootElement();
-        version = root.getAttributeValue(XMLAttributes.FORMAT_VERSION.toString());
+        
+        return loadProbNetInfo(root,netName);
+    }
+
+    public ProbNetInfo loadProbNetInfo(Element root,String netName) throws ParserException{
+    	ProbNet probNet = null;
+    	List<EvidenceCase> evidence = null;
+    	
+    	version = root.getAttributeValue(XMLAttributes.FORMAT_VERSION.toString());
         probNet = getProbNet(root, netName);
         evidence = getEvidence(root, probNet);
         getPolicies(root, probNet);
         return new ProbNetInfo(probNet, evidence);
     }
-
+    
+    
+    
     /**
      * @param root
      * @param netName
@@ -156,35 +164,59 @@ public class PGMXReader implements ProbNetReader {
     protected ProbNet getProbNet(Element root, String netName, Map<String, ProbNet> classes)
             throws ParserException {
         ProbNet probNet = null;
-        Element xMLProbNet = root.getChild(XMLTags.PROB_NET.toString());
+        Element xMLProbNet = root.getChild(getStringTagNetwork());
         if (xMLProbNet != null) {// Read prob net
-                                 // =
-                                 // xMLProbNet.getAttribute(XMLAttributes.TYPE.toString());
-            NetworkType networkType = getNetworkType(xMLProbNet);
-            // TODO OOPN start
-            if (xMLProbNet.getChild(XMLTags.OOPN.toString()) != null) {
-                probNet = new OOPNet(networkType);
-            } else {
-                // TODO OOPN end
-                probNet = new ProbNet(networkType);
-            }
-            getAdditionalConstraints(probNet, xMLProbNet);
-            // TODO Read Inference options
-            // TODO Read Policies
-            probNet = getConstraints(xMLProbNet, probNet);
-            probNet.setComment(getProbNetComment(xMLProbNet, probNet));
-            probNet.setName(FilenameUtils.getName(netName));
-            getDecisionCriterion(xMLProbNet, probNet);
-            getVariables(xMLProbNet, probNet);
-            getLinks(xMLProbNet, probNet);
-            getPotentials(xMLProbNet, probNet);
-            getAgents(xMLProbNet, probNet);
-            getAdditionalProperties(xMLProbNet, probNet);
-            // TODO OOPN start
-            getOOPN(netName, xMLProbNet, probNet, classes);
-            // TODO OOPN end
+        	
+        	probNet = initializeProbNet(xMLProbNet,netName);
+        	getVariablesLinksAndPotentials(xMLProbNet,probNet);
+        	getNetworkAdvancedInformation(xMLProbNet,probNet, netName, classes);
         }
         return probNet;
+    }
+    
+    protected void getNetworkAdvancedInformation(Element xMLProbNet, ProbNet probNet, String netName, Map<String, ProbNet> classes) throws ParserException {
+    	 getAgents(xMLProbNet, probNet);
+         getAdditionalProperties(xMLProbNet, probNet);
+         // TODO OOPN start
+         getOOPN(netName, xMLProbNet, probNet, classes);
+		
+	}
+
+	protected void getVariablesLinksAndPotentials(Element xMLProbNet, ProbNet probNet) throws ParserException{
+    	getVariables(xMLProbNet, probNet);
+        getLinks(xMLProbNet, probNet);
+        getPotentials(xMLProbNet, probNet);
+    }
+    
+    
+    /**
+     * @return The string of the tag encloses the network
+     */
+    protected String getStringTagNetwork(){
+    	return XMLTags.PROB_NET.toString();
+    }
+    
+    
+    protected ProbNet initializeProbNet(Element xMLProbNet, String netName) throws ParserException{
+    	ProbNet probNet;
+    	 // =
+        // xMLProbNet.getAttribute(XMLAttributes.TYPE.toString());
+		NetworkType networkType = getNetworkType(xMLProbNet);
+		// TODO OOPN start
+		if (xMLProbNet.getChild(XMLTags.OOPN.toString()) != null) {
+		probNet = new OOPNet(networkType);
+		} else {
+		// TODO OOPN end
+		probNet = new ProbNet(networkType);
+		}
+		   getAdditionalConstraints(probNet, xMLProbNet);
+           // TODO Read Inference options
+           // TODO Read Policies
+           probNet = getConstraints(xMLProbNet, probNet);
+           probNet.setComment(getProbNetComment(xMLProbNet, probNet));
+           probNet.setName(FilenameUtils.getName(netName));
+           getDecisionCriterion(xMLProbNet, probNet);
+		return probNet;
     }
 
     protected void getAdditionalProperties(Element root, ProbNet probNet) {
@@ -389,117 +421,147 @@ public class PGMXReader implements ProbNetReader {
      */
     protected void getVariables(Element root, ProbNet probNet)
             throws ParserException {
-        Element xmlVariablesRoot = root.getChild(XMLTags.VARIABLES.toString());
+    	Element xmlVariablesRoot = getRootContainsVariables(root);
         if (xmlVariablesRoot != null) {
-            List<Element> xmlVariables = xmlVariablesRoot.getChildren();
-            for (Element variableElement : xmlVariables) { // Variables
-                VariableType variableType = getXMLVariableType(variableElement);
-                NodeType nodeType = getXMLNodeType(variableElement);
-                String variableName = variableElement.getAttributeValue(XMLAttributes.NAME.toString());
-                String stringTimeSlice = variableElement.getAttributeValue(XMLAttributes.TIMESLICE.toString());
-                if (stringTimeSlice != null) {
-                    variableName = variableName.replace(" [" + stringTimeSlice + "]", "");
+            List<Element> xmlVariables = getVariablesElements(xmlVariablesRoot);
+            loadVariables(xmlVariables,probNet);
+        }
+    }
+    
+    protected Element getRootContainsVariables(Element rootNetwork) {
+    	return rootNetwork.getChild(XMLTags.VARIABLES.toString());
+	}
+    
+    protected List<Element> getVariablesElements(Element xmlVariablesRoot){
+    	return xmlVariablesRoot.getChildren();
+    }
+
+	protected void loadVariables( List<Element> xmlVariables,ProbNet probNet) throws ParserException{
+    	for (Element variableElement : xmlVariables) { // Variables
+            loadVariable(variableElement,probNet);
+        }
+    }
+	
+	 protected void loadVariable(Element variableElement,ProbNet probNet) throws ParserException{
+		 VariableType variableType = getXMLVariableType(variableElement);
+         NodeType nodeType = getXMLNodeType(variableElement);
+         String variableName = getVariableName(variableElement);
+		 
+		 loadVariableAdvancedInformation(variableElement,probNet,variableType,nodeType,variableName);
+	 }
+	 
+	 protected String getVariableName(Element variableElement){
+		 return variableElement.getAttributeValue(XMLAttributes.NAME.toString());
+	 }
+	 
+	 protected Element getXMLRootStates(Element variableElement){
+		 return variableElement.getChild(XMLTags.STATES.toString());
+	 }
+    
+    
+    protected void loadVariableAdvancedInformation(Element variableElement,ProbNet probNet, VariableType variableType, NodeType nodeType, String variableName) throws ParserException{
+        String stringTimeSlice = variableElement.getAttributeValue(XMLAttributes.TIMESLICE.toString());
+        if (stringTimeSlice != null) {
+            variableName = variableName.replace(" [" + stringTimeSlice + "]", "");
+        }
+        Variable variable = null;
+        // Coordinates
+        int x = getXMLXCoordinate(variableElement);
+        int y = getXMLYCoordinate(variableElement);
+        Double precision = getXMLPrecision(variableElement);
+        // States & intervals
+        State[] states = null;
+        if ((nodeType == NodeType.CHANCE) || (nodeType == NodeType.DECISION)) {
+            if ((variableType == VariableType.FINITE_STATES)
+                    || (variableType == VariableType.DISCRETIZED)) {
+                Element statesElement = getXMLRootStates(variableElement);
+                if (statesElement != null) { // jlgozalo. 25/10/2009
+                    states = getXMLStates(statesElement); // previously
+                    // without null control
+                } else {
+                    throw new ParserException("States list not found in finite states variable "
+                            + variableName);
                 }
-                Variable variable = null;
-                // Coordinates
-                int x = getXMLXCoordinate(variableElement);
-                int y = getXMLYCoordinate(variableElement);
-                Double precision = getXMLPrecision(variableElement);
-                // States & intervals
-                State[] states = null;
-                if ((nodeType == NodeType.CHANCE) || (nodeType == NodeType.DECISION)) {
-                    if ((variableType == VariableType.FINITE_STATES)
-                            || (variableType == VariableType.DISCRETIZED)) {
-                        Element statesElement = variableElement.getChild(XMLTags.STATES.toString());
-                        if (statesElement != null) { // jlgozalo. 25/10/2009
-                            states = getXMLStates(statesElement); // previously
-                            // without null control
-                        } else {
-                            throw new ParserException("States list not found in finite states variable "
-                                    + variableName);
+            }
+            if (variableType == VariableType.FINITE_STATES) {
+                variable = new Variable(variableName, states);
+            } else {
+                // Common part to CONTINUOUS and DISCRETIZED
+                try {
+                    if (variableType == VariableType.NUMERIC) {
+                        variable = getXMLContinuousVariable(variableElement, variableName);
+                    } else { // DISCRETIZED variable. Read sub-intervals
+                        Element thresholdsElement = variableElement.getChild(XMLTags.THRESHOLDS.toString());
+                        variable = getXMLDiscretizedVariable(thresholdsElement,
+                                states,
+                                variableName);
+                    }
+                } catch (DataConversionException e) {
+                    throw new ParserException("Data conversion "
+                            + "problem with variable "
+                            + variableName
+                            + ".");
+                }
+            }
+        } else { // utility only??
+            variable = new Variable(variableName);
+            // decision criterion
+            if (nodeType == NodeType.UTILITY) {
+                Element decisionCriteria = variableElement.getChild(XMLTags.CRITERION.toString());
+                if (decisionCriteria != null) {
+                    for (StringWithProperties criterion : probNet.getDecisionCriteria()) {
+                        if (criterion.getString().equals(decisionCriteria.getAttributeValue(XMLAttributes.NAME.toString()))) {
+                            variable.setDecisionCriterion(criterion);
+                            break;
                         }
                     }
-                    if (variableType == VariableType.FINITE_STATES) {
-                        variable = new Variable(variableName, states);
-                    } else {
-                        // Common part to CONTINUOUS and DISCRETIZED
-                        try {
-                            if (variableType == VariableType.NUMERIC) {
-                                variable = getXMLContinuousVariable(variableElement, variableName);
-                            } else { // DISCRETIZED variable. Read sub-intervals
-                                Element thresholdsElement = variableElement.getChild(XMLTags.THRESHOLDS.toString());
-                                variable = getXMLDiscretizedVariable(thresholdsElement,
-                                        states,
-                                        variableName);
-                            }
-                        } catch (DataConversionException e) {
-                            throw new ParserException("Data conversion "
-                                    + "problem with variable "
-                                    + variableName
-                                    + ".");
-                        }
-                    }
-                } else { // utility only??
-                    variable = new Variable(variableName);
-                    // decision criterion
-                    if (nodeType == NodeType.UTILITY) {
-                        Element decisionCriteria = variableElement.getChild(XMLTags.CRITERION.toString());
-                        if (decisionCriteria != null) {
-                            for (StringWithProperties criterion : probNet.getDecisionCriteria()) {
-                                if (criterion.getString().equals(decisionCriteria.getAttributeValue(XMLAttributes.NAME.toString()))) {
-                                    variable.setDecisionCriterion(criterion);
-                                    break;
-                                }
-                            }
-                        }
-                    }
                 }
-                // Set timeSlice
-                if (stringTimeSlice != null) {
-                    variable.setTimeSlice(Integer.parseInt(stringTimeSlice));
-                }
-                // Set unit
-                Element xMLUnit = variableElement.getChild(XMLTags.UNIT.toString());
-                if (xMLUnit != null) {
-                    String unit = xMLUnit.getText();
-                    variable.setUnit(new StringWithProperties(unit));
-                }                
-                // other additionalProperties
-                HashMap<String, String> properties = getProperties(variableElement);
-                // comment
-                ProbNode probNode = probNet.addProbNode(variable, nodeType);
-                // always Observed property
-                Element alwaysObserved = variableElement.getChild(XMLTags.ALWAYS_OBSERVED.toString());
-                if (alwaysObserved != null) {
-                    probNode.setAlwaysObserved(true);
-                }
-                if (properties.get(XMLTags.PURPOSE.toString()) != null) {
-                    probNode.setPurpose(properties.get(XMLTags.PURPOSE.toString()));
-                    properties.remove(XMLTags.PURPOSE.toString());
-                }
-                // TODO revisar el posible error al convertir un string a número
-                if (properties.get(XMLTags.RELEVANCE.toString()) != null) {
-                    probNode.setRelevance(Double.valueOf(properties.get(XMLTags.RELEVANCE.toString())));
-                    properties.remove(XMLTags.RELEVANCE.toString());
-                }
-                // TODO OOPN start
-                if (variableElement.getAttribute(XMLAttributes.IS_INPUT.toString()) != null) {
-                    boolean isInput = Boolean.parseBoolean(variableElement.getAttribute(XMLAttributes.IS_INPUT.toString()).getValue());
-                    probNode.setInput(isInput);
-                }
-                // TODO OOPN end
-                probNode.setComment(getComment(variableElement));
-                // with the created probNode, put position (x, y)
-                probNode.getNode().setCoordinateX(x);
-                probNode.getNode().setCoordinateY(y);
-                if (precision != null) {
-                    probNode.getVariable().setPrecision(precision);
-                }
-                if (properties != null) {
-                    for (String key : new ArrayList<String>(properties.keySet())) {
-                        probNode.additionalProperties.put(key, properties.get(key));
-                    }
-                }
+            }
+        }
+        // Set timeSlice
+        if (stringTimeSlice != null) {
+            variable.setTimeSlice(Integer.parseInt(stringTimeSlice));
+        }
+        // Set unit
+        Element xMLUnit = variableElement.getChild(XMLTags.UNIT.toString());
+        if (xMLUnit != null) {
+            String unit = xMLUnit.getText();
+            variable.setUnit(new StringWithProperties(unit));
+        }                
+        // other additionalProperties
+        HashMap<String, String> properties = getProperties(variableElement);
+        // comment
+        ProbNode probNode = probNet.addProbNode(variable, nodeType);
+        // always Observed property
+        Element alwaysObserved = variableElement.getChild(XMLTags.ALWAYS_OBSERVED.toString());
+        if (alwaysObserved != null) {
+            probNode.setAlwaysObserved(true);
+        }
+        if (properties.get(XMLTags.PURPOSE.toString()) != null) {
+            probNode.setPurpose(properties.get(XMLTags.PURPOSE.toString()));
+            properties.remove(XMLTags.PURPOSE.toString());
+        }
+        // TODO revisar el posible error al convertir un string a número
+        if (properties.get(XMLTags.RELEVANCE.toString()) != null) {
+            probNode.setRelevance(Double.valueOf(properties.get(XMLTags.RELEVANCE.toString())));
+            properties.remove(XMLTags.RELEVANCE.toString());
+        }
+        // TODO OOPN start
+        if (variableElement.getAttribute(XMLAttributes.IS_INPUT.toString()) != null) {
+            boolean isInput = Boolean.parseBoolean(variableElement.getAttribute(XMLAttributes.IS_INPUT.toString()).getValue());
+            probNode.setInput(isInput);
+        }
+        // TODO OOPN end
+        probNode.setComment(getComment(variableElement));
+        // with the created probNode, put position (x, y)
+        probNode.getNode().setCoordinateX(x);
+        probNode.getNode().setCoordinateY(y);
+        if (precision != null) {
+            probNode.getVariable().setPrecision(precision);
+        }
+        if (properties != null) {
+            for (String key : new ArrayList<String>(properties.keySet())) {
+                probNode.additionalProperties.put(key, properties.get(key));
             }
         }
     }
@@ -676,14 +738,23 @@ public class PGMXReader implements ProbNetReader {
      * @return variable states. <code>String[]</code>
      */
     protected State[] getXMLStates(Element variableElement) {
-        List<Element> variableStatesElements = variableElement.getChildren();
+        List<Element> variableStatesElements = getStatesElements(variableElement);
         State[] states = new State[variableStatesElements.size()];
         int i = 0;
         for (Element stateElement : variableStatesElements) {
-            String stateName = stateElement.getAttributeValue(XMLAttributes.NAME.toString());
+            String stateName = getStateName(stateElement);
             states[i++] = new State(stateName);
         }
         return states;
+    }
+    
+    protected String getStateName(Element stateElement){
+    	return stateElement.getAttributeValue(XMLAttributes.NAME.toString());
+    }
+    
+    
+    protected List<Element> getStatesElements(Element rootStates){
+    	return rootStates.getChildren();
     }
 
     /**
