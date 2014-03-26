@@ -9,15 +9,12 @@
 
 package org.openmarkov.io.probmodel;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.io.File;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import org.junit.Assert;
@@ -27,15 +24,12 @@ import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
 import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.model.graph.Link;
-import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.ProbNetTest;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.constraint.PNConstraint;
-import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
@@ -85,7 +79,7 @@ public class PGMXReaderWriterTest {
 		}
 		
 		// Compare both networks
-		compareNetworks(trivialNet, trivialNetRead);
+		ProbNetTest.compareNetworks(trivialNet, trivialNetRead);
 	}
 	
 	@Test
@@ -98,7 +92,7 @@ public class PGMXReaderWriterTest {
 			String testNetwork = "/test-" + networkTestName;
 			writer.writeProbNet(rootPath +  testNetwork, probNet1);
 			ProbNet probNet2 = reader.loadProbNet(rootPath +  testNetwork).getProbNet ();
-			compareNetworks(probNet1, probNet2);
+			ProbNetTest.compareNetworks(probNet1, probNet2);
 		} catch (ParserException e) {
 			fail("Parser exception: " + e.getLocalizedMessage());
 		} catch (WriterException e) {
@@ -106,169 +100,7 @@ public class PGMXReaderWriterTest {
 		}
 	}
 	
-	// TODO Mover a ProbNet. Sobrecargar método equals.
-	/** Compares to probNets: number of nodes, variables, links and potentials. 
-	 * @param probNet1. <code>ProbNet</code>
-	 * @param probNet2. <code>ProbNet</code> */
-	private void compareNetworks(ProbNet probNet1, ProbNet probNet2) {
-		// Compare network type restrictions
-		assertEquals(probNet1.getNetworkType(), probNet2.getNetworkType());
-		// Compare constraints
-		for (PNConstraint constraint2 : probNet2.getConstraints()) {
-		    boolean found = true;
-		    for (PNConstraint constraint1 : probNet1.getConstraints()) {
-		        found |= constraint1.getClass () == constraint2.getClass();
-		    }
-			assertTrue(found);
-		}
-		// Compare variables
-		// Number of nodes of each node type
-		for (NodeType nodeType : NodeType.values()) {
-			assertEquals(probNet1.getNumNodes(nodeType), 
-					probNet2.getNumNodes(nodeType));
-		}
-		// Variables
-		List<Variable> variables1 = probNet1.getVariables();
-		for (Variable variable1 : variables1) {
-			String variableName1 = variable1.getName();
-			try {
-				ProbNode probNode2 = probNet2.getProbNode(variableName1);
-				ProbNode probNode1 = probNet1.getProbNode(variable1);
-				Node node1 = probNode1.getNode();
-				Node node2 = probNode2.getNode();
-				// Checks that probNode1 and probNode2 has the same number of 
-				// children, siblings and parents.
-				assertEquals(node1.getNumChildren(), node2.getNumChildren());
-				assertEquals(node1.getNumParents(), node2.getNumParents());
-				assertEquals(node1.getNumSiblings(), node2.getNumSiblings());
-				// Checks the variable name
-				Variable variable2 = probNode2.getVariable();
-				assertTrue(variableName1.contentEquals(variable2.getName()));
-				assertEquals(probNode1.isAlwaysObserved(),probNode2.isAlwaysObserved());
-				// Check that the states are the same
-				int numStates1 = variable1.getNumStates();
-				assertEquals(numStates1, variable2.getNumStates());
-				for (int i = 0; i < numStates1; i++) {
-					assertTrue(variable1.getStateName(i).contentEquals(
-							variable2.getStateName(i)));
-				}
-				// checks the links
-				assertEquals(node1.getLinks().size(),node2.getLinks().size());
-				Iterator<Link> it1= node1.getLinks().iterator();
-				Iterator<Link> it2= node2.getLinks().iterator();
-				while(it1.hasNext() && it2.hasNext())
-				{
-					Link link1=(Link) it1.next();
-					Link link2= (Link) it2.next();
-					 assertEquals(((ProbNode)link1.getNode1().getObject()).getVariable().getName()
-							 ,((ProbNode)link2.getNode1().getObject()).getVariable().getName());
-					 assertEquals(((ProbNode)link1.getNode2().getObject()).getVariable().getName()
-							 ,((ProbNode)link2.getNode2().getObject()).getVariable().getName());
-					assertEquals(link1.hasRestrictions(),link2.hasRestrictions());
-					assertEquals(link1.hasRevealingConditions(),link2.hasRevealingConditions());
-					
-				}
-				
-				// Check that the potentials are the same
-				List<Potential> potentials1 = probNode1.getPotentials();
-				List<Potential> potentials2 = probNode2.getPotentials();
-				int numPotentials1 = potentials1.size();
-				assertEquals(numPotentials1, potentials2.size());
-				// Until now (24-11-2011) a node has 0 or 1 potentials
-				if (numPotentials1 == 1) { 
-					assertTrue(equalPotentials(potentials1.get(0), potentials2.get(0)));
-				}
-			} catch (ProbNodeNotFoundException e) {
-				fail("Node " + variableName1 + " not found.");
-			}
-		}
-	}
-	
-	// TODO Mover este método a Potential. Sobrecargar equals y poner en el comentario que 
-	// equals ya NO consiste en comparar la dirección de memoria de dos objetos
-	// TODO Cada tipo de potential tiene que tener un método equals y llamar al del padre
-	/** Compares potential1 and potential2.
-	 * @param potential1. <code>Potential</code>
-	 * @param potential2. <code>Potential</code>
-	 * @return <code>true</code> if both potentials are equal. */
-	private boolean equalPotentials(Potential potential1, Potential potential2) {
-		boolean equals = true;
-		if (potential1.getPotentialRole() == potential2.getPotentialRole() &&
-				potential1.getClass() == potential2.getClass() &&
-				potential1.getComment().contentEquals(potential2.getComment()) &&
-				potential1.getNumVariables() == potential2.getNumVariables() &&
-				potential1.isUtility() == potential2.isUtility()) {
-		    List<Variable> variables1 = potential1.getVariables();
-		    List<Variable> variables2 = potential2.getVariables();
-			int numVariables = variables1.size();
-			int i = 0;
-			while (i < numVariables && equals) {
-				if (!equalVariables(variables1.get(i), variables2.get(i))) {
-					equals = false;
-				}
-				i++;
-			}
-			// TODO Mover a TablePotential
-			if (potential1 instanceof TablePotential && potential2 instanceof TablePotential) {
-				double[] values1 = ((TablePotential)potential1).values;
-				double[] values2 = ((TablePotential)potential2).values;
-				equals = values1.length == values2.length;
-				i = 0; 
-				while (equals && i < values1.length) {
-					equals = values1[i] == values2[i];
-					i++;
-				}
-			}
-		}
-		return equals;
-	}
-	
-	// TODO Mover este método a Variable. Sobrecargar equals y poner en el comentario que 
-	// equals ya NO consiste en comparar la dirección de memoria de dos objetos
-	// TODO Cada tipo de variable tiene que tener un método equals y llamar al del padre
-	/** Compares variable1 and variable2.
-	 * @param variable1. <code>Variable</code>
-	 * @param variable2. <code>Variable</code>
-	 * @return <code>true</code> if both variables are equal. */
-	private boolean equalVariables(Variable variable1, Variable variable2) {
-		boolean equals = true;
-		// TODO Usar en Variable.equals: if (!super.equals(variableReceived)) {...}
-		if (variable1.getVariableType() == variable2.getVariableType() &&
-				variable1.isTemporal() == variable2.isTemporal() && 
-				variable1.getNumStates() == variable2.getNumStates() &&
-				variable1.getBaseName().contentEquals(variable2.getBaseName()) &&
-				variable1.getName().contentEquals(variable2.getName())) {
-			State[] states1 = variable1.getStates();
-			State[] states2 = variable2.getStates();
-			int i = 0;
-			while (i < states1.length && equals) {
-				if (!equalStates(states1[i], states2[i])) {
-					equals = false;
-				}
-				i++;
-			}
-			if (equals) {
-				PartitionedInterval interval1 = variable1.getPartitionedInterval();
-				PartitionedInterval interval2 = variable2.getPartitionedInterval();
-				
-				equals = (interval1 == null &&	interval2 == null) || 
-						(interval1 != null && interval2 != null);
-				if (equals && interval1 != null) {
-					equals = interval1.equals(interval2);
-				}
-			}
-		}
-		return equals;
-	}
-
-	// TODO Mover este método a State. Sobrecargar equals y poner en el comentario que 
-	// equals ya NO consiste en comparar la dirección de memoria de dos objetos
-	// TODO Cada tipo de State tiene que tener un método equals y llamar al del padre
-	private boolean equalStates(State state1, State state2) {
-		return state1.getName().contentEquals(state2.getName());
-	}
-	
-    @Test
+	@Test
     public void iciPotentialsReadingTest() throws ProbNodeNotFoundException {
         
         // Read test network
@@ -311,7 +143,7 @@ public class PGMXReaderWriterTest {
         }
         
         // Compare both networks
-        compareNetworks(probNet, readProbNet);        
+        ProbNetTest.compareNetworks(probNet, readProbNet);        
     }
     
     @Test
@@ -337,7 +169,7 @@ public class PGMXReaderWriterTest {
 		}
 
 		// Compare both networks
-		compareNetworks(probNet, readProbNet);
+		ProbNetTest.compareNetworks(probNet, readProbNet);
 	}
 
 	private ProbNet createDecisionAnalysisNet() {
