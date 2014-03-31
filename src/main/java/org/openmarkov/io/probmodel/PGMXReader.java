@@ -37,7 +37,7 @@ import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.ProbNode;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.Variable;
@@ -531,7 +531,7 @@ public class PGMXReader implements ProbNetReader {
         // other additionalProperties
         HashMap<String, String> properties = getProperties(variableElement);
         // comment
-        ProbNode probNode = probNet.addProbNode(variable, nodeType);
+        Node probNode = probNet.addNode(variable, nodeType);
         // always Observed property
         Element alwaysObserved = variableElement.getChild(XMLTags.ALWAYS_OBSERVED.toString());
         if (alwaysObserved != null) {
@@ -554,8 +554,8 @@ public class PGMXReader implements ProbNetReader {
         // TODO OOPN end
         probNode.setComment(getComment(variableElement));
         // with the created probNode, put position (x, y)
-        probNode.getNode().setCoordinateX(x);
-        probNode.getNode().setCoordinateY(y);
+        probNode.setCoordinateX(x);
+        probNode.setCoordinateY(y);
         if (precision != null) {
             probNode.getVariable().setPrecision(precision);
         }
@@ -621,7 +621,7 @@ public class PGMXReader implements ProbNetReader {
      * @return Double
      */
     protected Double getXMLRelevance(Element aditionalElement) {
-        double relevance = ProbNode.defaultRelevance;
+        double relevance = Node.defaultRelevance;
         if (aditionalElement != null) {
             Element relevanceElement = aditionalElement.getChild(XMLTags.RELEVANCE.toString());
             if (relevanceElement != null) {
@@ -887,7 +887,7 @@ public class PGMXReader implements ProbNetReader {
             throws ParserException {
         Element xmlLinksRoot = root.getChild(XMLTags.LINKS.toString());
         if (xmlLinksRoot != null) {
-            probNet.getGraph().makeLinksExplicit(true);
+            probNet.makeLinksExplicit(true);
             List<Element> xmlLinks = getPotentialVariablesElements(xmlLinksRoot);
             for (Element xmlLink : xmlLinks) {
                 // get link information from xmlLink
@@ -897,8 +897,8 @@ public class PGMXReader implements ProbNetReader {
                 try {
                     Variable variable1 = getVariable(variablesElement.get(0), probNet);
                     Variable variable2 = getVariable(variablesElement.get(1), probNet);
-                    ProbNode node1 = probNet.getProbNode(variable1);
-                    ProbNode node2 = probNet.getProbNode(variable2);
+                    Node node1 = probNet.getNode(variable1);
+                    Node node2 = probNet.getNode(variable2);
                     boolean directed = xmlLink.getAttribute(XMLAttributes.DIRECTED.toString()).getBooleanValue();
                     // create link
                     probNet.addLink(variable1, variable2, directed);
@@ -906,17 +906,13 @@ public class PGMXReader implements ProbNetReader {
                     Element xmlPotential = xmlLink.getChild(XMLTags.POTENTIAL.toString());
                     if (xmlPotential != null) {
                         Potential potential = getPotential(xmlPotential, probNet);
-                        Link link = probNet.getGraph().getLink(node1.getNode(),
-                                node2.getNode(),
-                                directed);
+                        Link<Node> link = probNet.getLink(node1, node2, directed);
                         link.initializesRestrictionsPotential();
                         link.setRestrictionsPotential(potential);
                     }
                     Element xmlRevelationCondition = xmlLink.getChild(XMLTags.REVELATION_CONDITIONS.toString());
                     if (xmlRevelationCondition != null) {
-                        Link link = probNet.getGraph().getLink(node1.getNode(),
-                                node2.getNode(),
-                                directed);
+                        Link<Node> link = probNet.getLink(node1, node2, directed);
                         getRevelationConditions(xmlRevelationCondition, link);
                     }
                 } catch (DataConversionException e) {
@@ -928,9 +924,9 @@ public class PGMXReader implements ProbNetReader {
         }
     }
 
-    protected void getRevelationConditions(Element root, Link link)
+    protected void getRevelationConditions(Element root, Link<Node> link)
             throws ParserException {
-        ProbNode node = (ProbNode) link.getNode1().getObject();
+        Node node = link.getNode1();
         Variable var = node.getVariable();
         List<Element> xmlStates = root.getChildren(XMLTags.STATE.toString());
         for (Element elementState : xmlStates) {
@@ -1676,11 +1672,11 @@ public class PGMXReader implements ProbNetReader {
                                     loadProbNet(folder + "\\" + className).getProbNet());
                         }
                         ProbNet classNet = classes.get(className);
-                        List<ProbNode> instanceNodes = new ArrayList<ProbNode>();
+                        List<Node> instanceNodes = new ArrayList<Node>();
                         // build this list from current node list and classNet
-                        for (ProbNode probNode : classNet.getProbNodes()) {
+                        for (Node probNode : classNet.getNodes()) {
                             try {
-                                instanceNodes.add(probNet.getProbNode(name
+                                instanceNodes.add(probNet.getNode(name
                                         + "."
                                         + probNode.getName()));
                             } catch (ProbNodeNotFoundException e) {
@@ -1712,8 +1708,8 @@ public class PGMXReader implements ProbNetReader {
                                         ooNet.getInstances().get(destination).getSubInstances().get(paramName));
                             } else if (type.equalsIgnoreCase("node")) {
                                 try {
-                                    link = new NodeReferenceLink(ooNet.getProbNode(source),
-                                            ooNet.getProbNode(destination));
+                                    link = new NodeReferenceLink(ooNet.getNode(source),
+                                            ooNet.getNode(destination));
                                 } catch (ProbNodeNotFoundException e) {
                                     e.printStackTrace();
                                 }

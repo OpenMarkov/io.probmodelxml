@@ -27,7 +27,7 @@ import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNetTest;
-import org.openmarkov.core.model.network.ProbNode;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.PotentialRole;
@@ -115,10 +115,10 @@ public class PGMXReaderWriterTest {
         
         Assert.assertNotNull(readProbNet);
         Assert.assertEquals(9, readProbNet.getNumNodes());
-        Assert.assertEquals(1, readProbNet.getProbNode("I").getNumPotentials());
-        Assert.assertTrue(readProbNet.getProbNode("I").getPotentials().get(0) instanceof TuningPotential);
-        Assert.assertEquals(1, readProbNet.getProbNode("H").getNumPotentials());
-        Assert.assertTrue(readProbNet.getProbNode("H").getPotentials().get(0) instanceof MaxPotential);
+        Assert.assertEquals(1, readProbNet.getNode("I").getNumPotentials());
+        Assert.assertTrue(readProbNet.getNode("I").getPotentials().get(0) instanceof TuningPotential);
+        Assert.assertEquals(1, readProbNet.getNode("H").getNumPotentials());
+        Assert.assertTrue(readProbNet.getNode("H").getPotentials().get(0) instanceof MaxPotential);
     }
     
     @Test
@@ -175,7 +175,7 @@ public class PGMXReaderWriterTest {
 	private ProbNet createDecisionAnalysisNet() {
 		ProbNet probNet = new ProbNet(
 				DecisionAnalysisNetworkType.getUniqueInstance());
-		probNet.getGraph().makeLinksExplicit(true);
+		probNet.makeLinksExplicit(true);
 
 		State[] stateA = new State[] { new State("A1"), new State("A2"),
 				new State("A3") };
@@ -188,21 +188,18 @@ public class PGMXReaderWriterTest {
 		variables.add(varB);
 		variables.add(varA);
 		variables.add(varC);
-		ProbNode nodeA = probNet.addProbNode(varA, NodeType.CHANCE);
+		Node nodeA = probNet.addNode(varA, NodeType.CHANCE);
 		nodeA.setAlwaysObserved (true);
-		probNet.addProbNode(varB, NodeType.CHANCE);
-		probNet.addProbNode(varC, NodeType.CHANCE);
-		ProbNode nodeB = new ProbNode(probNet, varB, NodeType.CHANCE);
-		List<Link> links = probNet.getGraph().getLinks();
-		links = probNet.getGraph().getLinks();
+		probNet.addNode(varB, NodeType.CHANCE);
+		probNet.addNode(varC, NodeType.CHANCE);
+		Node nodeB = new Node(probNet, varB, NodeType.CHANCE);
+		List<Link<Node>> links = probNet.getLinks();
 		TablePotential potential = new TablePotential(variables,
 				PotentialRole.CONDITIONAL_PROBABILITY);
 		nodeB.addPotential(potential);
 		probNet.addPotential(potential);
-		links = probNet.getGraph().getLinks();
-		for (Link link : links) {
-			if (((ProbNode) link.getNode1().getObject()).getVariable().equals(
-					varA)) {
+		for (Link<Node> link : links) {
+			if (link.getNode1().getVariable().equals(varA)) {
 				link.initializesRestrictionsPotential();
 				link.setCompatibilityValue(stateA[0], stateB[0], 0);
 				link.addRevealingState(stateA[0]);
@@ -217,9 +214,9 @@ public class PGMXReaderWriterTest {
 	public void writeOrphanUtility() {
 		ProbNet probNet = Util.createTrivialID();
 		try {
-			probNet.removeProbNode(probNet.getProbNode("A"));
-			probNet.removeProbNode(probNet.getProbNode("B"));
-			probNet.removeProbNode(probNet.getProbNode("D"));
+			probNet.removeNode(probNet.getNode("A"));
+			probNet.removeNode(probNet.getNode("B"));
+			probNet.removeNode(probNet.getNode("D"));
 		} catch (ProbNodeNotFoundException e) {
 			e.printStackTrace();
 			fail("This can not happen.");
