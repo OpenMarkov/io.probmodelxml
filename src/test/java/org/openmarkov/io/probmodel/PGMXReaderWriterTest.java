@@ -21,7 +21,7 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.exception.ParserException;
-import org.openmarkov.core.exception.ProbNodeNotFoundException;
+import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.NodeType;
@@ -101,7 +101,7 @@ public class PGMXReaderWriterTest {
 	}
 	
 	@Test
-    public void iciPotentialsReadingTest() throws ProbNodeNotFoundException {
+    public void iciPotentialsReadingTest() throws NodeNotFoundException {
         
         // Read test network
         String testNetworkName = rootPath +  "/test-ici-reading.pgmx";
@@ -217,7 +217,7 @@ public class PGMXReaderWriterTest {
 			probNet.removeNode(probNet.getNode("A"));
 			probNet.removeNode(probNet.getNode("B"));
 			probNet.removeNode(probNet.getNode("D"));
-		} catch (ProbNodeNotFoundException e) {
+		} catch (NodeNotFoundException e) {
 			e.printStackTrace();
 			fail("This can not happen.");
 		}

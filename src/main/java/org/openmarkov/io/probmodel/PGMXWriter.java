@@ -210,10 +210,10 @@ public class PGMXWriter implements ProbNetWriter {
         boolean existsAtLeastOnePolicy = false;
         List<Variable> decisionVariables = probNet.getVariables(NodeType.DECISION);
         for (Variable variable : decisionVariables) {
-            Node probNode = probNet.getNode(variable);
-            if (probNode.hasPolicy()) {
+            Node node = probNet.getNode(variable);
+            if (node.hasPolicy()) {
                 existsAtLeastOnePolicy = true;
-                List<Potential> decisionPotentials = probNode.getPotentials();
+                List<Potential> decisionPotentials = node.getPotentials();
                 for (Potential decisionPotential : decisionPotentials) {
                     Element potentialElement = new Element(XMLTags.POTENTIAL.toString());
                     getPotential(probNet, decisionPotential, potentialElement);
@@ -448,8 +448,8 @@ public class PGMXWriter implements ProbNetWriter {
      */
     protected void getVariables(ProbNet probNet, Element probNetElement, Element variablesElement) {
         if (probNet.getNumNodes() > 0) {
-            for (Node probNode : probNet.getNodes()) {
-                getVariable(variablesElement, new Element(XMLTags.VARIABLE.toString()), probNode);
+            for (Node node : probNet.getNodes()) {
+                getVariable(variablesElement, new Element(XMLTags.VARIABLE.toString()), node);
             }
             probNetElement.addContent(variablesElement);
         }
@@ -458,60 +458,60 @@ public class PGMXWriter implements ProbNetWriter {
     /**
      * @param variablesElement
      * @param variableElement
-     * @param probNode
+     * @param node
      */
-    protected void getVariable(Element variablesElement, Element variableElement, Node probNode) {
-        writeVariableName(probNode.getVariable(), variableElement);
-        String variableType = probNode.getVariable().getVariableType().toString();
+    protected void getVariable(Element variablesElement, Element variableElement, Node node) {
+        writeVariableName(node.getVariable(), variableElement);
+        String variableType = node.getVariable().getVariableType().toString();
         variableElement.setAttribute(XMLAttributes.TYPE.toString(), variableType);
-        String nodeType = probNode.getNodeType().toString();
+        String nodeType = node.getNodeType().toString();
         variableElement.setAttribute(XMLAttributes.ROLE.toString(), nodeType);
         // OOPN start
-        String isInput = String.valueOf(probNode.isInput());
+        String isInput = String.valueOf(node.isInput());
         variableElement.setAttribute(XMLAttributes.IS_INPUT.toString(), isInput);
         // OOPN end
-        getVariableChildren(variableElement, probNode);
+        getVariableChildren(variableElement, node);
         variablesElement.addContent(variableElement);
     }
 
     /**
      * @param variableElement
-     * @param probNode
+     * @param node
      */
-    protected void getVariableChildren(Element variableElement, Node probNode) {
-        getCommment(variableElement, probNode);
+    protected void getVariableChildren(Element variableElement, Node node) {
+        getCommment(variableElement, node);
         // TODO verificar que las coordenadas sean validas no null
-        getCoordinates(variableElement, probNode);
+        getCoordinates(variableElement, node);
         getAdditionalProperties(variableElement,
-                new Element(XMLTags.ADDITIONAL_PROPERTIES.toString()), probNode);
-        String unit = probNode.getVariable().getUnit().getString();
+                new Element(XMLTags.ADDITIONAL_PROPERTIES.toString()), node);
+        String unit = node.getVariable().getUnit().getString();
         if (unit != null)
         {
             Element unitElement = new Element(XMLTags.UNIT.toString());
             unitElement.setText(String.valueOf(unit));
             variableElement.addContent(unitElement);
         }
-        getAlwaysObservedAttribute(variableElement, probNode);
+        getAlwaysObservedAttribute(variableElement, node);
         Element precisionElement = new Element(XMLTags.PRECISION.toString());
-        double precision = probNode.getVariable().getPrecision();
+        double precision = node.getVariable().getPrecision();
         precisionElement = precisionElement.setText(String.valueOf(precision));
         variableElement.addContent(precisionElement);
-        NodeType nodeType = probNode.getNodeType();
+        NodeType nodeType = node.getNodeType();
         if (nodeType == NodeType.UTILITY) {
             Element decisionCriterionElement = new Element(XMLTags.CRITERION.toString());
-            getDecisionCriterion(variableElement, decisionCriterionElement, probNode);
+            getDecisionCriterion(variableElement, decisionCriterionElement, node);
         }
         // states reading
-        switch (probNode.getVariable().getVariableType()) {
+        switch (node.getVariable().getVariableType()) {
         case NUMERIC:
         case DISCRETIZED:
-            if (probNode.getNodeType() != NodeType.UTILITY)
+            if (node.getNodeType() != NodeType.UTILITY)
             {
-                getThresholds(variableElement, new Element(XMLTags.THRESHOLDS.toString()), probNode
+                getThresholds(variableElement, new Element(XMLTags.THRESHOLDS.toString()), node
                         .getVariable().getPartitionedInterval());
             }
         case FINITE_STATES:
-            getStates(variableElement, new Element(XMLTags.STATES.toString()), probNode);
+            getStates(variableElement, new Element(XMLTags.STATES.toString()), node);
         }
     }
 
@@ -532,9 +532,9 @@ public class PGMXWriter implements ProbNetWriter {
         }
     }
 
-    protected void getStates(Element variableElement, Element statesElement, Node probNode) {
+    protected void getStates(Element variableElement, Element statesElement, Node node) {
         // TODO revisar el caso para variables numéricas
-        for (State singleState : probNode.getVariable().getStates()) {
+        for (State singleState : node.getVariable().getStates()) {
             statesElement.addContent(new Element(XMLTags.STATE.toString()).setAttribute(
                     XMLAttributes.NAME.toString(), singleState.getName()));
         }
@@ -542,12 +542,12 @@ public class PGMXWriter implements ProbNetWriter {
     }
 
     protected void getDecisionCriterion(Element variableElement, Element decisionCriterion,
-            Node probNode) {
-        if (probNode.getVariable().getDecisionCriterion() != null) {
-            decisionCriterion.setAttribute(XMLAttributes.NAME.toString(), probNode.getVariable()
+            Node node) {
+        if (node.getVariable().getDecisionCriterion() != null) {
+            decisionCriterion.setAttribute(XMLAttributes.NAME.toString(), node.getVariable()
                     .getDecisionCriterion().getString());
-            if (probNode.getVariable().getDecisionCriterion().getAdditionalProperties() != null
-                    && probNode.getVariable().getDecisionCriterion().getAdditionalProperties()
+            if (node.getVariable().getDecisionCriterion().getAdditionalProperties() != null
+                    && node.getVariable().getDecisionCriterion().getAdditionalProperties()
                             .size() > 0) {
                 Element additionalProperties = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
                 decisionCriterion.addContent(additionalProperties);
@@ -557,23 +557,23 @@ public class PGMXWriter implements ProbNetWriter {
     }
 
     protected void getAdditionalProperties(Element variableElement, Element additionalElement,
-            Node probNode) {
-        if (!probNode.getPurpose().isEmpty()) {
+            Node node) {
+        if (!node.getPurpose().isEmpty()) {
             Element propertyElement = new Element(XMLTags.PROPERTY.toString());
             propertyElement.setAttribute(XMLAttributes.NAME.toString(), XMLTags.PURPOSE.toString());
-            propertyElement.setAttribute(XMLAttributes.VALUE.toString(), probNode.getPurpose());
+            propertyElement.setAttribute(XMLAttributes.VALUE.toString(), node.getPurpose());
             additionalElement.addContent(propertyElement);
         }
-        if (probNode.getRelevance() != Node.defaultRelevance) {
+        if (node.getRelevance() != Node.defaultRelevance) {
             Element propertyElement = new Element(XMLTags.PROPERTY.toString());
             propertyElement.setAttribute(XMLAttributes.NAME.toString(),
                     XMLTags.RELEVANCE.toString());
             propertyElement.setAttribute(XMLAttributes.VALUE.toString(),
-                    String.valueOf(probNode.getRelevance()));
+                    String.valueOf(node.getRelevance()));
             additionalElement.addContent(propertyElement);
         }
-        for (String propertyKey : probNode.additionalProperties.keySet()) {
-            String propertyValue = probNode.additionalProperties.get(propertyKey);
+        for (String propertyKey : node.additionalProperties.keySet()) {
+            String propertyValue = node.additionalProperties.get(propertyKey);
             Element propertyElement = new Element(XMLTags.PROPERTY.toString());
             propertyElement.setAttribute(XMLAttributes.NAME.toString(), propertyKey);
             propertyElement.setAttribute(XMLAttributes.VALUE.toString(), propertyValue);
@@ -583,24 +583,24 @@ public class PGMXWriter implements ProbNetWriter {
             variableElement.addContent(additionalElement);
     }
 
-    protected void getCoordinates(Element variableElement, Node probNode) {
+    protected void getCoordinates(Element variableElement, Node node) {
         Element coordinatesElement = new Element(XMLTags.COORDINATES.toString());
         coordinatesElement.setAttribute(XMLAttributes.X.toString(),
-                String.valueOf(new Double(probNode.getCoordinateX()).intValue()));
+                String.valueOf(new Double(node.getCoordinateX()).intValue()));
         coordinatesElement.setAttribute(XMLAttributes.Y.toString(),
-                String.valueOf(new Double(probNode.getCoordinateY()).intValue()));
+                String.valueOf(new Double(node.getCoordinateY()).intValue()));
         variableElement.addContent(coordinatesElement);
     }
 
-    protected void getCommment(Element variableElement, Node probNode) {
-        if (probNode.getComment() != null && !probNode.getComment().isEmpty()) {
-            CDATA cdata = new CDATA(probNode.getComment());
+    protected void getCommment(Element variableElement, Node node) {
+        if (node.getComment() != null && !node.getComment().isEmpty()) {
+            CDATA cdata = new CDATA(node.getComment());
             variableElement.addContent(new Element(XMLTags.COMMENT.toString()).setContent(cdata));
         }
     }
 
-    protected void getAlwaysObservedAttribute(Element variableElement, Node probNode) {
-        if (probNode.isAlwaysObserved()) {
+    protected void getAlwaysObservedAttribute(Element variableElement, Node node) {
+        if (node.isAlwaysObserved()) {
             variableElement.addContent(new Element(XMLTags.ALWAYS_OBSERVED.toString()));
         }
     }
@@ -620,9 +620,9 @@ public class PGMXWriter implements ProbNetWriter {
                 linkElement.addContent(variableElement2);
                 /*
                  * linkElement.setAttribute( XMLAttributes.VAR1.toString(), ( (
-                 * ProbNode )link.getNode1().getObject() ).getName() );
+                 * Node )link.getNode1().getObject() ).getName() );
                  * linkElement.setAttribute( XMLAttributes.VAR2.toString(), ( (
-                 * ProbNode )link.getNode2().getObject() ).getName() );
+                 * Node)link.getNode2().getObject() ).getName() );
                  */
                 linkElement.setAttribute(XMLAttributes.DIRECTED.toString(),
                         String.valueOf(link.isDirected()));

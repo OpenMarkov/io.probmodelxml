@@ -26,7 +26,7 @@ import org.jdom2.input.SAXBuilder;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.ParserException;
-import org.openmarkov.core.exception.ProbNodeNotFoundException;
+import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.io.ProbNetInfo;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
@@ -531,37 +531,37 @@ public class PGMXReader implements ProbNetReader {
         // other additionalProperties
         HashMap<String, String> properties = getProperties(variableElement);
         // comment
-        Node probNode = probNet.addNode(variable, nodeType);
+        Node node = probNet.addNode(variable, nodeType);
         // always Observed property
         Element alwaysObserved = variableElement.getChild(XMLTags.ALWAYS_OBSERVED.toString());
         if (alwaysObserved != null) {
-            probNode.setAlwaysObserved(true);
+            node.setAlwaysObserved(true);
         }
         if (properties.get(XMLTags.PURPOSE.toString()) != null) {
-            probNode.setPurpose(properties.get(XMLTags.PURPOSE.toString()));
+            node.setPurpose(properties.get(XMLTags.PURPOSE.toString()));
             properties.remove(XMLTags.PURPOSE.toString());
         }
         // TODO revisar el posible error al convertir un string a número
         if (properties.get(XMLTags.RELEVANCE.toString()) != null) {
-            probNode.setRelevance(Double.valueOf(properties.get(XMLTags.RELEVANCE.toString())));
+            node.setRelevance(Double.valueOf(properties.get(XMLTags.RELEVANCE.toString())));
             properties.remove(XMLTags.RELEVANCE.toString());
         }
         // TODO OOPN start
         if (variableElement.getAttribute(XMLAttributes.IS_INPUT.toString()) != null) {
             boolean isInput = Boolean.parseBoolean(variableElement.getAttribute(XMLAttributes.IS_INPUT.toString()).getValue());
-            probNode.setInput(isInput);
+            node.setInput(isInput);
         }
         // TODO OOPN end
-        probNode.setComment(getComment(variableElement));
-        // with the created probNode, put position (x, y)
-        probNode.setCoordinateX(x);
-        probNode.setCoordinateY(y);
+        node.setComment(getComment(variableElement));
+        // with the created node, put position (x, y)
+        node.setCoordinateX(x);
+        node.setCoordinateY(y);
         if (precision != null) {
-            probNode.getVariable().setPrecision(precision);
+            node.getVariable().setPrecision(precision);
         }
         if (properties != null) {
             for (String key : new ArrayList<String>(properties.keySet())) {
-                probNode.additionalProperties.put(key, properties.get(key));
+                node.additionalProperties.put(key, properties.get(key));
             }
         }
     }
@@ -576,7 +576,7 @@ public class PGMXReader implements ProbNetReader {
         try {
             variable = (timeSlice == null) ? probNet.getVariable(variableName)
                     : probNet.getVariable(variableName, Integer.parseInt(timeSlice));
-        } catch (ProbNodeNotFoundException e) {
+        } catch (NodeNotFoundException e) {
             StringBuilder errorMessage = new StringBuilder();
             errorMessage.append("Unknown variable name ");
             errorMessage.append(variableName);
@@ -1430,7 +1430,7 @@ public class PGMXReader implements ProbNetReader {
             try {
                 Variable timeVariable = probNet.getVariable(variableName, Integer.parseInt(timeSlice));
                 potential.setTimeVariable(timeVariable);
-            } catch (ProbNodeNotFoundException e) {
+            } catch (NodeNotFoundException e) {
                 e.printStackTrace();
                 throw new ParserException(e.getMessage());
             }
@@ -1545,7 +1545,7 @@ public class PGMXReader implements ProbNetReader {
             // afecta a la siguiente línea
             try {
                 sameAsPrevious = new SameAsPrevious(probNet, variable, 1);
-            } catch (ProbNodeNotFoundException e) {
+            } catch (NodeNotFoundException e) {
                 throw new ParserException("XMLReader exception: "
                         + "the SameAsPrevious potential cannot be created to "
                         + variable.getName()
@@ -1674,12 +1674,12 @@ public class PGMXReader implements ProbNetReader {
                         ProbNet classNet = classes.get(className);
                         List<Node> instanceNodes = new ArrayList<Node>();
                         // build this list from current node list and classNet
-                        for (Node probNode : classNet.getNodes()) {
+                        for (Node node : classNet.getNodes()) {
                             try {
                                 instanceNodes.add(probNet.getNode(name
                                         + "."
-                                        + probNode.getName()));
-                            } catch (ProbNodeNotFoundException e) {
+                                        + node.getName()));
+                            } catch (NodeNotFoundException e) {
                                 throw new ParserException(e.getMessage());
                             }
                         }
@@ -1710,7 +1710,7 @@ public class PGMXReader implements ProbNetReader {
                                 try {
                                     link = new NodeReferenceLink(ooNet.getNode(source),
                                             ooNet.getNode(destination));
-                                } catch (ProbNodeNotFoundException e) {
+                                } catch (NodeNotFoundException e) {
                                     e.printStackTrace();
                                 }
                             }
