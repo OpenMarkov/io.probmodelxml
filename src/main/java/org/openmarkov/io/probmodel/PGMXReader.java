@@ -1037,11 +1037,11 @@ public class PGMXReader implements ProbNetReader {
                 String reference = null;
                 if (xmlSubpotential != null) {
                     potential = getPotential(xmlSubpotential, probNet, xmlRole);
-                    // Hack for backwards compatibility
-//                    if (potential.getVariables().isEmpty() && !parentVariables.isEmpty()) {
-//                        potential.setVariables(parentVariables);
-//                    }
-                    //
+                    // Hack for backwards compatibility of nested TreeADDPotentials
+                    // that don't specify a list of variables
+                    if (potential instanceof TreeADDPotential &&  potential.getVariables().isEmpty() && !parentVariables.isEmpty()) {
+                        potential.setVariables(parentVariables);
+                    }
                 } else if (xmlReference != null) {
                     reference = xmlReference.getText();
                 } else {
