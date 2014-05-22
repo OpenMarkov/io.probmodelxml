@@ -50,11 +50,11 @@ import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
 import org.openmarkov.core.model.network.potential.ExponentialPotential;
-import org.openmarkov.core.model.network.potential.LinearRegressionPotential;
+import org.openmarkov.core.model.network.potential.LinearCombinationPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.ProductPotential;
-import org.openmarkov.core.model.network.potential.RegressionPotential;
+import org.openmarkov.core.model.network.potential.GLMPotential;
 import org.openmarkov.core.model.network.potential.SameAsPrevious;
 import org.openmarkov.core.model.network.potential.SumPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -1274,7 +1274,8 @@ public class PGMXReader implements ProbNetReader {
             potential = getWeibullPotential(xmlPotential, probNet, xmlRole, variables);
         }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(ExponentialHazardPotential.class))) {
             potential = getExponentialHazardPotential(xmlPotential, probNet, xmlRole, variables);
-        }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(LinearRegressionPotential.class))) {
+        }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(LinearCombinationPotential.class))
+        		|| PotentialManager.getAlternativeNames(LinearCombinationPotential.class).contains(sXmlPotentialType)) {
             potential = getLinearRegressionPotential(xmlPotential, probNet, xmlRole, variables);
         }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(DeltaPotential.class))) {
             potential = getDeltaPotential(xmlPotential, probNet, xmlRole, variables); 
@@ -1441,12 +1442,12 @@ public class PGMXReader implements ProbNetReader {
             ProbNet probNet,
             PotentialRole xmlRole,
             List<Variable> variables) {
-        LinearRegressionPotential potential = new LinearRegressionPotential(variables, xmlRole);
+        LinearCombinationPotential potential = new LinearCombinationPotential(variables, xmlRole);
         getRegressionPotential(xmlPotential, potential);
         return potential;
     }  
     
-    protected void getRegressionPotential(Element xmlPotential, RegressionPotential potential) {
+    protected void getRegressionPotential(Element xmlPotential, GLMPotential potential) {
         Element xmlCoefficients = xmlPotential.getChild(XMLTags.COEFFICIENTS.toString());
         potential.setCoefficients(parseDoubles(xmlCoefficients.getText()));
         
@@ -1521,15 +1522,10 @@ public class PGMXReader implements ProbNetReader {
         SameAsPrevious sameAsPrevious = null;
         Variable variable = variables.get(0);
         if (variable.isTemporal()) {
-            // TODO revisar si el orden en que se cargan los potenciales no
-            // afecta a la siguiente línea
-            try {
-                sameAsPrevious = new SameAsPrevious(probNet, variable, 1);
-            } catch (NodeNotFoundException e) {
-                throw new PGMXParserException("The SameAsPrevious potential cannot be created to "
-                        + variable.getName()
-                        + " variable", xmlPotential);
-            }
+        	if(xmlRole != PotentialRole.UTILITY)
+        		sameAsPrevious = new SameAsPrevious(variables);
+        	else
+        		sameAsPrevious = new SameAsPrevious(variable);
         } else {
             throw new PGMXParserException("XMLReader exception: "
                     + "can not assign a SameAsPrevious potential to static variable", xmlPotential);

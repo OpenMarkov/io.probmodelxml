@@ -41,10 +41,10 @@ import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
 import org.openmarkov.core.model.network.potential.ExponentialPotential;
-import org.openmarkov.core.model.network.potential.LinearRegressionPotential;
+import org.openmarkov.core.model.network.potential.LinearCombinationPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
-import org.openmarkov.core.model.network.potential.RegressionPotential;
+import org.openmarkov.core.model.network.potential.GLMPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.WeibullHazardPotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
@@ -510,6 +510,7 @@ public class PGMXWriter implements ProbNetWriter {
                 getThresholds(variableElement, new Element(XMLTags.THRESHOLDS.toString()), node
                         .getVariable().getPartitionedInterval());
             }
+            break;
         case FINITE_STATES:
             getStates(variableElement, new Element(XMLTags.STATES.toString()), node);
         }
@@ -870,8 +871,8 @@ public class PGMXWriter implements ProbNetWriter {
         } else if (potential instanceof ExponentialHazardPotential) {
             ExponentialHazardPotential exponentialHazardPotential = (ExponentialHazardPotential) potential;
             getRegressionPotential(potentialElement, exponentialHazardPotential);
-        } else if (potential instanceof LinearRegressionPotential) {
-            LinearRegressionPotential linearRegressionPotential = (LinearRegressionPotential) potential;
+        } else if (potential instanceof LinearCombinationPotential) {
+            LinearCombinationPotential linearRegressionPotential = (LinearCombinationPotential) potential;
             getRegressionPotential(potentialElement, linearRegressionPotential);
         } else if (potential instanceof ExponentialPotential) {
             ExponentialPotential exponentialPotential = (ExponentialPotential) potential;
@@ -920,7 +921,7 @@ public class PGMXWriter implements ProbNetWriter {
         return choleskyDecompositionElement;
     }
     
-    private void getRegressionPotential(Element xmlElement, RegressionPotential potential)
+    private void getRegressionPotential(Element xmlElement, GLMPotential potential)
     {
         xmlElement.addContent(getCoefficientsElement(potential.getCoefficients()));
         xmlElement.addContent(getCovariatesElement(potential.getCovariates()));
