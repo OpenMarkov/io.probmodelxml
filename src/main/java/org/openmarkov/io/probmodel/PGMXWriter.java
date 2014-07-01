@@ -484,18 +484,21 @@ public class PGMXWriter implements ProbNetWriter {
         getCoordinates(variableElement, node);
         getAdditionalProperties(variableElement,
                 new Element(XMLTags.ADDITIONAL_PROPERTIES.toString()), node);
-        String unit = node.getVariable().getUnit().getString();
-        if (unit != null)
+        if(node.getVariable().getVariableType() != VariableType.FINITE_STATES)
         {
-            Element unitElement = new Element(XMLTags.UNIT.toString());
-            unitElement.setText(String.valueOf(unit));
-            variableElement.addContent(unitElement);
+            String unit = node.getVariable().getUnit().getString();
+	        if (unit != null)
+	        {
+	            Element unitElement = new Element(XMLTags.UNIT.toString());
+	            unitElement.setText(String.valueOf(unit));
+	            variableElement.addContent(unitElement);
+	        }
+	        Element precisionElement = new Element(XMLTags.PRECISION.toString());
+	        double precision = node.getVariable().getPrecision();
+	        precisionElement = precisionElement.setText(String.valueOf(precision));
+	        variableElement.addContent(precisionElement);
         }
         getAlwaysObservedAttribute(variableElement, node);
-        Element precisionElement = new Element(XMLTags.PRECISION.toString());
-        double precision = node.getVariable().getPrecision();
-        precisionElement = precisionElement.setText(String.valueOf(precision));
-        variableElement.addContent(precisionElement);
         NodeType nodeType = node.getNodeType();
         if (nodeType == NodeType.UTILITY) {
             Element decisionCriterionElement = new Element(XMLTags.CRITERION.toString());
