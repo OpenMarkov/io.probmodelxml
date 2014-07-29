@@ -467,8 +467,10 @@ public class PGMXWriter implements ProbNetWriter {
         String nodeType = node.getNodeType().toString();
         variableElement.setAttribute(XMLAttributes.ROLE.toString(), nodeType);
         // OOPN start
-        String isInput = String.valueOf(node.isInput());
-        variableElement.setAttribute(XMLAttributes.IS_INPUT.toString(), isInput);
+        if(node.isInput())
+        {
+        	variableElement.setAttribute(XMLAttributes.IS_INPUT.toString(), String.valueOf(node.isInput()));
+        }
         // OOPN end
         getVariableChildren(variableElement, node);
         variablesElement.addContent(variableElement);
