@@ -26,10 +26,10 @@ import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.AdditionalProperties;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.Variable;
@@ -38,13 +38,14 @@ import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
+import org.openmarkov.core.model.network.potential.ConditionalGaussianPotential;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
 import org.openmarkov.core.model.network.potential.ExponentialPotential;
+import org.openmarkov.core.model.network.potential.GLMPotential;
 import org.openmarkov.core.model.network.potential.LinearCombinationPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
-import org.openmarkov.core.model.network.potential.GLMPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.WeibullHazardPotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
@@ -895,6 +896,17 @@ public class PGMXWriter implements ProbNetWriter {
                 stateElement.setText(deltaPotential.getState().getName());
                 potentialElement.addContent(stateElement);
             }
+        } else if (potential instanceof ConditionalGaussianPotential)
+        {
+        	ConditionalGaussianPotential gaussianPotential = (ConditionalGaussianPotential)potential;
+        	Element subpotentialsElement = new Element(XMLTags.SUBPOTENTIALS.toString());
+        	potentialElement.addContent(subpotentialsElement);
+        	Element meanPotentialElement = new Element(XMLTags.POTENTIAL.toString());
+        	getPotential(probNet, gaussianPotential.getMean(), meanPotentialElement);
+        	subpotentialsElement.addContent(meanPotentialElement);
+        	Element variancePotentialElement = new Element(XMLTags.POTENTIAL.toString());
+        	getPotential(probNet, gaussianPotential.getVariance(), variancePotentialElement);
+        	subpotentialsElement.addContent(variancePotentialElement);
         }
     }
 
