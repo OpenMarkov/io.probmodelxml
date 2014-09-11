@@ -43,6 +43,7 @@ public enum XMLTags implements Serializable {
 	LANGUAGE("Language"),
 	LINK("Link"),
 	LINKS("Links"),
+	LOG("Log"),
     NUMERIC_VALUE("NumericValue"),
 	NUMERIC_VARIABLES("NumericVariables"),
     MODEL("Model"),

@@ -873,9 +873,21 @@ public class PGMXWriter implements ProbNetWriter {
                 timeVariableElement.setAttribute(XMLAttributes.TIMESLICE.toString(), timeVariable.getTimeSlice() + "");
                 potentialElement.addContent(timeVariableElement);
             }
+            if(!weibullPotential.isLog())
+            {
+                Element logElement = new Element(XMLTags.LOG.toString());
+                logElement.addContent(""+weibullPotential.isLog());
+                potentialElement.addContent(logElement);
+            }
             getRegressionPotential(potentialElement, weibullPotential);
         } else if (potential instanceof ExponentialHazardPotential) {
             ExponentialHazardPotential exponentialHazardPotential = (ExponentialHazardPotential) potential;
+            if(!exponentialHazardPotential.isLog())
+            {
+                Element logElement = new Element(XMLTags.LOG.toString());
+                logElement.addContent(""+exponentialHazardPotential.isLog());
+                potentialElement.addContent(logElement);
+            }
             getRegressionPotential(potentialElement, exponentialHazardPotential);
         } else if (potential instanceof LinearCombinationPotential) {
             LinearCombinationPotential linearRegressionPotential = (LinearCombinationPotential) potential;

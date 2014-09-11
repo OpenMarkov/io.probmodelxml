@@ -1423,6 +1423,11 @@ public class PGMXReader implements ProbNetReader {
                 throw new PGMXParserException(e.getMessage(), xmlTimeVariable);
             }
         }
+        Element xmlLog = xmlPotential.getChild(XMLTags.LOG.toString());
+        if(xmlLog != null)
+        {
+            potential.setLog(Boolean.parseBoolean(xmlLog.getValue()));
+        }        
         getRegressionPotential(xmlPotential, potential);
         return potential;
     }
@@ -1432,6 +1437,11 @@ public class PGMXReader implements ProbNetReader {
             PotentialRole xmlRole,
             List<Variable> variables) {
         ExponentialHazardPotential potential = new ExponentialHazardPotential(variables, xmlRole);
+        Element xmlLog = xmlPotential.getChild(XMLTags.LOG.toString());
+        if(xmlLog != null)
+        {
+            potential.setLog(Boolean.parseBoolean(xmlLog.getValue()));
+        }  
         getRegressionPotential(xmlPotential, potential);
         return potential;
     }    
