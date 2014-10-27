@@ -1218,7 +1218,7 @@ public class PGMXWriter implements ProbNetWriter {
     }
 
     protected String getString(double[] table) {
-        StringBuffer stringBuffer = new StringBuffer();
+        StringBuilder stringBuffer = new StringBuilder();
         for (double value : table) {
             stringBuffer.append(String.valueOf(value) + " ");
         }

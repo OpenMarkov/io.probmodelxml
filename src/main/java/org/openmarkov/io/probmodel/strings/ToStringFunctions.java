@@ -24,7 +24,7 @@ public class ToStringFunctions {
 	 * @return <code>String</code> */
 	public static String toStringInitials(Object o) {
 		String auxStr = o.toString();
-		StringBuffer outStr = new StringBuffer().append(auxStr.charAt(0));
+		StringBuilder outStr = new StringBuilder().append(auxStr.charAt(0));
 		// get underline characters
 		int lastIndex = -1;
 		int newIndex;
@@ -55,7 +55,7 @@ public class ToStringFunctions {
 	 * @return <code>String</code> */
 	public static String toStringInitialsSecond(Object o) {
 		String auxStr = o.toString();
-		StringBuffer outStr = new StringBuffer().append(auxStr.charAt(0));
+		StringBuilder outStr = new StringBuilder().append(auxStr.charAt(0));
 		// get underline characters
 		int lastIndex = -1;
 		outStr.append(auxStr.charAt(lastIndex + 1));
@@ -96,7 +96,7 @@ public class ToStringFunctions {
 	public static String toStringEnumformat(Object o) {
 		String auxStr = o.toString();
 		String charString = String.valueOf(auxStr.charAt(0)).toUpperCase();
-		StringBuffer outStr = new StringBuffer().append(charString);
+		StringBuilder outStr = new StringBuilder().append(charString);
 		for (int i=1; i<auxStr.length(); i++){
 			charString = String.valueOf(auxStr.charAt(i)).toUpperCase();
 			outStr.append(charString);

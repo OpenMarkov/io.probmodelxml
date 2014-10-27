@@ -16,7 +16,7 @@ public class PGMXParserException extends ParserException {
 
 	@Override
 	public String getMessage() {
-		StringBuffer sb = new StringBuffer(super.getMessage());
+		StringBuilder sb = new StringBuilder(super.getMessage());
 		if(element instanceof LocatedElement)
 		{
 			LocatedElement locatedElement = (LocatedElement) element;
