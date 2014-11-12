@@ -281,12 +281,12 @@ public class PGMXReader implements ProbNetReader {
                 criteria.add(decisionCriterion);
                 // criterions.put(criterionName, criterionProperties);
             }
-            probNet.setDecisionCriteria2(criteria);
+            probNet.setDecisionCriteria(criteria);
         }else{
         	List<StringWithProperties> criteria = new ArrayList<>();
         	StringWithProperties decisionCriterion = new StringWithProperties(probNet.getDefaultCriterion());
         	criteria.add(decisionCriterion);
-        	probNet.setDecisionCriteria2(criteria);
+        	probNet.setDecisionCriteria(criteria);
         }
     }
 
