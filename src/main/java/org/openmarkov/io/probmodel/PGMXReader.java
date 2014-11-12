@@ -282,6 +282,11 @@ public class PGMXReader implements ProbNetReader {
                 // criterions.put(criterionName, criterionProperties);
             }
             probNet.setDecisionCriteria2(criteria);
+        }else{
+        	List<StringWithProperties> criteria = new ArrayList<>();
+        	StringWithProperties decisionCriterion = new StringWithProperties(probNet.getDefaultCriterion());
+        	criteria.add(decisionCriterion);
+        	probNet.setDecisionCriteria2(criteria);
         }
     }
 
@@ -523,6 +528,9 @@ public class PGMXReader implements ProbNetReader {
                             break;
                         }
                     }
+                    //If the node has not have Decision Criteria, set the first of the probNet.
+                }else{
+                	variable.setDecisionCriterion(probNet.getDecisionCriteria().get(0));
                 }
             }
         }
