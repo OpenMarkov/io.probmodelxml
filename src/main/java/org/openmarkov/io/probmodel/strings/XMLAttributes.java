@@ -30,8 +30,10 @@ public enum XMLAttributes {
 	REF("ref"),
 	TIMESLICE("timeSlice"),
 	//TODO OOBN start
-	IS_INPUT("isInput");
+	IS_INPUT("isInput"),
 	//TODO OOBN end
+	
+	UNIT("unit");
 	
 	private int type;
 	

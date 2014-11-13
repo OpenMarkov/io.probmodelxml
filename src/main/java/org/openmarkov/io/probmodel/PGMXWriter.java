@@ -26,6 +26,7 @@ import org.openmarkov.core.io.ProbNetWriter;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.AdditionalProperties;
+import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.Node;
@@ -333,7 +334,7 @@ public class PGMXWriter implements ProbNetWriter {
      */
     protected void getDecisionCriteria(ProbNet probNet, Element probNetElement,
             Element decisionCriteriaElement) {
-        List<StringWithProperties> decisionCritera = probNet.getDecisionCriteria();
+        List<Criterion> decisionCritera = probNet.getDecisionCriteria();
         if (decisionCritera != null && !decisionCritera.isEmpty()) {
 
             // for (String criterionName : decisionCritera.getNames()) {
@@ -342,9 +343,11 @@ public class PGMXWriter implements ProbNetWriter {
                 // Element(XMLTags.CRITERION.toString()),
                 // criterionName, decisionCritera.getProperties(criterionName));
 
-                getCriterion(decisionCriteriaElement, new Element(XMLTags.CRITERION.toString()),
-                        decisionCritera.get(i).getString(), decisionCritera.get(i)
-                                .getAdditionalProperties());
+                getCriterion(
+                		decisionCriteriaElement,
+                		new Element(XMLTags.CRITERION.toString()),
+                        decisionCritera.get(i).getCriterionName(),
+                        decisionCritera.get(i).getCriterionUnit());
 
             }
             probNetElement.addContent(decisionCriteriaElement);
@@ -362,12 +365,17 @@ public class PGMXWriter implements ProbNetWriter {
      *            . <code>AdditionalProperties</code>
      */
     protected void getCriterion(Element decisionCriteriaElement, Element criterionElement,
-            String criterionName, AdditionalProperties properties) {
+            String criterionName, String criterionUnit) {
         criterionElement.setAttribute(XMLAttributes.NAME.toString(), criterionName);
+        if(criterionUnit != null){
+        	criterionElement.setAttribute(XMLAttributes.UNIT.toString(), criterionUnit);
+        }
+        
+        /*
         if (properties != null && properties.size() > 0) {
             Element additionalPropertiesElement = getAdditionalPropertiesElement(properties);
             criterionElement.addContent(additionalPropertiesElement);
-        }
+        }*/
         decisionCriteriaElement.addContent(criterionElement);
     }
 
@@ -554,13 +562,14 @@ public class PGMXWriter implements ProbNetWriter {
             Node node) {
         if (node.getVariable().getDecisionCriterion() != null) {
             decisionCriterion.setAttribute(XMLAttributes.NAME.toString(), node.getVariable()
-                    .getDecisionCriterion().getString());
+                    .getDecisionCriterion().getCriterionName());
+            /*
             if (node.getVariable().getDecisionCriterion().getAdditionalProperties() != null
                     && node.getVariable().getDecisionCriterion().getAdditionalProperties()
                             .size() > 0) {
                 Element additionalProperties = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
                 decisionCriterion.addContent(additionalProperties);
-            }
+            }*/
             variableElement.addContent(decisionCriterion);
         }
     }

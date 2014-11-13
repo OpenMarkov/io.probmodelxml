@@ -32,6 +32,7 @@ import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.AdditionalProperties;
+import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.Node;
@@ -270,21 +271,23 @@ public class PGMXReader implements ProbNetReader {
         Element xmlCriteronRoot = root.getChild(XMLTags.DECISION_CRITERIA.toString());
         if (xmlCriteronRoot != null) {
             List<Element> xmlCriterion = getXMLChildren(xmlCriteronRoot);
-            List<StringWithProperties> criteria = new ArrayList<>();
+            List<Criterion> criteria = new ArrayList<>();
             for (Element criterionElement : xmlCriterion) {
                 String criterionName = getElementName(criterionElement);
-                AdditionalProperties criterionProperties = getAdditionalProperties(criterionElement);
-                StringWithProperties decisionCriterion = new StringWithProperties(criterionName);
+                //AdditionalProperties criterionProperties = getAdditionalProperties(criterionElement);
+                String criterionUnit = criterionElement.getAttributeValue(XMLAttributes.UNIT.toString());
+                Criterion decisionCriterion = new Criterion(criterionName, criterionUnit);
+                /*
                 if (criterionProperties != null) {
                     decisionCriterion.put(criterionProperties);
-                }
+                }*/
                 criteria.add(decisionCriterion);
                 // criterions.put(criterionName, criterionProperties);
             }
             probNet.setDecisionCriteria(criteria);
         }else{
-        	List<StringWithProperties> criteria = new ArrayList<>();
-        	StringWithProperties decisionCriterion = new StringWithProperties(probNet.getDefaultCriterion());
+        	List<Criterion> criteria = new ArrayList<>();
+        	Criterion decisionCriterion = new Criterion();
         	criteria.add(decisionCriterion);
         	probNet.setDecisionCriteria(criteria);
         }
@@ -522,8 +525,8 @@ public class PGMXReader implements ProbNetReader {
             if (nodeType == NodeType.UTILITY) {
                 Element decisionCriteria = variableElement.getChild(XMLTags.CRITERION.toString());
                 if (decisionCriteria != null) {
-                    for (StringWithProperties criterion : probNet.getDecisionCriteria()) {
-                        if (criterion.getString().equals(decisionCriteria.getAttributeValue(XMLAttributes.NAME.toString()))) {
+                    for (Criterion criterion : probNet.getDecisionCriteria()) {
+                        if (criterion.getCriterionName().equals(decisionCriteria.getAttributeValue(XMLAttributes.NAME.toString()))) {
                             variable.setDecisionCriterion(criterion);
                             break;
                         }
