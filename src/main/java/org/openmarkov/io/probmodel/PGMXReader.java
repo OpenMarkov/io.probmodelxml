@@ -43,6 +43,7 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
@@ -285,7 +286,9 @@ public class PGMXReader implements ProbNetReader {
                 // criterions.put(criterionName, criterionProperties);
             }
             probNet.setDecisionCriteria(criteria);
-        }else{
+            // If the probNet has not the OnlyChanceNodes constraint
+            // we create a default criterion
+        }else if(!probNet.hasConstraint(OnlyChanceNodes.class)){
         	List<Criterion> criteria = new ArrayList<>();
         	Criterion decisionCriterion = new Criterion();
         	criteria.add(decisionCriterion);
