@@ -148,25 +148,6 @@ public class PGMXReader implements ProbNetReader {
         return new ProbNetInfo(probNet, evidence);
     }
     
-    /**
-     * Read a ProbNet from an URL
-     * @param url URL
-     * @param netName Network name
-     * @return The <code>ProbNet</code> readed or <code>null</code>
-     * @throws ParserException
-     */
-    public ProbNetInfo loadProbNet(URL url, String netName)
-            throws ParserException {
-    	InputStream file = null;
-		try {
-			file = url.openStream();
-		} catch (IOException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
-		}
-		return loadProbNet(file, netName);
-    }
-    
     
     /**
      * @param root
