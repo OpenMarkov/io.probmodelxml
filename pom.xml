@@ -78,13 +78,6 @@
 		<artifactId>junit</artifactId>
 		<version>4.11</version>
 	</dependency>
-	
-	<!-- Warning: Do not use a newer version of org.json as it requires Java 1.8 at least -->
-	<dependency>
-	    <groupId>org.json</groupId>
-	    <artifactId>json</artifactId>
-	    <version>20140107</version>
-    </dependency>	
   </dependencies>
   
    <repositories>
