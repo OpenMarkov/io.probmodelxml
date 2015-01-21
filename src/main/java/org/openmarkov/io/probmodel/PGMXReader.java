@@ -25,9 +25,11 @@ import org.jdom2.Element;
 import org.jdom2.JDOMException;
 import org.jdom2.input.SAXBuilder;
 import org.jdom2.located.LocatedJDOMFactory;
+import org.json.XML;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.ParserException;
+import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.io.ProbNetInfo;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
@@ -143,13 +145,15 @@ public class PGMXReader implements ProbNetReader {
     	
     	version = root.getAttributeValue(XMLAttributes.FORMAT_VERSION.toString());
         probNet = getProbNet(root, netName);
+        getInferenceOptions(root, probNet);
         evidence = getEvidence(root, probNet);
         getPolicies(root, probNet);
         return new ProbNetInfo(probNet, evidence);
     }
     
     
-    /**
+
+	/**
      * @param root
      * @param netName
      * @return
@@ -314,7 +318,91 @@ public class PGMXReader implements ProbNetReader {
         }
         return additionalProperties;
     }
+    
     /**
+     * Get the Inference Options from the PGMX
+     * @param root
+     * @param probNet
+     */
+    private void getInferenceOptions(Element root, ProbNet probNet) {
+		Element inferenceOptions = root.getChild(XMLTags.INFERENCE_OPTIONS.toString());
+		if(inferenceOptions != null){
+			getMulticriteriaOptions(inferenceOptions, probNet);
+			getTemporalOptions(inferenceOptions, probNet);
+		}
+		
+	}
+
+    /**
+     * Get the Multicriteria Options from the PGMX
+     * @param inferenceOptions
+     * @param probNet
+     */
+	private void getMulticriteriaOptions(Element inferenceOptions,
+			ProbNet probNet) {
+    	Element multicriteriaOptions = inferenceOptions.getChild(XMLTags.MULTICRITERIA_OPTIONS.toString());
+		if(multicriteriaOptions != null){
+			Element multiCriteriaType = multicriteriaOptions.getChild(XMLTags.SELECTED_ANALYSIS_TYPE.toString());
+
+			probNet.getInferenceOptions().getMultiCriteriaOptions().setMulticriteriaType(
+					MulticriteriaOptions.Type.valueOf(multiCriteriaType.getValue()));
+			
+			Element unicriteria = multicriteriaOptions.getChild(XMLTags.UNICRITERION.toString());
+			Element scalesTag = unicriteria.getChild(XMLTags.SCALES.toString());
+			List<Element> scales = getXMLChildren(scalesTag);
+			for(Element element : scales){
+				for(Criterion criterion : probNet.getDecisionCriteria()){
+					if(element.getAttribute(XMLTags.CRITERION.toString()).getValue().equals(criterion.getCriterionName())){
+						criterion.setScale(Double.parseDouble(element.getAttributeValue(XMLTags.VALUE.toString())));
+					}
+				}
+			}
+			Element mainUnit = unicriteria.getChild(XMLTags.UNIT.toString());
+			if(mainUnit != null){
+				probNet.getInferenceOptions().getMultiCriteriaOptions().setMainUnit(mainUnit.getValue());
+			}
+			
+			Element ceOptions = multicriteriaOptions.getChild(XMLTags.COSTEFFECTIVENESS.toString());
+			Element ceCriteria = ceOptions.getChild(XMLTags.CE_CRITERIA.toString());
+			List<Element> ce_criterion = getXMLChildren(ceCriteria);
+			for(Element element : ce_criterion){
+				for(Criterion criterion : probNet.getDecisionCriteria()){
+					if(element.getAttribute(XMLTags.CRITERION.toString()).getValue().equals(criterion.getCriterionName())){
+						criterion.setCe_criterion(Criterion.CostEffectivenessType.valueOf(element.getAttributeValue(XMLTags.VALUE.toString())));
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * Get Temporal Evolution Options from the PGMX
+	 * @param inferenceOptions
+	 * @param probNet
+	 */
+    private void getTemporalOptions(Element inferenceOptions, ProbNet probNet) {
+    	Element temporalOptions = inferenceOptions.getChild(XMLTags.TEMPORAL_OPTIONS.toString());
+		if(temporalOptions != null){
+			
+//			TODO - Add slices to PGMX
+//			Element slices = temporalOptions.getChild(XMLTags.SLICES.toString());
+
+						
+			Element discountsTag = temporalOptions.getChild(XMLTags.DISCOUNT_RATES.toString());
+			List<Element> discounts = getXMLChildren(discountsTag);
+			for(Element element : discounts){
+				for(Criterion criterion : probNet.getDecisionCriteria()){
+					if(element.getAttribute(XMLTags.CRITERION.toString()).getValue().equals(criterion.getCriterionName())){
+						criterion.setDiscount(Double.parseDouble(element.getAttributeValue(XMLTags.VALUE.toString())));
+					}
+				}
+			}
+			
+		}
+		
+	}
+	
+	/**
      * Reads evidence
      * @param root
      * @param probNet

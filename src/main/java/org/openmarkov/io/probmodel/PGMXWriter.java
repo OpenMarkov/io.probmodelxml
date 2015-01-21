@@ -37,6 +37,7 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
@@ -106,8 +107,9 @@ public class PGMXWriter implements ProbNetWriter {
                     FORMAT_VERSION_NUMBER.toString());
             try {
                 writeXMLProbNet(probNet, root);
-                writeEvidence(probNet, evidences, root);
+                writeInferenceOptions(probNet, root);
                 writePolicies(probNet, root);
+                writeEvidence(probNet, evidences, root);
                 Document document = new Document(root);
                 XMLOutputter xmlOutputter = new XMLOutputter(Format.getPrettyFormat());
                 FileOutputStream out;
@@ -131,7 +133,8 @@ public class PGMXWriter implements ProbNetWriter {
         }
     }
 
-    /**
+
+	/**
      * Removes from <code>evidence</code> the variables that are no longer
      * present in <code>probNet</code>
      * 
@@ -164,12 +167,63 @@ public class PGMXWriter implements ProbNetWriter {
      * @throws Exception. <code>Exception</code>
      */
     protected void writeXMLProbNet(ProbNet probNet, Element root) {
-        Element probNetElement = new Element("ProbNet");
+        Element probNetElement = new Element(XMLTags.PROB_NET.toString());
         probNetElement.setAttribute(XMLAttributes.TYPE.toString(), getXMLNetworkType(probNet));
         getProbNetChildren(probNet, probNetElement);
         root.addContent(probNetElement);
     }
 
+    /**
+     * Writes Inference Options in the PGMX
+     * @param probNet
+     * @param root
+     */
+    private void writeInferenceOptions(ProbNet probNet, Element root) {
+		Element inferenceOptionsElement = new Element(XMLTags.INFERENCE_OPTIONS.toString());
+		
+		
+		
+		if(probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType() != null){
+			getMulticriteriaOptions(probNet, inferenceOptionsElement);
+		}
+		
+		if(!probNet.hasConstraint(OnlyAtemporalVariables.class)){
+			getTemporalOptions(probNet, inferenceOptionsElement);
+		}
+		
+		root.addContent(inferenceOptionsElement);
+	}
+    
+
+	/**
+     * @param probNet
+     *            . <code>ProbNet</code>
+     * @param root
+     *            . <code>Element</code>
+     */
+    protected void writePolicies(ProbNet probNet, Element root) {
+        Element policiesElement = new Element(XMLTags.POLICIES.toString());
+        boolean existsAtLeastOnePolicy = false;
+        List<Variable> decisionVariables = probNet.getVariables(NodeType.DECISION);
+        for (Variable variable : decisionVariables) {
+            Node node = probNet.getNode(variable);
+            if (node.hasPolicy()) {
+                existsAtLeastOnePolicy = true;
+                List<Potential> decisionPotentials = node.getPotentials();
+                for (Potential decisionPotential : decisionPotentials) {
+                    Element potentialElement = new Element(XMLTags.POTENTIAL.toString());
+                    getPotential(probNet, decisionPotential, potentialElement);
+                    potentialElement.setAttribute(XMLAttributes.ROLE.toString(),
+                            decisionPotential.getPotentialRole().toString());
+                    policiesElement.addContent(potentialElement);
+                }
+            }
+        }
+        if (existsAtLeastOnePolicy) {
+            root.addContent(policiesElement);
+        }
+    }
+    
     /**
      * Writes evidence nodes into XML format
      * 
@@ -202,36 +256,7 @@ public class PGMXWriter implements ProbNetWriter {
             root.addContent(evidenceElement);
         }
     }
-
-    /**
-     * @param probNet
-     *            . <code>ProbNet</code>
-     * @param root
-     *            . <code>Element</code>
-     */
-    protected void writePolicies(ProbNet probNet, Element root) {
-        Element policiesElement = new Element(XMLTags.POLICIES.toString());
-        boolean existsAtLeastOnePolicy = false;
-        List<Variable> decisionVariables = probNet.getVariables(NodeType.DECISION);
-        for (Variable variable : decisionVariables) {
-            Node node = probNet.getNode(variable);
-            if (node.hasPolicy()) {
-                existsAtLeastOnePolicy = true;
-                List<Potential> decisionPotentials = node.getPotentials();
-                for (Potential decisionPotential : decisionPotentials) {
-                    Element potentialElement = new Element(XMLTags.POTENTIAL.toString());
-                    getPotential(probNet, decisionPotential, potentialElement);
-                    potentialElement.setAttribute(XMLAttributes.ROLE.toString(),
-                            decisionPotential.getPotentialRole().toString());
-                    policiesElement.addContent(potentialElement);
-                }
-            }
-        }
-        if (existsAtLeastOnePolicy) {
-            root.addContent(policiesElement);
-        }
-    }
-
+    
     /**
      * @param probNet
      *            . <code>ProbNet</code>
@@ -243,15 +268,16 @@ public class PGMXWriter implements ProbNetWriter {
         getAdditionalConstraints(probNet, probNetElement, new Element(
                 XMLTags.ADDITIONAL_CONSTRAINTS.toString()));
         getProbNetComment(probNet, probNetElement, new Element(XMLTags.COMMENT.toString()));
+        getDecisionCriteria(probNet, probNetElement,
+                new Element(XMLTags.DECISION_CRITERIA.toString()));
+        getAgents(probNet, probNetElement, new Element(XMLTags.AGENTS.toString()));
         getLanguage(probNet, probNetElement, new Element(XMLTags.LANGUAGE.toString()));
+        getAdditionalProperties(probNet, probNetElement,
+                new Element(XMLTags.ADDITIONAL_PROPERTIES.toString()));
         getVariables(probNet, probNetElement, new Element(XMLTags.VARIABLES.toString()));
         getLinks(probNet, probNetElement, new Element(XMLTags.LINKS.toString()));
         getPotentials(probNet, probNetElement, new Element(XMLTags.POTENTIALS.toString()));
-        getAgents(probNet, probNetElement, new Element(XMLTags.AGENTS.toString()));
-        getDecisionCriteria(probNet, probNetElement,
-                new Element(XMLTags.DECISION_CRITERIA.toString()));
-        getAdditionalProperties(probNet, probNetElement,
-                new Element(XMLTags.ADDITIONAL_PROPERTIES.toString()));
+        
         // OOPN start
         if (probNet instanceof OOPNet)
             getOOPN((OOPNet) probNet, probNetElement, new Element(XMLTags.OOPN.toString()));
@@ -558,6 +584,12 @@ public class PGMXWriter implements ProbNetWriter {
         variableElement.addContent(statesElement);
     }
 
+    /**
+     * Writes Decision Criterion in the PGMX
+     * @param variableElement
+     * @param decisionCriterion
+     * @param node
+     */
     protected void getDecisionCriterion(Element variableElement, Element decisionCriterion,
             Node node) {
         if (node.getVariable().getDecisionCriterion() != null) {
@@ -1243,8 +1275,90 @@ public class PGMXWriter implements ProbNetWriter {
         }
         return branchElement;
     }
+    
+    /**
+     * Writes MulticriteriaOptions in the PGMX
+     * @param probNet
+     * @param inferenceOptionsElement
+     */
+    private void getMulticriteriaOptions(ProbNet probNet,
+			Element inferenceOptionsElement) {
+		Element multicriteriaOptions = new Element(XMLTags.MULTICRITERIA_OPTIONS.toString());
+		Element multiCriteriaType = new Element(XMLTags.SELECTED_ANALYSIS_TYPE.toString());
+		multiCriteriaType.addContent(probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType().toString());
+		multicriteriaOptions.addContent(multiCriteriaType);
+		
+		getUnicriterionOptions(probNet, multicriteriaOptions);
+		getCostEffectivenessOptions(probNet, multicriteriaOptions);
+		
+		inferenceOptionsElement.addContent(multicriteriaOptions);
+	}
 
-    protected String getString(double[] table) {
+    /**
+     * Writes UnicriterionOptions in the PGMX
+     * @param probNet
+     * @param multicriteriaOptions
+     */
+	private void getUnicriterionOptions(ProbNet probNet,
+			Element multicriteriaOptions) {
+		Element unicriterionOptions = new Element(XMLTags.UNICRITERION.toString());
+		Element mainUnit = new Element(XMLTags.UNIT.toString());
+		mainUnit.addContent(probNet.getInferenceOptions().getMultiCriteriaOptions().getMainUnit());
+		unicriterionOptions.addContent(mainUnit);
+		
+		Element scales = new Element(XMLTags.SCALES.toString());
+		for(Criterion criterion : probNet.getDecisionCriteria()){
+			Element scale = new Element(XMLTags.SCALE.toString());
+			scale.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());
+			scale.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getScale()));
+			scales.addContent(scale);
+		}
+		unicriterionOptions.addContent(scales);
+		multicriteriaOptions.addContent(unicriterionOptions);
+	}
+	
+	/**
+	 * Writes Cost-Effectivenes Options of the Multricriteria Analysys in the PGMX
+	 * @param probNet
+	 * @param multicriteriaOptions
+	 */
+    private void getCostEffectivenessOptions(ProbNet probNet,
+			Element multicriteriaOptions) {
+    	Element costEffectivenessOptions = new Element(XMLTags.COSTEFFECTIVENESS.toString());
+    	Element costEffectivenessCriteria = new Element(XMLTags.CE_CRITERIA.toString());
+    	for(Criterion criterion : probNet.getDecisionCriteria()){
+			Element costEffectivenessCriterion = new Element(XMLTags.CE_CRITERION.toString());
+			costEffectivenessCriterion.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());
+			costEffectivenessCriterion.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getCe_criterion()));
+			costEffectivenessCriteria.addContent(costEffectivenessCriterion);
+		}
+    	costEffectivenessOptions.addContent(costEffectivenessCriteria);
+		multicriteriaOptions.addContent(costEffectivenessOptions);
+		
+	}
+    
+    /**
+     * Writes Temporal Options in the PGMX
+     * @param probNet
+     * @param inferenceOptionsElement
+     */
+	private void getTemporalOptions(ProbNet probNet,
+			Element inferenceOptionsElement) {
+		Element temporalOptions = new Element(XMLTags.TEMPORAL_OPTIONS.toString());
+		Element discounts = new Element(XMLTags.DISCOUNT_RATES.toString());
+		 
+		for(Criterion criterion : probNet.getDecisionCriteria()){
+			Element discount = new Element(XMLTags.DISCOUNT_RATE.toString());
+			discount.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());
+			discount.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getDiscount()));
+			discounts.addContent(discount);
+		}
+		
+		temporalOptions.addContent(discounts);
+		inferenceOptionsElement.addContent(temporalOptions);
+	}
+
+	protected String getString(double[] table) {
         StringBuffer stringBuffer = new StringBuffer();
         for (double value : table) {
             stringBuffer.append(String.valueOf(value) + " ");
