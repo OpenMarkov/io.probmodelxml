@@ -1345,8 +1345,16 @@ public class PGMXWriter implements ProbNetWriter {
 	private void getTemporalOptions(ProbNet probNet,
 			Element inferenceOptionsElement) {
 		Element temporalOptions = new Element(XMLTags.TEMPORAL_OPTIONS.toString());
+		
+		Element slices = new Element(XMLTags.SLICES.toString()); 
+		slices.addContent(String.valueOf(probNet.getInferenceOptions().getTemporalOptions().getNumberOfSlices()));
+		temporalOptions.addContent(slices);
+		
+		Element transitionTime = new Element(XMLTags.TRANSITION.toString());
+		transitionTime.addContent(probNet.getInferenceOptions().getTemporalOptions().getTransition().toString());
+		temporalOptions.addContent(transitionTime);
+		
 		Element discounts = new Element(XMLTags.DISCOUNT_RATES.toString());
-		 
 		for(Criterion criterion : probNet.getDecisionCriteria()){
 			Element discount = new Element(XMLTags.DISCOUNT_RATE.toString());
 			discount.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());

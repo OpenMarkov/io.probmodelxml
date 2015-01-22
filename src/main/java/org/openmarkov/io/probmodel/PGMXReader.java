@@ -28,6 +28,7 @@ import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.inference.MulticriteriaOptions;
+import org.openmarkov.core.inference.TransitionTime;
 import org.openmarkov.core.io.ProbNetInfo;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
@@ -382,8 +383,11 @@ public class PGMXReader implements ProbNetReader {
     	Element temporalOptions = inferenceOptions.getChild(XMLTags.TEMPORAL_OPTIONS.toString());
 		if(temporalOptions != null){
 			
-//			TODO - Add slices to PGMX
-//			Element slices = temporalOptions.getChild(XMLTags.SLICES.toString());
+			Element slices = temporalOptions.getChild(XMLTags.SLICES.toString());
+			probNet.getInferenceOptions().getTemporalOptions().setNumberOfSlices(Integer.parseInt(slices.getValue()));
+			
+			Element transition = temporalOptions.getChild(XMLTags.TRANSITION.toString());
+			probNet.getInferenceOptions().getTemporalOptions().setTransition(TransitionTime.valueOf(transition.getText()));
 
 						
 			Element discountsTag = temporalOptions.getChild(XMLTags.DISCOUNT_RATES.toString());

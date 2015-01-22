@@ -76,6 +76,7 @@ public enum XMLTags implements Serializable {
 	TIME_UNIT("TimeUnit"),
 	TIME_VARIABLE("TimeVariable"),
 	TOP_VARIABLE("TopVariable"),
+	TRANSITION("Transition"),
 	UNICRITERION("Unicriterion"),
 	UNIT("Unit"),
 	UTILITY_VARIABLE("UtilityVariable"),
