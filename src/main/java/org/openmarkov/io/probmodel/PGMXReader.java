@@ -347,27 +347,38 @@ public class PGMXReader implements ProbNetReader {
 					MulticriteriaOptions.Type.valueOf(multiCriteriaType.getValue()));
 			
 			Element unicriteria = multicriteriaOptions.getChild(XMLTags.UNICRITERION.toString());
-			Element scalesTag = unicriteria.getChild(XMLTags.SCALES.toString());
-			List<Element> scales = getXMLChildren(scalesTag);
-			for(Element element : scales){
-				for(Criterion criterion : probNet.getDecisionCriteria()){
-					if(element.getAttribute(XMLTags.CRITERION.toString()).getValue().equals(criterion.getCriterionName())){
-						criterion.setScale(Double.parseDouble(element.getAttributeValue(XMLTags.VALUE.toString())));
+			if(unicriteria != null){
+				
+				Element scalesTag = unicriteria.getChild(XMLTags.SCALES.toString());
+				if(scalesTag != null){
+					List<Element> scales = getXMLChildren(scalesTag);
+					for(Element element : scales){
+						for(Criterion criterion : probNet.getDecisionCriteria()){
+							if(element.getAttribute(XMLTags.CRITERION.toString()).getValue().equals(criterion.getCriterionName())){
+								criterion.setScale(Double.parseDouble(element.getAttributeValue(XMLTags.VALUE.toString())));
+							}
+						}
 					}
 				}
-			}
-			Element mainUnit = unicriteria.getChild(XMLTags.UNIT.toString());
-			if(mainUnit != null){
-				probNet.getInferenceOptions().getMultiCriteriaOptions().setMainUnit(mainUnit.getValue());
+				
+				Element mainUnit = unicriteria.getChild(XMLTags.UNIT.toString());
+				if(mainUnit != null){
+					probNet.getInferenceOptions().getMultiCriteriaOptions().setMainUnit(mainUnit.getValue());
+				}
 			}
 			
+			
 			Element ceOptions = multicriteriaOptions.getChild(XMLTags.COSTEFFECTIVENESS.toString());
-			Element ceCriteria = ceOptions.getChild(XMLTags.CE_CRITERIA.toString());
-			List<Element> ce_criterion = getXMLChildren(ceCriteria);
-			for(Element element : ce_criterion){
-				for(Criterion criterion : probNet.getDecisionCriteria()){
-					if(element.getAttribute(XMLTags.CRITERION.toString()).getValue().equals(criterion.getCriterionName())){
-						criterion.setCe_criterion(Criterion.CostEffectivenessType.valueOf(element.getAttributeValue(XMLTags.VALUE.toString())));
+			if(ceOptions != null){
+				Element ceCriteria = ceOptions.getChild(XMLTags.CE_CRITERIA.toString());
+				if(ceCriteria != null){
+					List<Element> ce_criterion = getXMLChildren(ceCriteria);
+					for(Element element : ce_criterion){
+						for(Criterion criterion : probNet.getDecisionCriteria()){
+							if(element.getAttribute(XMLTags.CRITERION.toString()).getValue().equals(criterion.getCriterionName())){
+								criterion.setCe_criterion(Criterion.CostEffectivenessType.valueOf(element.getAttributeValue(XMLTags.VALUE.toString())));
+							}
+						}
 					}
 				}
 			}
