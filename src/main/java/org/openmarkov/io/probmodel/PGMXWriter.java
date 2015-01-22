@@ -1283,15 +1283,17 @@ public class PGMXWriter implements ProbNetWriter {
      */
     private void getMulticriteriaOptions(ProbNet probNet,
 			Element inferenceOptionsElement) {
-		Element multicriteriaOptions = new Element(XMLTags.MULTICRITERIA_OPTIONS.toString());
-		Element multiCriteriaType = new Element(XMLTags.SELECTED_ANALYSIS_TYPE.toString());
-		multiCriteriaType.addContent(probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType().toString());
-		multicriteriaOptions.addContent(multiCriteriaType);
-		
-		getUnicriterionOptions(probNet, multicriteriaOptions);
-		getCostEffectivenessOptions(probNet, multicriteriaOptions);
-		
-		inferenceOptionsElement.addContent(multicriteriaOptions);
+    	if(probNet.getInferenceOptions().getMultiCriteriaOptions() != null){
+			Element multicriteriaOptions = new Element(XMLTags.MULTICRITERIA_OPTIONS.toString());
+			Element multiCriteriaType = new Element(XMLTags.SELECTED_ANALYSIS_TYPE.toString());
+			multiCriteriaType.addContent(probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType().toString());
+			multicriteriaOptions.addContent(multiCriteriaType);
+			
+			getUnicriterionOptions(probNet, multicriteriaOptions);
+			getCostEffectivenessOptions(probNet, multicriteriaOptions);
+			
+			inferenceOptionsElement.addContent(multicriteriaOptions);
+    	}
 	}
 
     /**
@@ -1301,20 +1303,31 @@ public class PGMXWriter implements ProbNetWriter {
      */
 	private void getUnicriterionOptions(ProbNet probNet,
 			Element multicriteriaOptions) {
-		Element unicriterionOptions = new Element(XMLTags.UNICRITERION.toString());
-		Element mainUnit = new Element(XMLTags.UNIT.toString());
-		mainUnit.addContent(probNet.getInferenceOptions().getMultiCriteriaOptions().getMainUnit());
-		unicriterionOptions.addContent(mainUnit);
+		boolean haveSomeData = false;
 		
-		Element scales = new Element(XMLTags.SCALES.toString());
-		for(Criterion criterion : probNet.getDecisionCriteria()){
-			Element scale = new Element(XMLTags.SCALE.toString());
-			scale.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());
-			scale.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getScale()));
-			scales.addContent(scale);
+		Element unicriterionOptions = new Element(XMLTags.UNICRITERION.toString());
+		if(!probNet.getInferenceOptions().getMultiCriteriaOptions().getMainUnit().equals(" ")){
+			Element mainUnit = new Element(XMLTags.UNIT.toString());
+			mainUnit.addContent(probNet.getInferenceOptions().getMultiCriteriaOptions().getMainUnit());
+			unicriterionOptions.addContent(mainUnit);
+			haveSomeData = true;
 		}
-		unicriterionOptions.addContent(scales);
-		multicriteriaOptions.addContent(unicriterionOptions);
+		
+		
+		if(probNet.getDecisionCriteria() != null && !probNet.getDecisionCriteria().isEmpty()){
+			Element scales = new Element(XMLTags.SCALES.toString());
+			for(Criterion criterion : probNet.getDecisionCriteria()){
+				Element scale = new Element(XMLTags.SCALE.toString());
+				scale.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());
+				scale.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getScale()));
+				scales.addContent(scale);
+			}
+			unicriterionOptions.addContent(scales);
+			haveSomeData = true;
+		}
+		if(haveSomeData){
+			multicriteriaOptions.addContent(unicriterionOptions);
+		}
 	}
 	
 	/**
@@ -1324,16 +1337,19 @@ public class PGMXWriter implements ProbNetWriter {
 	 */
     private void getCostEffectivenessOptions(ProbNet probNet,
 			Element multicriteriaOptions) {
-    	Element costEffectivenessOptions = new Element(XMLTags.COSTEFFECTIVENESS.toString());
-    	Element costEffectivenessCriteria = new Element(XMLTags.CE_CRITERIA.toString());
-    	for(Criterion criterion : probNet.getDecisionCriteria()){
-			Element costEffectivenessCriterion = new Element(XMLTags.CE_CRITERION.toString());
-			costEffectivenessCriterion.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());
-			costEffectivenessCriterion.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getCe_criterion()));
-			costEffectivenessCriteria.addContent(costEffectivenessCriterion);
-		}
-    	costEffectivenessOptions.addContent(costEffectivenessCriteria);
-		multicriteriaOptions.addContent(costEffectivenessOptions);
+    	if(probNet.getDecisionCriteria() != null && !probNet.getDecisionCriteria().isEmpty()){
+	    	Element costEffectivenessOptions = new Element(XMLTags.COSTEFFECTIVENESS.toString());
+	    	Element costEffectivenessCriteria = new Element(XMLTags.CE_CRITERIA.toString());
+	    	
+	    	for(Criterion criterion : probNet.getDecisionCriteria()){
+				Element costEffectivenessCriterion = new Element(XMLTags.CE_CRITERION.toString());
+				costEffectivenessCriterion.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());
+				costEffectivenessCriterion.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getCe_criterion()));
+				costEffectivenessCriteria.addContent(costEffectivenessCriterion);
+			}
+	    	costEffectivenessOptions.addContent(costEffectivenessCriteria);
+			multicriteriaOptions.addContent(costEffectivenessOptions);
+    	}
 		
 	}
     
