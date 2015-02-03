@@ -272,6 +272,7 @@ public class PGMXWriter implements ProbNetWriter {
                 new Element(XMLTags.DECISION_CRITERIA.toString()));
         getAgents(probNet, probNetElement, new Element(XMLTags.AGENTS.toString()));
         getLanguage(probNet, probNetElement, new Element(XMLTags.LANGUAGE.toString()));
+        getTemporaUnit(probNet, probNetElement);
         getAdditionalProperties(probNet, probNetElement,
                 new Element(XMLTags.ADDITIONAL_PROPERTIES.toString()));
         getVariables(probNet, probNetElement, new Element(XMLTags.VARIABLES.toString()));
@@ -284,7 +285,17 @@ public class PGMXWriter implements ProbNetWriter {
         // OOPN end
     }
 
-    /**
+    private void getTemporaUnit(ProbNet probNet, Element probNetElement) {
+		if(!probNet.hasConstraint(OnlyAtemporalVariables.class) && probNet.getTemporalUnit() != null){
+			Element temporalUnitElement = new Element(XMLTags.TIME_UNIT.toString());
+			temporalUnitElement.setAttribute(XMLAttributes.UNIT.toString(), probNet.getTemporalUnit().getUnit().toString());
+			temporalUnitElement.setAttribute(XMLTags.VALUE.toString(), String.valueOf(probNet.getTemporalUnit().getScale()));
+			probNetElement.addContent(temporalUnitElement);
+		}
+		
+	}
+
+	/**
      * @param probNet
      *            . <code>ProbNet</code>
      * @param probNetElement
@@ -1374,7 +1385,8 @@ public class PGMXWriter implements ProbNetWriter {
 		for(Criterion criterion : probNet.getDecisionCriteria()){
 			Element discount = new Element(XMLTags.DISCOUNT_RATE.toString());
 			discount.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());
-			discount.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getDiscount()));
+			discount.setAttribute(XMLAttributes.VALUE.toString(), String.valueOf(criterion.getDiscount()));			
+			discount.setAttribute(XMLAttributes.UNIT.toString(), criterion.getDiscountUnit().toString());
 			discounts.addContent(discount);
 		}
 		

@@ -43,8 +43,10 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.StringWithProperties;
+import org.openmarkov.core.model.network.TemporalUnit;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.TemporalUnit.Unit;
 import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
@@ -186,10 +188,36 @@ public class PGMXReader implements ProbNetReader {
 	protected void getNetworkAdvancedInformation(Element xMLProbNet, ProbNet probNet, String netName, Map<String, ProbNet> classes)
 			throws PGMXParserException {
 		getAgents(xMLProbNet, probNet);
+		getTemporaUnit(xMLProbNet, probNet);
 		getAdditionalProperties(xMLProbNet, probNet);
 		// OOPN start
 		getOOPN(netName, xMLProbNet, probNet, classes);
 		// OOPN end
+	}
+
+	private void getTemporaUnit(Element xMLProbNet, ProbNet probNet) {
+		Element temporalUnit = xMLProbNet.getChild(XMLTags.TIME_UNIT.toString());
+		if(temporalUnit != null){
+			TemporalUnit temporalUnitProbNet = new TemporalUnit();
+			try{
+				String scaleAttribute = temporalUnit.getAttributeValue(XMLTags.VALUE.toString());
+				if(scaleAttribute != null){
+					double scale = Double.parseDouble(scaleAttribute);
+					temporalUnitProbNet.setScale(scale);
+				}
+			}catch(NumberFormatException e){
+				
+			}
+			String unitAttribute = temporalUnit.getAttributeValue(XMLTags.UNIT.toString());
+			if(unitAttribute != null){
+				TemporalUnit.Unit unit = Unit.valueOf(unitAttribute);
+				temporalUnitProbNet.setUnit(unit);
+			}
+
+			probNet.setTemporalUnit(temporalUnitProbNet);
+		}
+		
+		
 	}
 
 	protected void getVariablesLinksAndPotentials(Element xMLProbNet, ProbNet probNet) throws PGMXParserException{
@@ -406,7 +434,8 @@ public class PGMXReader implements ProbNetReader {
 			for(Element element : discounts){
 				for(Criterion criterion : probNet.getDecisionCriteria()){
 					if(element.getAttribute(XMLTags.CRITERION.toString()).getValue().equals(criterion.getCriterionName())){
-						criterion.setDiscount(Double.parseDouble(element.getAttributeValue(XMLTags.VALUE.toString())));
+						criterion.setDiscount(Double.parseDouble(element.getAttributeValue(XMLAttributes.VALUE.toString())));
+						criterion.setDiscountUnit(Unit.valueOf(element.getAttributeValue(XMLAttributes.UNIT.toString())));
 					}
 				}
 			}
