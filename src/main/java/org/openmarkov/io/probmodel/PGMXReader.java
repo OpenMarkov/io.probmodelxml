@@ -43,10 +43,10 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.StringWithProperties;
-import org.openmarkov.core.model.network.TemporalUnit;
+import org.openmarkov.core.model.network.CycleLength;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.TemporalUnit.Unit;
+import org.openmarkov.core.model.network.CycleLength.Unit;
 import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
@@ -198,23 +198,27 @@ public class PGMXReader implements ProbNetReader {
 	private void getTemporaUnit(Element xMLProbNet, ProbNet probNet) {
 		Element temporalUnit = xMLProbNet.getChild(XMLTags.TIME_UNIT.toString());
 		if(temporalUnit != null){
-			TemporalUnit temporalUnitProbNet = new TemporalUnit();
+			CycleLength temporalUnitProbNet = new CycleLength();
 			try{
 				String scaleAttribute = temporalUnit.getAttributeValue(XMLTags.VALUE.toString());
 				if(scaleAttribute != null){
 					double scale = Double.parseDouble(scaleAttribute);
-					temporalUnitProbNet.setScale(scale);
+					temporalUnitProbNet.setValue(scale);
 				}
 			}catch(NumberFormatException e){
 				
 			}
 			String unitAttribute = temporalUnit.getAttributeValue(XMLTags.UNIT.toString());
 			if(unitAttribute != null){
-				TemporalUnit.Unit unit = Unit.valueOf(unitAttribute);
+				CycleLength.Unit unit = Unit.valueOf(unitAttribute);
 				temporalUnitProbNet.setUnit(unit);
 			}
 
-			probNet.setTemporalUnit(temporalUnitProbNet);
+			probNet.setCycleLength(temporalUnitProbNet);
+		}else{
+			CycleLength defaultTemporalUnit = new CycleLength();
+			probNet.setCycleLength(defaultTemporalUnit);
+			
 		}
 		
 		
@@ -404,7 +408,7 @@ public class PGMXReader implements ProbNetReader {
 					for(Element element : ce_criterion){
 						for(Criterion criterion : probNet.getDecisionCriteria()){
 							if(element.getAttribute(XMLTags.CRITERION.toString()).getValue().equals(criterion.getCriterionName())){
-								criterion.setCe_criterion(Criterion.CostEffectivenessType.valueOf(element.getAttributeValue(XMLTags.VALUE.toString())));
+								criterion.setCECriterion(Criterion.CECriterion.valueOf(element.getAttributeValue(XMLTags.VALUE.toString())));
 							}
 						}
 					}
@@ -435,7 +439,7 @@ public class PGMXReader implements ProbNetReader {
 				for(Criterion criterion : probNet.getDecisionCriteria()){
 					if(element.getAttribute(XMLTags.CRITERION.toString()).getValue().equals(criterion.getCriterionName())){
 						criterion.setDiscount(Double.parseDouble(element.getAttributeValue(XMLAttributes.VALUE.toString())));
-						criterion.setDiscountUnit(Unit.valueOf(element.getAttributeValue(XMLAttributes.UNIT.toString())));
+						criterion.setDiscountUnit(CycleLength.DiscountUnit.valueOf(element.getAttributeValue(XMLAttributes.UNIT.toString())));
 					}
 				}
 			}
@@ -1735,7 +1739,7 @@ public class PGMXReader implements ProbNetReader {
         } else {
             Variable variable = variables.get(0);
             if (variable.isTemporal()) {
-                cycleLengthShift = new CycleLengthShift(variables);
+                cycleLengthShift = new CycleLengthShift(variables, probNet.getCycleLength());
             } else {
                 throw new PGMXParserException("XMLReader exception: "
                         + "can not assign a CycleLengthShift potential: "

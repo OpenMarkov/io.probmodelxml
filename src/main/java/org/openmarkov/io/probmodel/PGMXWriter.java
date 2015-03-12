@@ -286,10 +286,10 @@ public class PGMXWriter implements ProbNetWriter {
     }
 
     private void getTemporaUnit(ProbNet probNet, Element probNetElement) {
-		if(!probNet.hasConstraint(OnlyAtemporalVariables.class) && probNet.getTemporalUnit() != null){
+		if(!probNet.hasConstraint(OnlyAtemporalVariables.class) && probNet.getCycleLength() != null){
 			Element temporalUnitElement = new Element(XMLTags.TIME_UNIT.toString());
-			temporalUnitElement.setAttribute(XMLAttributes.UNIT.toString(), probNet.getTemporalUnit().getUnit().toString());
-			temporalUnitElement.setAttribute(XMLTags.VALUE.toString(), String.valueOf(probNet.getTemporalUnit().getScale()));
+			temporalUnitElement.setAttribute(XMLAttributes.UNIT.toString(), probNet.getCycleLength().getUnit().toString());
+			temporalUnitElement.setAttribute(XMLTags.VALUE.toString(), String.valueOf(probNet.getCycleLength().getValue()));
 			probNetElement.addContent(temporalUnitElement);
 		}
 		
@@ -1355,7 +1355,7 @@ public class PGMXWriter implements ProbNetWriter {
 	    	for(Criterion criterion : probNet.getDecisionCriteria()){
 				Element costEffectivenessCriterion = new Element(XMLTags.CE_CRITERION.toString());
 				costEffectivenessCriterion.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());
-				costEffectivenessCriterion.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getCe_criterion()));
+				costEffectivenessCriterion.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getCECriterion()));
 				costEffectivenessCriteria.addContent(costEffectivenessCriterion);
 			}
 	    	costEffectivenessOptions.addContent(costEffectivenessCriteria);
