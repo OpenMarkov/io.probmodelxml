@@ -435,7 +435,7 @@ public class PGMXReader implements ProbNetReader {
 				for(Criterion criterion : probNet.getDecisionCriteria()){
 					if(element.getAttribute(XMLTags.CRITERION.toString()).getValue().equals(criterion.getCriterionName())){
 						criterion.setDiscount(Double.parseDouble(element.getAttributeValue(XMLAttributes.VALUE.toString())));
-						criterion.setDiscountUnit(Unit.valueOf(element.getAttributeValue(XMLAttributes.UNIT.toString())));
+						criterion.setDiscountUnit(TemporalUnit.DiscountUnit.valueOf(element.getAttributeValue(XMLAttributes.UNIT.toString())));
 					}
 				}
 			}
