@@ -387,7 +387,7 @@ public class PGMXReader implements ProbNetReader {
 					for(Element element : scales){
 						for(Criterion criterion : probNet.getDecisionCriteria()){
 							if(element.getAttribute(XMLTags.CRITERION.toString()).getValue().equals(criterion.getCriterionName())){
-								criterion.setScale(Double.parseDouble(element.getAttributeValue(XMLTags.VALUE.toString())));
+								criterion.setUnicriteriaScale(Double.parseDouble(element.getAttributeValue(XMLTags.VALUE.toString())));
 							}
 						}
 					}
@@ -402,6 +402,18 @@ public class PGMXReader implements ProbNetReader {
 			
 			Element ceOptions = multicriteriaOptions.getChild(XMLTags.COSTEFFECTIVENESS.toString());
 			if(ceOptions != null){
+				Element scalesTag = ceOptions.getChild(XMLTags.SCALES.toString());
+				if(scalesTag != null){
+					List<Element> scales = getXMLChildren(scalesTag);
+					for(Element element : scales){
+						for(Criterion criterion : probNet.getDecisionCriteria()){
+							if(element.getAttribute(XMLTags.CRITERION.toString()).getValue().equals(criterion.getCriterionName())){
+								criterion.setCeScale(Double.parseDouble(element.getAttributeValue(XMLTags.VALUE.toString())));
+							}
+						}
+					}
+				}
+				
 				Element ceCriteria = ceOptions.getChild(XMLTags.CE_CRITERIA.toString());
 				if(ceCriteria != null){
 					List<Element> ce_criterion = getXMLChildren(ceCriteria);

@@ -1330,7 +1330,7 @@ public class PGMXWriter implements ProbNetWriter {
 			for(Criterion criterion : probNet.getDecisionCriteria()){
 				Element scale = new Element(XMLTags.SCALE.toString());
 				scale.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());
-				scale.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getScale()));
+				scale.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getUnicriteriaScale()));
 				scales.addContent(scale);
 			}
 			unicriterionOptions.addContent(scales);
@@ -1351,6 +1351,17 @@ public class PGMXWriter implements ProbNetWriter {
     	if(probNet.getDecisionCriteria() != null && !probNet.getDecisionCriteria().isEmpty()){
 	    	Element costEffectivenessOptions = new Element(XMLTags.COSTEFFECTIVENESS.toString());
 	    	Element costEffectivenessCriteria = new Element(XMLTags.CE_CRITERIA.toString());
+	    	
+	    	if(probNet.getDecisionCriteria() != null && !probNet.getDecisionCriteria().isEmpty()){
+				Element scales = new Element(XMLTags.SCALES.toString());
+				for(Criterion criterion : probNet.getDecisionCriteria()){
+					Element scale = new Element(XMLTags.SCALE.toString());
+					scale.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());
+					scale.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getCeScale()));
+					scales.addContent(scale);
+				}
+				costEffectivenessOptions.addContent(scales);
+			}
 	    	
 	    	for(Criterion criterion : probNet.getDecisionCriteria()){
 				Element costEffectivenessCriterion = new Element(XMLTags.CE_CRITERION.toString());
