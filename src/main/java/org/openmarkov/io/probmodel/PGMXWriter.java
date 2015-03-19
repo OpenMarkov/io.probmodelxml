@@ -554,19 +554,24 @@ public class PGMXWriter implements ProbNetWriter {
             Element decisionCriterionElement = new Element(XMLTags.CRITERION.toString());
             getDecisionCriterion(variableElement, decisionCriterionElement, node);
         }
-        // states reading
-        switch (node.getVariable().getVariableType()) {
-        case NUMERIC:
-        case DISCRETIZED:
+        VariableType variableType = node.getVariable().getVariableType(); 
+        
+        // Write states
+        if(variableType == VariableType.FINITE_STATES || variableType == VariableType.DISCRETIZED)
+        {
+            getStates(variableElement, new Element(XMLTags.STATES.toString()), node);
+        }    
+
+        // Write intervals
+        if(variableType == VariableType.NUMERIC || variableType == VariableType.DISCRETIZED)
+        {
             if (node.getNodeType() != NodeType.UTILITY)
             {
                 getThresholds(variableElement, new Element(XMLTags.THRESHOLDS.toString()), node
                         .getVariable().getPartitionedInterval());
             }
-            break;
-        case FINITE_STATES:
-            getStates(variableElement, new Element(XMLTags.STATES.toString()), node);
         }
+        
     }
 
     protected void getThresholds(Element variableElement, Element thresholdsElement,
