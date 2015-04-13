@@ -19,9 +19,7 @@ import org.jdom2.Element;
 import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
 import org.openmarkov.core.exception.NoFindingException;
-import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.WriterException;
-import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.io.ProbNetWriter;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
@@ -241,8 +239,7 @@ public class PGMXWriter implements ProbNetWriter {
                 for (Finding finding : evidenceCase.getFindings()) {
                     Element findingElement = new Element(XMLTags.EVIDENCE_CASE.toString());
                     findingElement.setAttribute("variable", finding.getVariable().getName());
-                    if (finding.getVariable().getVariableType() == VariableType.DISCRETIZED
-                            || finding.getVariable().getVariableType() == VariableType.FINITE_STATES) {
+                    if (finding.getVariable().getVariableType() == VariableType.FINITE_STATES) {
                         findingElement.setAttribute("state", finding.getState());
                     } else {
                         findingElement.setAttribute("numericValue",
@@ -970,30 +967,26 @@ public class PGMXWriter implements ProbNetWriter {
         } else if (potential instanceof ConditionalGaussianPotential)
         {
         	ConditionalGaussianPotential gaussianPotential = (ConditionalGaussianPotential)potential;
-        	if(false)
-        	{
-	        	Element subpotentialsElement = new Element(XMLTags.SUBPOTENTIALS.toString());
-	        	potentialElement.addContent(subpotentialsElement);
-	        	Element meanPotentialElement = new Element(XMLTags.POTENTIAL.toString());
-	        	getPotential(probNet, gaussianPotential.getMean(), meanPotentialElement);
-	        	subpotentialsElement.addContent(meanPotentialElement);
-	        	Element variancePotentialElement = new Element(XMLTags.POTENTIAL.toString());
-	        	getPotential(probNet, gaussianPotential.getVariance(), variancePotentialElement);
-	        	subpotentialsElement.addContent(variancePotentialElement);
-        	}else{
-        		potentialElement.setAttribute(XMLAttributes.TYPE.toString(), "Table");
-        		try {
-					TablePotential projectedPotential = gaussianPotential.tableProject(new EvidenceCase(), null).get(0);
-					valuesElement = new Element(XMLTags.VALUES.toString());
-		            valuesElement.setText(getString(projectedPotential.values));
-		            // Write table values to the XML file
-		            potentialElement.addContent(valuesElement);
-				} catch (NonProjectablePotentialException
-						| WrongCriterionException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				} 
-        	}
+        	Element subpotentialsElement = new Element(XMLTags.SUBPOTENTIALS.toString());
+        	potentialElement.addContent(subpotentialsElement);
+        	Element meanPotentialElement = new Element(XMLTags.POTENTIAL.toString());
+        	getPotential(probNet, gaussianPotential.getMean(), meanPotentialElement);
+        	subpotentialsElement.addContent(meanPotentialElement);
+        	Element variancePotentialElement = new Element(XMLTags.POTENTIAL.toString());
+        	getPotential(probNet, gaussianPotential.getVariance(), variancePotentialElement);
+        	subpotentialsElement.addContent(variancePotentialElement);
+//    		potentialElement.setAttribute(XMLAttributes.TYPE.toString(), "Table");
+//    		try {
+//				TablePotential projectedPotential = gaussianPotential.tableProject(new EvidenceCase(), null).get(0);
+//				valuesElement = new Element(XMLTags.VALUES.toString());
+//	            valuesElement.setText(getString(projectedPotential.values));
+//	            // Write table values to the XML file
+//	            potentialElement.addContent(valuesElement);
+//			} catch (NonProjectablePotentialException
+//					| WrongCriterionException e) {
+//				// TODO Auto-generated catch block
+//				e.printStackTrace();
+//			} 
         }
     }
 

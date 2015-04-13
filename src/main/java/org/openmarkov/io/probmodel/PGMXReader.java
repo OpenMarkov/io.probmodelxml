@@ -463,12 +463,11 @@ public class PGMXReader implements ProbNetReader {
                     try {
                         Variable variable = probNet.getVariable(xmlFinding.getAttributeValue("variable"));
                         Finding finding = null;
-                        if (variable.getVariableType() == VariableType.DISCRETIZED
-                                || variable.getVariableType() == VariableType.FINITE_STATES) {
+                        if (variable.getVariableType() == VariableType.FINITE_STATES) {
                             String stateName = xmlFinding.getAttributeValue("state");
                             finding = new Finding(variable, variable.getStateIndex(stateName));
                         } else {
-                            double numericalValue = Double.parseDouble(xmlFinding.getAttributeValue("numericalValue"));
+                            double numericalValue = Double.parseDouble(xmlFinding.getAttributeValue("numericValue"));
                             finding = new Finding(variable, numericalValue);
                         }
                         evidenceCase.addFinding(finding);
