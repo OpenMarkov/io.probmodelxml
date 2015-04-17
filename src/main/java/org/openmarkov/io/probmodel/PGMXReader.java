@@ -385,9 +385,10 @@ public class PGMXReader implements ProbNetReader {
 				if(scalesTag != null){
 					List<Element> scales = getXMLChildren(scalesTag);
 					for(Element element : scales){
-						for(Criterion criterion : probNet.getDecisionCriteria()){
-							if(element.getAttribute(XMLTags.CRITERION.toString()).getValue().equals(criterion.getCriterionName())){
-								criterion.setUnicriteriaScale(Double.parseDouble(element.getAttributeValue(XMLTags.VALUE.toString())));
+						for(Criterion probNetCriterion : probNet.getDecisionCriteria()) {
+							String criterionVariableString = element.getAttribute(XMLTags.CRITERION.toString()).getValue();
+							if (criterionVariableString.equals(probNetCriterion.getCriterionName())) {
+								probNetCriterion.setUnicriteriaScale(Double.parseDouble(element.getAttributeValue(XMLTags.VALUE.toString())));
 							}
 						}
 					}
