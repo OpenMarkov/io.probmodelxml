@@ -19,7 +19,9 @@ import org.jdom2.Element;
 import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
 import org.openmarkov.core.exception.NoFindingException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.WriterException;
+import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.io.ProbNetWriter;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
@@ -935,7 +937,7 @@ public class PGMXWriter implements ProbNetWriter {
                 logElement.addContent(""+weibullPotential.isLog());
                 potentialElement.addContent(logElement);
             }
-            getRegressionPotential(potentialElement, weibullPotential);
+            getGLMPotential(potentialElement, weibullPotential);
         } else if (potential instanceof ExponentialHazardPotential) {
             ExponentialHazardPotential exponentialHazardPotential = (ExponentialHazardPotential) potential;
             if(!exponentialHazardPotential.isLog())
@@ -944,13 +946,13 @@ public class PGMXWriter implements ProbNetWriter {
                 logElement.addContent(""+exponentialHazardPotential.isLog());
                 potentialElement.addContent(logElement);
             }
-            getRegressionPotential(potentialElement, exponentialHazardPotential);
+            getGLMPotential(potentialElement, exponentialHazardPotential);
         } else if (potential instanceof LinearCombinationPotential) {
             LinearCombinationPotential linearRegressionPotential = (LinearCombinationPotential) potential;
-            getRegressionPotential(potentialElement, linearRegressionPotential);
+            getGLMPotential(potentialElement, linearRegressionPotential);
         } else if (potential instanceof ExponentialPotential) {
             ExponentialPotential exponentialPotential = (ExponentialPotential) potential;
-            getRegressionPotential(potentialElement, exponentialPotential);
+            getGLMPotential(potentialElement, exponentialPotential);
         } else if (potential instanceof DeltaPotential) {
             DeltaPotential deltaPotential = (DeltaPotential)potential;
             if(deltaPotential.getConditionedVariable().getVariableType() == VariableType.NUMERIC)
@@ -1018,7 +1020,7 @@ public class PGMXWriter implements ProbNetWriter {
         return choleskyDecompositionElement;
     }
     
-    private void getRegressionPotential(Element xmlElement, GLMPotential potential)
+    private void getGLMPotential(Element xmlElement, GLMPotential potential)
     {
         xmlElement.addContent(getCoefficientsElement(potential.getCoefficients()));
         xmlElement.addContent(getCovariatesElement(potential.getCovariates()));
