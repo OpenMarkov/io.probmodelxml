@@ -1584,10 +1584,7 @@ public class PGMXReader implements ProbNetReader {
             }
         }
         Element xmlLog = xmlPotential.getChild(XMLTags.LOG.toString());
-        if(xmlLog != null)
-        {
-            potential.setLog(Boolean.parseBoolean(xmlLog.getValue()));
-        }        
+        potential.setLog(xmlLog != null && Boolean.parseBoolean(xmlLog.getValue()));
         getRegressionPotential(xmlPotential, potential);
         return potential;
     }
@@ -1598,10 +1595,7 @@ public class PGMXReader implements ProbNetReader {
             List<Variable> variables) {
         ExponentialHazardPotential potential = new ExponentialHazardPotential(variables, xmlRole);
         Element xmlLog = xmlPotential.getChild(XMLTags.LOG.toString());
-        if(xmlLog != null)
-        {
-            potential.setLog(Boolean.parseBoolean(xmlLog.getValue()));
-        }  
+        potential.setLog(xmlLog != null && Boolean.parseBoolean(xmlLog.getValue()));
         getRegressionPotential(xmlPotential, potential);
         return potential;
     }    
