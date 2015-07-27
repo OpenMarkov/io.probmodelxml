@@ -239,7 +239,7 @@ public class PGMXWriter implements ProbNetWriter {
             for (EvidenceCase evidenceCase : evidence) {
                 Element evidenceCaseElement = new Element(XMLTags.EVIDENCE_CASE.toString());
                 for (Finding finding : evidenceCase.getFindings()) {
-                    Element findingElement = new Element(XMLTags.EVIDENCE_CASE.toString());
+                    Element findingElement = new Element(XMLTags.FINDING.toString());
                     findingElement.setAttribute("variable", finding.getVariable().getName());
                     if (finding.getVariable().getVariableType() == VariableType.FINITE_STATES) {
                         findingElement.setAttribute("state", finding.getState());

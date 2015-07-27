@@ -43,6 +43,7 @@ public enum XMLTags implements Serializable {
 	HORIZON("Horizon"),
 	INFERENCE_OPTIONS("InferenceOptions"),
 	INTERVAL("Interval"),
+	FINDING("Finding"),
 	LABEL("Label"),
 	LANGUAGE("Language"),
 	LINK("Link"),
