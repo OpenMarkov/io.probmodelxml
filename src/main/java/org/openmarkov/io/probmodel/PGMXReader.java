@@ -1183,15 +1183,14 @@ public class PGMXReader implements ProbNetReader {
      */
     protected List<TreeADDBranch> getTreeADDBranches(Element xmlPotential,
             ProbNet probNet,
-            Variable topVariable,
+            Variable rootVariable,
             PotentialRole xmlRole,
             List<Variable> variables)
             throws PGMXParserException {
         // get branches
         Element xmlRootBranches = xmlPotential.getChild(XMLTags.BRANCHES.toString());
-        List<TreeADDBranch> branches = new ArrayList<TreeADDBranch>();
+        List<TreeADDBranch> branches = new ArrayList<>();
         List<Variable> parentVariables = new ArrayList<>(variables);
-        parentVariables.remove(topVariable);
         // List of variables referenced in this potential
         if (xmlRootBranches != null) {
             List<Element> xmlBranches = getXMLChildren(xmlRootBranches);
@@ -1216,25 +1215,25 @@ public class PGMXReader implements ProbNetReader {
                     throw new PGMXParserException("A TreeADD branch should specify either a potential or a reference", xmlBranch);
                 }
                 TreeADDBranch branch = null;
-                if (topVariable.getVariableType() == VariableType.FINITE_STATES
-                        || topVariable.getVariableType() == VariableType.DISCRETIZED) {
-                    List<State> states = getBranchStates(xmlBranch, topVariable);
+                if (rootVariable.getVariableType() == VariableType.FINITE_STATES
+                        || rootVariable.getVariableType() == VariableType.DISCRETIZED) {
+                    List<State> states = getBranchStates(xmlBranch, rootVariable);
                     branch = (potential != null) ? new TreeADDBranch(states,
-                            topVariable,
+                            rootVariable,
                             potential,
                             parentVariables) : new TreeADDBranch(states,
-                            topVariable,
+                            rootVariable,
                             reference,
                             parentVariables);
-                } else if (topVariable.getVariableType() == VariableType.NUMERIC) {
+                } else if (rootVariable.getVariableType() == VariableType.NUMERIC) {
                     List<Threshold> thresholds = getThresholds(xmlBranch);
                     branch = (potential != null) ? new TreeADDBranch(thresholds.get(0),
                             thresholds.get(1),
-                            topVariable,
+                            rootVariable,
                             potential,
                             parentVariables) : new TreeADDBranch(thresholds.get(0),
                             thresholds.get(1),
-                            topVariable,
+                            rootVariable,
                             reference,
                             parentVariables);
                 }
