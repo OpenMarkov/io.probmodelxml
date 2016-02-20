@@ -57,6 +57,7 @@
 	    <artifactId>jdom</artifactId>
 	    <version>2.0.2</version>
 	</dependency>
+	<!-- CMI For allowing the use of my workshop project
   	<dependency>
   		<groupId>org.openmarkov</groupId>
   		<artifactId>org.openmarkov.core</artifactId>
@@ -69,6 +70,22 @@
   		<scope>test</scope>
   		<type>test-jar</type>
   	</dependency>
+	 CMF -->
+	 <!-- CMI -->
+	 <dependency>
+			<groupId>org.openmarkov</groupId>
+			<artifactId>org.openmarkov.core</artifactId>
+			<version>0.2.0-SNAPSHOT</version>
+		</dependency>
+	 <dependency>
+			<groupId>org.openmarkov</groupId>
+			<artifactId>org.openmarkov.core</artifactId>
+			<version>0.2.0-SNAPSHOT</version>
+  		<scope>test</scope>
+  		<type>test-jar</type>
+		</dependency>
+		
+	 <!-- CMF -->	
 	<dependency>
 		<groupId>commons-io</groupId>
 		<artifactId>commons-io</artifactId>
