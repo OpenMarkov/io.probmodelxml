@@ -54,6 +54,7 @@ import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManage
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.ConditionalGaussianPotential;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
+import org.openmarkov.core.model.network.potential.BinomialPotential;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
 import org.openmarkov.core.model.network.potential.ExponentialPotential;
@@ -1447,6 +1448,8 @@ public class PGMXReader implements ProbNetReader {
             potential = getExponentialPotential(xmlPotential, probNet, xmlRole, variables); 
         }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(ConditionalGaussianPotential.class))) {
             potential = getConditionalGaussianPotential(xmlPotential, probNet, xmlRole, variables); 
+        }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(BinomialPotential.class))) {
+            potential = getBinomialPotential(xmlPotential, probNet, xmlRole, variables);     
         }else {
             throw new PGMXParserException("Potential type " + sXmlPotentialType + " not supported", xmlPotential);
         }
@@ -1675,6 +1678,40 @@ public class PGMXReader implements ProbNetReader {
         }
         return deltaPotential;
     }    
+    
+    /**
+     * @author carmenyago
+     * @param xmlPotential
+     * @param probNet
+     * @param role
+     * @param variables
+     * @return
+     * @throws PGMXParserException 
+     */
+    private Potential getBinomialPotential(Element xmlPotential,
+            ProbNet probNet,
+            PotentialRole role,
+            List<Variable> variables) throws PGMXParserException {
+        BinomialPotential binomialPotential = null; 
+                
+        Element xmlNumberOfCases = xmlPotential.getChild(XMLTags.NUMBER_OF_CASES.toString());
+        Element xmlTheta = xmlPotential.getChild(XMLTags.THETA.toString());
+        
+        if ( (xmlNumberOfCases != null) && (xmlTheta != null))
+        {
+        	int N = Integer.parseInt(xmlNumberOfCases.getText());
+        	double theta = Double.parseDouble(xmlTheta.getText());
+            binomialPotential = new BinomialPotential(variables, role, N,theta);
+        }else
+        {
+            throw new PGMXParserException("A binomial potential has to specify a Number of Cases and a probability theta",xmlPotential);
+        }
+        return binomialPotential;
+    }    
+    
+    
+    
+    
     
     protected Potential getConditionalGaussianPotential(Element xmlPotential,
             ProbNet probNet,

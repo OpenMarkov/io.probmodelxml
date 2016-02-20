@@ -42,6 +42,7 @@ import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
+import org.openmarkov.core.model.network.potential.BinomialPotential;
 import org.openmarkov.core.model.network.potential.ConditionalGaussianPotential;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
@@ -990,6 +991,17 @@ public class PGMXWriter implements ProbNetWriter {
 //				e.printStackTrace();
 //			} 
         }
+        //Adding Binomial Potential
+        else if (potential instanceof BinomialPotential){
+        	BinomialPotential binomialPotential = (BinomialPotential)potential;
+        	Element NumberOfCasesElement = new Element(XMLTags.NUMBER_OF_CASES.toString());
+        	NumberOfCasesElement.setText( String.valueOf(binomialPotential.getN()));
+            potentialElement.addContent(NumberOfCasesElement);
+            Element thetaElement = new Element(XMLTags.THETA.toString());
+        	thetaElement.setText( String.valueOf(binomialPotential.gettheta()));
+            potentialElement.addContent(thetaElement);
+        }
+        
     }
 
     private Element getCoefficientsElement(double[] coefficients) {
