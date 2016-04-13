@@ -27,6 +27,7 @@ import org.openmarkov.core.model.network.potential.*;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDDeltaPotential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
@@ -815,7 +816,7 @@ public class PGMXWriter implements ProbNetWriter {
             valuesElement.setText(getString(((TablePotential) potential).values));
             // Write table values to the XML file
             potentialElement.addContent(valuesElement);
-            if (((TablePotential) potential).getUncertaintyTable() != null) {
+            if (((TablePotential) potential).getUncertainValues() != null) {
                 Element uncertainValuesElement = getUncertainValuesElement(potential);
                 potentialElement.addContent(uncertainValuesElement);
             }
@@ -961,6 +962,34 @@ public class PGMXWriter implements ProbNetWriter {
             Element thetaElement = new Element(XMLTags.THETA.toString());
         	thetaElement.setText( String.valueOf(binomialPotential.gettheta()));
             potentialElement.addContent(thetaElement);
+        } else if (potential instanceof TableDeltaPotential) {
+            valuesElement = new Element(XMLTags.VALUES.toString());
+            valuesElement.setText(getString(((TableDeltaPotential) potential).getValues()));
+            // Write table values to the XML file
+            potentialElement.addContent(valuesElement);
+            if (((TableDeltaPotential) potential).getUncertainValues() != null) {
+                Element uncertainValuesElement = getUncertainValuesElement(potential);
+                potentialElement.addContent(uncertainValuesElement);
+            }
+        } else if (potential instanceof TreeADDDeltaPotential) {
+            TreeADDDeltaPotential treeDeltaPotential = (TreeADDDeltaPotential) potential;
+            // Get the root node of the TreeADD
+            Variable topVariable = treeDeltaPotential.getTreeADDPotential().getRootVariable();
+            // union of intervals must cover the whole range of the
+            // numeric variable
+            // Write the variable of the root node as the top variable of
+            // the potential
+            Element topVarElement = new Element(XMLTags.TOP_VARIABLE.toString());
+            writeVariableName(topVariable, topVarElement);
+            potentialElement.addContent(topVarElement);
+            // Branches of the topVariable
+            Element branchesElement = new Element(XMLTags.BRANCHES.toString());
+            for (TreeADDBranch branch : treeDeltaPotential.getTreeADDPotential().getBranches()) {
+                // Recursive writing of every branch in the treeADD structure
+                branchesElement.addContent(getTreeADDBranch(branch, topVariable, probNet));
+            }
+            // Write var names of the table potential to the XML file
+            potentialElement.addContent(branchesElement);
         }
         
     }
@@ -1013,7 +1042,7 @@ public class PGMXWriter implements ProbNetWriter {
      */
     protected Element getUncertainValuesElement(Potential potential) {
         Element uncertainValuesElement = new Element(XMLTags.UNCERTAIN_VALUES.toString());
-        UncertainValue[] table = ((TablePotential) potential).getUncertaintyTable();
+        UncertainValue[] table = ((TablePotential) potential).getUncertainValues();
         int size = table.length;
         for (int i = 0; i < size; i++) {
             UncertainValue auxValue = table[i];

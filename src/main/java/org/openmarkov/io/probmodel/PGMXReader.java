@@ -1418,7 +1418,11 @@ public class PGMXReader implements ProbNetReader {
             // Compatibility with old utility variable use
             Element xmlUtilityVariable = xmlPotential.getChild(XMLTags.UTILITY_VARIABLE.toString());
             if (xmlUtilityVariable != null) {
-                potential = getTableDeltaPotential(xmlPotential, probNet, xmlRole, variables);
+                Variable utilityVariable = getVariable(xmlUtilityVariable, probNet);
+                List<Variable> allVariables = new ArrayList<>();
+                allVariables.add(utilityVariable);
+                allVariables.addAll(variables);
+                potential = getTableDeltaPotential(xmlPotential, probNet, xmlRole, allVariables);
             } else {
                 potential = getTablePotential(xmlPotential, probNet, xmlRole, variables);
             }
@@ -1426,7 +1430,11 @@ public class PGMXReader implements ProbNetReader {
             // Compatibility with old utility variable use
             Element xmlUtilityVariable = xmlPotential.getChild(XMLTags.UTILITY_VARIABLE.toString());
             if (xmlUtilityVariable != null) {
-                potential = getTreeADDDeltaPotential(xmlPotential, probNet, xmlRole, variables);
+                Variable utilityVariable = getVariable(xmlUtilityVariable, probNet);
+                List<Variable> allVariables = new ArrayList<>();
+                allVariables.add(utilityVariable);
+                allVariables.addAll(variables);
+                potential = getTreeADDDeltaPotential(xmlPotential, probNet, xmlRole, allVariables);
             } else {
                 potential = getTreeADDPotential(xmlPotential, probNet, xmlRole, variables);
             }
