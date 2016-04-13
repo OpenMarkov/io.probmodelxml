@@ -6,12 +6,6 @@
 
 package org.openmarkov.io.probmodel;
 
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.util.HashSet;
-import java.util.List;
-
 import org.jdom2.Attribute;
 import org.jdom2.CDATA;
 import org.jdom2.Document;
@@ -19,54 +13,35 @@ import org.jdom2.Element;
 import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
 import org.openmarkov.core.exception.NoFindingException;
-import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.WriterException;
-import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.io.ProbNetWriter;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
-import org.openmarkov.core.model.network.AdditionalProperties;
-import org.openmarkov.core.model.network.Criterion;
-import org.openmarkov.core.model.network.EvidenceCase;
-import org.openmarkov.core.model.network.Finding;
-import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.PartitionedInterval;
-import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.State;
-import org.openmarkov.core.model.network.StringWithProperties;
-import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
-import org.openmarkov.core.model.network.potential.BinomialPotential;
-import org.openmarkov.core.model.network.potential.ConditionalGaussianPotential;
-import org.openmarkov.core.model.network.potential.DeltaPotential;
-import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
-import org.openmarkov.core.model.network.potential.ExponentialPotential;
-import org.openmarkov.core.model.network.potential.GLMPotential;
-import org.openmarkov.core.model.network.potential.LinearCombinationPotential;
-import org.openmarkov.core.model.network.potential.Potential;
-import org.openmarkov.core.model.network.potential.PotentialRole;
-import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.potential.WeibullHazardPotential;
+import org.openmarkov.core.model.network.potential.*;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
-import org.openmarkov.core.oopn.Instance;
-import org.openmarkov.core.oopn.InstanceReferenceLink;
-import org.openmarkov.core.oopn.NodeReferenceLink;
-import org.openmarkov.core.oopn.OOPNet;
-import org.openmarkov.core.oopn.ReferenceLink;
+import org.openmarkov.core.oopn.*;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
+
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.HashSet;
+import java.util.List;
+
+//import org.openmarkov.core.model.network.potential.ConditionalGaussianPotential;
 
 /**
  * @author mkpalacio
@@ -794,13 +769,7 @@ public class PGMXWriter implements ProbNetWriter {
         // HashMap of declared TablePotentials
         List<Potential> potentials = probNet.getPotentials();
         for (Potential potential : potentials) {
-            Variable potentialVariable = null;
-            if (potential.getVariables().isEmpty()
-                    || potential.getPotentialRole() == PotentialRole.UTILITY) {
-                potentialVariable = potential.getUtilityVariable();
-            } else {
-                potentialVariable = potential.getVariable(0);
-            }
+            Variable potentialVariable = potential.getVariable(0);
             // Do not write here policies
             if ((probNet.getNode(potentialVariable).getNodeType() != NodeType.DECISION)
                     && (potential.getPotentialRole() != PotentialRole.POLICY)) {
@@ -816,9 +785,7 @@ public class PGMXWriter implements ProbNetWriter {
 
     /**
      * @param potential
-     * @param potentialsElement
      * @param potentialElement
-     * @param mapPotentialRefs
      */
     protected void getPotential(ProbNet probNet,
             Potential potential,
@@ -836,15 +803,7 @@ public class PGMXWriter implements ProbNetWriter {
         }
         
         // TODO add aditionalProperties child
-        if (potential.getPotentialRole() == PotentialRole.UTILITY) {
-            Variable utilityVariable = potential.getUtilityVariable();
-            // it could be null in Branches potentials
-            if (utilityVariable != null) {
-                Element utilityElement = new Element(XMLTags.UTILITY_VARIABLE.toString());
-                writeVariableName(utilityVariable, utilityElement);
-                potentialElement.addContent(utilityElement);
-            }
-        }
+
         List<Variable> potentialVariables = potential.getVariables();
         if (!potentialVariables.isEmpty()) {
             writePotentialVariables(potentialVariables, potentialElement);
@@ -967,29 +926,31 @@ public class PGMXWriter implements ProbNetWriter {
                 stateElement.setText(deltaPotential.getState().getName());
                 potentialElement.addContent(stateElement);
             }
-        } else if (potential instanceof ConditionalGaussianPotential)
-        {
-        	ConditionalGaussianPotential gaussianPotential = (ConditionalGaussianPotential)potential;
-        	Element subpotentialsElement = new Element(XMLTags.SUBPOTENTIALS.toString());
-        	potentialElement.addContent(subpotentialsElement);
-        	Element meanPotentialElement = new Element(XMLTags.POTENTIAL.toString());
-        	getPotential(probNet, gaussianPotential.getMean(), meanPotentialElement);
-        	subpotentialsElement.addContent(meanPotentialElement);
-        	Element variancePotentialElement = new Element(XMLTags.POTENTIAL.toString());
-        	getPotential(probNet, gaussianPotential.getVariance(), variancePotentialElement);
-        	subpotentialsElement.addContent(variancePotentialElement);
-//    		potentialElement.setAttribute(XMLAttributes.TYPE.toString(), "Table");
-//    		try {
-//				TablePotential projectedPotential = gaussianPotential.tableProject(new EvidenceCase(), null).get(0);
-//				valuesElement = new Element(XMLTags.VALUES.toString());
-//	            valuesElement.setText(getString(projectedPotential.values));
-//	            // Write table values to the XML file
-//	            potentialElement.addContent(valuesElement);
-//			} catch (NonProjectablePotentialException
-//					| WrongCriterionException e) {
-//				// TODO Auto-generated catch block
-//				e.printStackTrace();
-//			} 
+
+            // TODO - Remove this comment
+//        } else if (potential instanceof ConditionalGaussianPotential)
+//        {
+//        	ConditionalGaussianPotential gaussianPotential = (ConditionalGaussianPotential)potential;
+//        	Element subpotentialsElement = new Element(XMLTags.SUBPOTENTIALS.toString());
+//        	potentialElement.addContent(subpotentialsElement);
+//        	Element meanPotentialElement = new Element(XMLTags.POTENTIAL.toString());
+//        	getPotential(probNet, gaussianPotential.getMean(), meanPotentialElement);
+//        	subpotentialsElement.addContent(meanPotentialElement);
+//        	Element variancePotentialElement = new Element(XMLTags.POTENTIAL.toString());
+//        	getPotential(probNet, gaussianPotential.getVariance(), variancePotentialElement);
+//        	subpotentialsElement.addContent(variancePotentialElement);
+////    		potentialElement.setAttribute(XMLAttributes.TYPE.toString(), "Table");
+////    		try {
+////				TablePotential projectedPotential = gaussianPotential.tableProject(new EvidenceCase(), null).get(0);
+////				valuesElement = new Element(XMLTags.VALUES.toString());
+////	            valuesElement.setText(getString(projectedPotential.values));
+////	            // Write table values to the XML file
+////	            potentialElement.addContent(valuesElement);
+////			} catch (NonProjectablePotentialException
+////					| WrongCriterionException e) {
+////				// TODO Auto-generated catch block
+////				e.printStackTrace();
+////			}
         }
         //Adding Binomial Potential
         else if (potential instanceof BinomialPotential){
