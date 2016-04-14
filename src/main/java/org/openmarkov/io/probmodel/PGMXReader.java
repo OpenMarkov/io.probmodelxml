@@ -1394,7 +1394,12 @@ public class PGMXReader implements ProbNetReader {
 
 	protected PotentialRole getPotentialRole(Element xmlPotential) {
 		String xmlPotentialRole = xmlPotential.getAttributeValue(XMLAttributes.ROLE.toString());
-        PotentialRole xmlRole = PotentialRole.getEnumMember(xmlPotentialRole);
+        PotentialRole xmlRole;
+        if (xmlPotentialRole.equals("utility")) {
+            xmlRole = PotentialRole.UNSPECIFIED;
+        } else {
+            xmlRole = PotentialRole.getEnumMember(xmlPotentialRole);
+        }
 		return xmlRole;
 	}
 
@@ -1443,9 +1448,31 @@ public class PGMXReader implements ProbNetReader {
         }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(SameAsPrevious.class))) {
             potential = getSameAsPrevious(xmlPotential, probNet, xmlRole, variables);
         }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(SumPotential.class))) {
-            potential = getSumPotential(xmlPotential, probNet, xmlRole, variables);
+            Element xmlUtilityVariable = xmlPotential.getChild(XMLTags.UTILITY_VARIABLE.toString());
+            if (xmlUtilityVariable != null) {
+                Variable utilityVariable = getVariable(xmlUtilityVariable, probNet);
+                List<Variable> allVariables = new ArrayList<>();
+                allVariables.add(utilityVariable);
+                allVariables.addAll(variables);
+                xmlRole = PotentialRole.UNSPECIFIED;
+                potential = getSumPotential(xmlPotential, probNet, xmlRole, allVariables);
+            } else {
+                xmlRole = PotentialRole.CONDITIONAL_PROBABILITY;
+                potential = getSumPotential(xmlPotential, probNet, xmlRole, variables);
+            }
         }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(ProductPotential.class))) {
-            potential = getProductPotential(xmlPotential, probNet, xmlRole, variables);
+            Element xmlUtilityVariable = xmlPotential.getChild(XMLTags.UTILITY_VARIABLE.toString());
+            if (xmlUtilityVariable != null) {
+                Variable utilityVariable = getVariable(xmlUtilityVariable, probNet);
+                List<Variable> allVariables = new ArrayList<>();
+                allVariables.add(utilityVariable);
+                allVariables.addAll(variables);
+                xmlRole = PotentialRole.UNSPECIFIED;
+                potential = getProductPotential(xmlPotential, probNet, xmlRole, allVariables);
+            } else {
+                xmlRole = PotentialRole.CONDITIONAL_PROBABILITY;
+                potential = getProductPotential(xmlPotential, probNet, xmlRole, variables);
+            }
 		} else if (sXmlPotentialType.equals("ICIModel")){
 			potential = getICIPotential(xmlPotential, probNet, xmlRole, variables);
         }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(WeibullHazardPotential.class))) {
