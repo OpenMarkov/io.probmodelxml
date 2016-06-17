@@ -8,6 +8,7 @@ import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.factory.IDFactory;
 import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.TableDeltaPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
@@ -95,17 +96,16 @@ public class Util {
 		pYX.values[3] = 0.1;
 		// Utility potential DX
 		List<Variable> dxVariables = new ArrayList<Variable>(2);
+		dxVariables.add(U);
 		dxVariables.add(D);
 		dxVariables.add(X);
-		TablePotential pDX = new TablePotential(dxVariables,
+		TableDeltaPotential pDX = new TableDeltaPotential(dxVariables,
 				PotentialRole.CONDITIONAL_PROBABILITY);
-		pDX.values[0] = 3.0;
-		pDX.values[1] = 1.0;
-		pDX.values[2] = 0.0;
-		pDX.values[3] = 2.0;
-		// Set utility potential values:
-		pDX.setUtilityVariable(U);
-		
+		pDX.getTablePotential().values[0] = 3.0;
+		pDX.getTablePotential().values[1] = 1.0;
+		pDX.getTablePotential().values[2] = 0.0;
+		pDX.getTablePotential().values[3] = 2.0;
+
 		// Add potentials. Do not add links because addPotential do it.
 		probNet.addPotential(pX);
 		probNet.addPotential(pYX);
