@@ -62,7 +62,6 @@ import org.openmarkov.core.model.network.potential.plugin.PotentialManager;
 import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDDeltaPotential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
@@ -1439,7 +1438,7 @@ public class PGMXReader implements ProbNetReader {
                 List<Variable> allVariables = new ArrayList<>();
                 allVariables.add(utilityVariable);
                 allVariables.addAll(variables);
-                potential = getTreeADDDeltaPotential(xmlPotential, probNet, xmlRole, allVariables);
+                potential = getTreeADDPotential(xmlPotential, probNet, xmlRole, allVariables);
             } else {
                 potential = getTreeADDPotential(xmlPotential, probNet, xmlRole, variables);
             }
@@ -1549,47 +1548,6 @@ public class PGMXReader implements ProbNetReader {
 
         return treeADDPotential;
     }
-
-    /**
-     * @param xmlPotential
-     * @param probNet
-     * @param xmlRole
-     * @param variables
-     * @return
-     * @throws PGMXParserException
-     */
-    protected TreeADDDeltaPotential getTreeADDDeltaPotential(Element xmlPotential,
-                                                   ProbNet probNet,
-                                                   PotentialRole xmlRole,
-                                                   List<Variable> variables)
-            throws PGMXParserException {
-        Variable topVariable = null;
-//        // Read the PotentialRole: innerPotentials of this TreeADD must have the
-//        // same PotentialRole
-//        if (xmlRole != PotentialRole.UTILITY && xmlRole != PotentialRole.CONDITIONAL_PROBABILITY) {
-//            throw new PGMXParserException("Potential role "
-//                    + xmlRole.toString()
-//                    + "not supported inside TreeADD potential", xmlPotential);
-//        }
-        Element xmlTopVariable = xmlPotential.getChild(XMLTags.TOP_VARIABLE.toString());
-        if (xmlTopVariable != null) {
-            topVariable = getVariable(xmlTopVariable, probNet);
-        }
-        // Recursive reading of tree structure
-        List<TreeADDBranch> branches = getTreeADDBranches(xmlPotential,
-                probNet,
-                topVariable,
-                xmlRole,
-                variables);
-        // Builds the tree potential from the graph
-        TreeADDDeltaPotential treeADDDeltaPotential = new TreeADDDeltaPotential(variables,
-                topVariable,
-                xmlRole,
-                branches);
-
-        return treeADDDeltaPotential;
-    }
-
 
     /**
      * Creates an instance of ICIPotential given an XML node

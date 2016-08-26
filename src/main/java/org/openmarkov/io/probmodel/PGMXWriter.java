@@ -27,7 +27,6 @@ import org.openmarkov.core.model.network.potential.*;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDDeltaPotential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
@@ -35,7 +34,6 @@ import org.openmarkov.core.oopn.*;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
-import sun.reflect.generics.tree.Tree;
 
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -810,16 +808,6 @@ public class PGMXWriter implements ProbNetWriter {
             }
 
             potential = tableDeltaPotential.getTablePotential();
-        } else if (potential instanceof TreeADDDeltaPotential) {
-            TreeADDDeltaPotential treeADDDeltaPotential = (TreeADDDeltaPotential) potential;
-            Variable utilityVariable = treeADDDeltaPotential.getChildVariable();
-            // it could be null in Branches potentials
-            if (utilityVariable != null) {
-                Element utilityElement = new Element(XMLTags.UTILITY_VARIABLE.toString());
-                writeVariableName(utilityVariable, utilityElement);
-                potentialElement.addContent(utilityElement);
-            }
-            potential = treeADDDeltaPotential.getTreeADDPotential();
         } else if (potential instanceof  SumPotential) {
             if (!potential.getPotentialRole().equals(PotentialRole.CONDITIONAL_PROBABILITY)) {
                 Variable utilityVariable = potential.getVariable(0);
