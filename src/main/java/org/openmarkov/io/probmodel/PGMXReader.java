@@ -1328,19 +1328,19 @@ public class PGMXReader implements ProbNetReader {
         return tablePotential;
     }
 
-    private TableDeltaPotential getTableDeltaPotential(Element xmlPotential,
-           ProbNet probNet,
-           PotentialRole xmlRole,
-           List<Variable> variables) {
+    private ExactDistrPotential getExactDistrPotential(Element xmlPotential,
+                                                       ProbNet probNet,
+                                                       PotentialRole xmlRole,
+                                                       List<Variable> variables) {
         // get table
         Element xmlRootTable = getXMLRootTable(xmlPotential);
         double[] table = parseDoubles(xmlRootTable.getTextNormalize());
-        TableDeltaPotential tableDeltaPotential = new TableDeltaPotential(variables, xmlRole, table);
+        ExactDistrPotential exactDistrPotential = new ExactDistrPotential(variables, xmlRole, table);
         Element xmlRootUncertainValues = xmlPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString());
         if (xmlRootUncertainValues != null) {
-            tableDeltaPotential.setUncertainValues(getUncertainValues(xmlRootUncertainValues));
+            exactDistrPotential.setUncertainValues(getUncertainValues(xmlRootUncertainValues));
         }
-        return tableDeltaPotential;
+        return exactDistrPotential;
     }
 
 	protected Element getXMLRootTable(Element xmlPotential) {
@@ -1426,7 +1426,7 @@ public class PGMXReader implements ProbNetReader {
                 List<Variable> allVariables = new ArrayList<>();
                 allVariables.add(utilityVariable);
                 allVariables.addAll(variables);
-                potential = getTableDeltaPotential(xmlPotential, probNet, xmlRole, allVariables);
+                potential = getExactDistrPotential(xmlPotential, probNet, xmlRole, allVariables);
             } else {
                 potential = getTablePotential(xmlPotential, probNet, xmlRole, variables);
             }
@@ -1489,8 +1489,8 @@ public class PGMXReader implements ProbNetReader {
 //            potential = getConditionalGaussianPotential(xmlPotential, probNet, xmlRole, variables);
         }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(BinomialPotential.class))) {
             potential = getBinomialPotential(xmlPotential, probNet, xmlRole, variables);     
-        }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(TableDeltaPotential.class))) {
-                potential = getTableDeltaPotential(xmlPotential, probNet, xmlRole, variables);
+        }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(ExactDistrPotential.class))) {
+                potential = getExactDistrPotential(xmlPotential, probNet, xmlRole, variables);
         }else {
             throw new PGMXParserException("Potential type " + sXmlPotentialType + " not supported", xmlPotential);
         }

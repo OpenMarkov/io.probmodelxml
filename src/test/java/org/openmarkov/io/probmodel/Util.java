@@ -6,9 +6,8 @@ import java.util.List;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.factory.IDFactory;
+import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
-import org.openmarkov.core.model.network.potential.TableDeltaPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
@@ -99,7 +98,7 @@ public class Util {
 		dxVariables.add(U);
 		dxVariables.add(D);
 		dxVariables.add(X);
-		TableDeltaPotential pDX = new TableDeltaPotential(dxVariables,
+		ExactDistrPotential pDX = new ExactDistrPotential(dxVariables,
 				PotentialRole.CONDITIONAL_PROBABILITY);
 		pDX.getTablePotential().values[0] = 3.0;
 		pDX.getTablePotential().values[1] = 1.0;

@@ -797,9 +797,9 @@ public class PGMXWriter implements ProbNetWriter {
 
 
         // TODO - Change in new version. compatibility with this version of pgmx format
-        if (potential instanceof TableDeltaPotential) {
-            TableDeltaPotential tableDeltaPotential = (TableDeltaPotential) potential;
-            Variable utilityVariable = tableDeltaPotential.getChildVariable();
+        if (potential instanceof ExactDistrPotential) {
+            ExactDistrPotential exactDistrPotential = (ExactDistrPotential) potential;
+            Variable utilityVariable = exactDistrPotential.getChildVariable();
             // it could be null in Branches potentials
             if (utilityVariable != null) {
                 Element utilityElement = new Element(XMLTags.UTILITY_VARIABLE.toString());
@@ -807,7 +807,7 @@ public class PGMXWriter implements ProbNetWriter {
                 potentialElement.addContent(utilityElement);
             }
 
-            potential = tableDeltaPotential.getTablePotential();
+            potential = exactDistrPotential.getTablePotential();
         } else if (potential instanceof  SumPotential) {
             if (!potential.getPotentialRole().equals(PotentialRole.CONDITIONAL_PROBABILITY)) {
                 Variable utilityVariable = potential.getVariable(0);
@@ -1007,12 +1007,12 @@ public class PGMXWriter implements ProbNetWriter {
         	thetaElement.setText( String.valueOf(binomialPotential.gettheta()));
             potentialElement.addContent(thetaElement);
         }
-//        else if (potential instanceof TableDeltaPotential) {
+//        else if (potential instanceof ExactDistrPotential) {
 //            valuesElement = new Element(XMLTags.VALUES.toString());
-//            valuesElement.setText(getString(((TableDeltaPotential) potential).getValues()));
+//            valuesElement.setText(getString(((ExactDistrPotential) potential).getValues()));
 //            // Write table values to the XML file
 //            potentialElement.addContent(valuesElement);
-//            if (((TableDeltaPotential) potential).getUncertainValues() != null) {
+//            if (((ExactDistrPotential) potential).getUncertainValues() != null) {
 //                Element uncertainValuesElement = getUncertainValuesElement(potential);
 //                potentialElement.addContent(uncertainValuesElement);
 //            }
