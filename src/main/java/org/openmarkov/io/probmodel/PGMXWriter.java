@@ -43,6 +43,7 @@ import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.ConditionalGaussianPotential;
+import org.openmarkov.core.model.network.potential.DiscretizedCauchyPotential;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
 import org.openmarkov.core.model.network.potential.ExponentialPotential;
@@ -164,7 +165,7 @@ public class PGMXWriter implements ProbNetWriter {
      *            . <code>ProbNet</code>
      * @param root
      *            . <code>Element</code>
-     * @throws Exception. <code>Exception</code>
+     * @throws Exception <code>Exception</code>
      */
     protected void writeXMLProbNet(ProbNet probNet, Element root) {
         Element probNetElement = new Element(XMLTags.PROB_NET.toString());
@@ -397,8 +398,8 @@ public class PGMXWriter implements ProbNetWriter {
      *            . <code>Element</code>
      * @param criterionName
      *            . <code>String</code>
-     * @param properties
-     *            . <code>AdditionalProperties</code>
+     * @param criterionUnit
+     *            . <code>String</code>
      */
     protected void getCriterion(Element decisionCriteriaElement, Element criterionElement,
             String criterionName, String criterionUnit) {
@@ -814,10 +815,9 @@ public class PGMXWriter implements ProbNetWriter {
     }
 
     /**
+     * @param probNet
      * @param potential
-     * @param potentialsElement
      * @param potentialElement
-     * @param mapPotentialRefs
      */
     protected void getPotential(ProbNet probNet,
             Potential potential,
@@ -989,6 +989,17 @@ public class PGMXWriter implements ProbNetWriter {
 //				// TODO Auto-generated catch block
 //				e.printStackTrace();
 //			} 
+        } else if (potential instanceof DiscretizedCauchyPotential)
+        {
+            DiscretizedCauchyPotential discretizedCauchyPotential = (DiscretizedCauchyPotential)potential;
+            Element subpotentialsElement = new Element(XMLTags.SUBPOTENTIALS.toString());
+            potentialElement.addContent(subpotentialsElement);
+            Element medianPotentialElement = new Element(XMLTags.POTENTIAL.toString());
+            getPotential(probNet, discretizedCauchyPotential.getMedian(), medianPotentialElement);
+            subpotentialsElement.addContent(medianPotentialElement);
+            Element scalePotentialElement = new Element(XMLTags.POTENTIAL.toString());
+            getPotential(probNet, discretizedCauchyPotential.getScale(), scalePotentialElement);
+            subpotentialsElement.addContent(scalePotentialElement);
         }
     }
 

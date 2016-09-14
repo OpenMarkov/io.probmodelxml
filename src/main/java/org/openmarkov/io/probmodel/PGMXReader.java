@@ -53,6 +53,7 @@ import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.ConditionalGaussianPotential;
+import org.openmarkov.core.model.network.potential.DiscretizedCauchyPotential;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExponentialHazardPotential;
@@ -1383,9 +1384,6 @@ public class PGMXReader implements ProbNetReader {
      *            . <code>ProbNet</code>
      * @param xmlPotential
      *            . <code>Element</code>
-     * @param mapPotentialRefs
-     *            A <code>HashMap</code> used as cache of names for the declared
-     *            potentials of the net.
      * @return <code>Potential</code>
      * @throws PGMXParserException
      */
@@ -1406,9 +1404,8 @@ public class PGMXReader implements ProbNetReader {
      *            . <code>ProbNet</code>
      * @param xmlPotential
      *            . <code>Element</code>
-     * @param mapPotentialRefs
-     *            A <code>HashMap</code> used as cache of names for the declared
-     *            potentials of the net.
+     * @param xmlRole
+     *            . <code>PotentialRole</code>
      * @return <code>Potential</code>
      * @throws PGMXParserException
      */
@@ -1447,7 +1444,10 @@ public class PGMXReader implements ProbNetReader {
             potential = getExponentialPotential(xmlPotential, probNet, xmlRole, variables); 
         }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(ConditionalGaussianPotential.class))) {
             potential = getConditionalGaussianPotential(xmlPotential, probNet, xmlRole, variables); 
-        }else {
+        }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(DiscretizedCauchyPotential.class))) {
+            potential = getDiscretizedCauchyPotential(xmlPotential, probNet, xmlRole, variables);
+        }
+        else {
             throw new PGMXParserException("Potential type " + sXmlPotentialType + " not supported", xmlPotential);
         }
 
@@ -1479,7 +1479,6 @@ public class PGMXReader implements ProbNetReader {
      * @param probNet
      * @param xmlRole
      * @param variables
-     * @param mapPotentialRefs
      * @return
      * @throws PGMXParserException
      */
@@ -1692,7 +1691,25 @@ public class PGMXReader implements ProbNetReader {
         potential.setMean(meanPotential);
         potential.setVariance(variancePotential);
         return potential;
-    } 
+    }
+
+    protected Potential getDiscretizedCauchyPotential(Element xmlPotential,
+            ProbNet probNet,
+            PotentialRole xmlRole,
+            List<Variable> variables) throws PGMXParserException {
+        DiscretizedCauchyPotential potential = new DiscretizedCauchyPotential(variables, xmlRole);
+        Element xmlSubpotentialsElement = xmlPotential.getChild(XMLTags.SUBPOTENTIALS.toString());
+        List<Element> xmlSubpotentialElements = xmlSubpotentialsElement.getChildren();
+        Potential medianPotential = getPotential(xmlSubpotentialElements.get(0), probNet);
+        medianPotential.setUtilityVariable(new Variable("Median"));
+        medianPotential.setPotentialRole(PotentialRole.UTILITY);
+        Potential scalePotential = getPotential(xmlSubpotentialElements.get(1), probNet);
+        scalePotential.setUtilityVariable(new Variable("Scale"));
+        scalePotential.setPotentialRole(PotentialRole.UTILITY);
+        potential.setMedian(medianPotential);
+        potential.setScale(scalePotential);
+        return potential;
+    }
 
     protected Potential getSumPotential(Element xmlPotential,
             ProbNet probNet,
