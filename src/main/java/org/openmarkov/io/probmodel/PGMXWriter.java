@@ -42,6 +42,7 @@ import java.util.HashSet;
 import java.util.List;
 
 //import org.openmarkov.core.model.network.potential.ConditionalGaussianPotential;
+//import org.openmarkov.core.model.network.potential.DiscretizedCauchyPotential;
 
 /**
  * @author mkpalacio
@@ -981,9 +982,9 @@ public class PGMXWriter implements ProbNetWriter {
                 stateElement.setText(deltaPotential.getState().getName());
                 potentialElement.addContent(stateElement);
             }
-
-            // TODO - Remove this comment
-//        } else if (potential instanceof ConditionalGaussianPotential)
+        }
+        // TODO - Remove this comment
+// else if (potential instanceof ConditionalGaussianPotential)
 //        {
 //        	ConditionalGaussianPotential gaussianPotential = (ConditionalGaussianPotential)potential;
 //        	Element subpotentialsElement = new Element(XMLTags.SUBPOTENTIALS.toString());
@@ -1006,7 +1007,20 @@ public class PGMXWriter implements ProbNetWriter {
 ////				// TODO Auto-generated catch block
 ////				e.printStackTrace();
 ////			}
-        }
+// }
+        // TODO - Remove this comment
+//            else if (potential instanceof DiscretizedCauchyPotential)
+//                      {
+//                                   DiscretizedCauchyPotential discretizedCauchyPotential = (DiscretizedCauchyPotential)potential;
+//                        Element subpotentialsElement = new Element(XMLTags.SUBPOTENTIALS.toString());
+//                        potentialElement.addContent(subpotentialsElement);
+//                       Element medianPotentialElement = new Element(XMLTags.POTENTIAL.toString());
+//                       getPotential(probNet, discretizedCauchyPotential.getMedian(), medianPotentialElement);
+//                      subpotentialsElement.addContent(medianPotentialElement);
+//                      Element scalePotentialElement = new Element(XMLTags.POTENTIAL.toString());
+//                      getPotential(probNet, discretizedCauchyPotential.getScale(), scalePotentialElement);
+//                       subpotentialsElement.addContent(scalePotentialElement);
+//         }
         //Adding Binomial Potential
         else if (potential instanceof BinomialPotential){
         	BinomialPotential binomialPotential = (BinomialPotential)potential;
