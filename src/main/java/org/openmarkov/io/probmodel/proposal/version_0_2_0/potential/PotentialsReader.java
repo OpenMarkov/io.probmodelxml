@@ -28,7 +28,7 @@ import org.openmarkov.io.probmodel.exception.PGMXParserException;
 import org.openmarkov.io.probmodel.proposal.version_0_2_0.ProbNetElement;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
-/*
+
 public class PotentialsReader	extends		ProbNetElement 
 								implements	PotentialsReaderServices, 
 											PotentialsReaderConnectors {
@@ -47,16 +47,17 @@ public class PotentialsReader	extends		ProbNetElement
 	}
 
 	@Override
-	protected void getPotentials() {
-    	Element xmlPotentialsRoot = getRootPotentials(root);
-        if (xmlPotentialsRoot != null) {
-            
-        	List<Element> xmlPotentials = getPotentialsElements(xmlPotentialsRoot);
-            for (Element xmlPotential : xmlPotentials) {
-                Potential potential = getPotential(xmlPotential, probNet);
-                probNet.addPotential(potential);
-            }
-        }
+	public void getPotentials() {
+//    	Element xmlPotentialsRoot = getRootPotentials(root);
+//        if (xmlPotentialsRoot != null) {
+//            
+//        	List<Element> xmlPotentials = getPotentialsElements(xmlPotentialsRoot);
+//            for (Element xmlPotential : xmlPotentials) {
+//                Potential potential = getPotential(xmlPotential, probNet);
+//                probNet.addPotential(potential);
+//            }
+//        }
+        
 	}
 	
 	protected Element getRootPotentials(Element root) {
@@ -88,16 +89,16 @@ public class PotentialsReader	extends		ProbNetElement
      *            . <code>PotentialRole</code>
      * @return <code>Potential</code>
      * @throws PGMXParserException
-     *
+     */
     protected Potential getPotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole)
             throws PGMXParserException {
         Potential potential = null;
         // get type and role of potential
         String sXmlPotentialType = getStringXMLPotentialType(xmlPotential);
         List<Variable> variables = getReferencedVariables(xmlPotential, probNet);
-        if (sXmlPotentialType.equals(PotentialManager.getPotentialName(TablePotential.class))) {
-            potential = getTablePotential(xmlPotential, probNet, xmlRole, variables);
-        }
+//        if (sXmlPotentialType.equals(PotentialManager.getPotentialName(TablePotential.class))) {
+//            potential = getTablePotential(xmlPotential, probNet, xmlRole, variables);
+//        }
 //        else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(UniformPotential.class))) {
 //            potential = getUniformPotential(xmlPotential, probNet, xmlRole, variables);
 //        }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(TreeADDPotential.class))) {
@@ -128,24 +129,24 @@ public class PotentialsReader	extends		ProbNetElement
 //        }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(DiscretizedCauchyPotential.class))) {
 //            potential = getDiscretizedCauchyPotential(xmlPotential, probNet, xmlRole, variables);
 //        }
-        else {
-            throw new PGMXParserException("Potential type " + sXmlPotentialType + " not supported", xmlPotential);
-        }
-
-        Variable utilityVariable = null;
-        if (xmlRole == PotentialRole.UTILITY) {
-            Element xmlUtilityVariable = xmlPotential.getChild(XMLTags.UTILITY_VARIABLE.toString());
-            if (xmlUtilityVariable != null) {
-                utilityVariable = getVariable(xmlUtilityVariable, probNet);
-                potential.setUtilityVariable(utilityVariable);
-            }
-        }
-        
-        Element xmlComment = xmlPotential.getChild(XMLTags.COMMENT.toString());
-        if(xmlComment != null)
-        {
-            potential.setComment(xmlComment.getText());
-        }
+//        else {
+//            throw new PGMXParserException("Potential type " + sXmlPotentialType + " not supported", xmlPotential);
+//        }
+//
+//        Variable utilityVariable = null;
+//        if (xmlRole == PotentialRole.UTILITY) {
+//            Element xmlUtilityVariable = xmlPotential.getChild(XMLTags.UTILITY_VARIABLE.toString());
+//            if (xmlUtilityVariable != null) {
+//                utilityVariable = getVariable(xmlUtilityVariable, probNet);
+//                potential.setUtilityVariable(utilityVariable);
+//            }
+//        }
+//        
+//        Element xmlComment = xmlPotential.getChild(XMLTags.COMMENT.toString());
+//        if(xmlComment != null)
+//        {
+//            potential.setComment(xmlComment.getText());
+//        }
         return potential;
     }
     
@@ -210,4 +211,3 @@ public class PotentialsReader	extends		ProbNetElement
 	}
 	
 }
-*/
