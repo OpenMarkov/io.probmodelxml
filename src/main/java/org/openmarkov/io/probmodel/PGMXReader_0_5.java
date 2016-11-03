@@ -31,7 +31,7 @@ import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.TransitionTime;
 import org.openmarkov.core.io.ProbNetInfo;
 import org.openmarkov.core.io.ProbNetReader;
-import org.openmarkov.core.io.format.annotation.FormatTypeProbModelXML;
+import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.AdditionalProperties;
 import org.openmarkov.core.model.network.Criterion;
@@ -84,7 +84,7 @@ import org.openmarkov.io.probmodel.strings.XMLValues;
  *         additionalProperties. ProbNet initialization was fixed. Method to get
  *         network comments was added.
  */
-@FormatTypeProbModelXML(name = "PGMXReader", version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Reader")
+@FormatType(name = "PGMXReader", version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Reader")
 public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
     // Attributes
     protected String version;

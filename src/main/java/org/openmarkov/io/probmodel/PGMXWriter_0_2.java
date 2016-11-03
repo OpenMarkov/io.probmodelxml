@@ -15,7 +15,7 @@ import org.jdom2.output.XMLOutputter;
 import org.openmarkov.core.exception.NoFindingException;
 import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.io.ProbNetWriter;
-import org.openmarkov.core.io.format.annotation.FormatTypeProbModelXML;
+import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
@@ -49,7 +49,7 @@ import java.util.List;
  * @author marias
  * @version 1.0
  */
-@FormatTypeProbModelXML(name = "PGMXWriter",  version = "0.2", extension = "pgmx", description = "OpenMarkov.0.2", role = "Writer")
+@FormatType(name = "PGMXWriter",  version = "0.2", extension = "pgmx", description = "OpenMarkov.0.2", role = "Writer")
 public class PGMXWriter_0_2 extends PGMXWriter implements ProbNetWriter {
 
 	// Attributes

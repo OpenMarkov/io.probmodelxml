@@ -8,7 +8,7 @@ package org.openmarkov.io.probmodel;
 
 import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.io.ProbNetWriter;
-import org.openmarkov.core.io.format.annotation.FormatTypeProbModelXML;
+import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.network.*;
 
 import java.util.List;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author marias
  * @version 1.0
  */
-@FormatTypeProbModelXML(name = "PGMXWriter",  version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Writer")
+@FormatType(name = "PGMXWriter",  version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Writer")
 public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 
 	

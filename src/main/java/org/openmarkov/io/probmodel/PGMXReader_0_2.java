@@ -12,7 +12,7 @@ import java.io.InputStream;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.io.ProbNetInfo;
 import org.openmarkov.core.io.ProbNetReader;
-import org.openmarkov.core.io.format.annotation.FormatTypeProbModelXML;
+import org.openmarkov.core.io.format.annotation.FormatType;
 //import org.openmarkov.core.model.network.potential.ConditionalGaussianPotential;
 //import org.openmarkov.core.model.network.potential.DiscretizedCauchyPotential;
 
@@ -22,7 +22,7 @@ import org.openmarkov.core.io.format.annotation.FormatTypeProbModelXML;
  *         additionalProperties. ProbNet initialization was fixed. Method to get
  *         network comments was added.
  */
-@FormatTypeProbModelXML(name = "PGMXReader", version = "0.2", extension = "pgmx", description = "OpenMarkov.0.2", role = "Reader")
+@FormatType(name = "PGMXReader", version = "0.2", extension = "pgmx", description = "OpenMarkov.0.2", role = "Reader")
 public class PGMXReader_0_2 extends PGMXReader implements ProbNetReader {
     // Attributes
     protected String version;
