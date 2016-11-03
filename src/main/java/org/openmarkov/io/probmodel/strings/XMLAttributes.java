@@ -19,16 +19,16 @@ public enum XMLAttributes {
 	NAME("name"),
 	NUMERIC_VALUE("numericValue"),
 	ORDER("order"),
+	REF("ref"),
 	ROLE("role"),
 	SHOW_COMMENT("showWhenOpeningNetwork"),
+	TIMESLICE("timeSlice"),
 	TYPE("type"),
 	VALUE("value"),
 	VAR1("var1"),
 	VAR2("var2"),
 	X("x"),
 	Y("y"),
-	REF("ref"),
-	TIMESLICE("timeSlice"),
 	//TODO OOBN start
 	IS_INPUT("isInput"),
 	//TODO OOBN end
