@@ -1,0 +1,45 @@
+package org.openmarkov.io.probmodel;
+
+import java.io.File;
+import java.net.URL;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.openmarkov.core.exception.ParserException;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.io.probmodel.parser.PGMXReader_0_2_0;
+import org.openmarkov.io.probmodel.writer.PGMXWriter_0_2_0;
+
+public class ImposedPolicyTest {
+
+	private String networkTestName = "ImposedPolicy.pgmx";
+	
+	private String absolutePath;
+	
+	private String rootPath;
+	
+	private PGMXWriter_0_2_0 writer;
+	
+	private PGMXReader_0_2_0 reader;
+	
+	@Before
+    public void setUp() throws Exception {
+    	URL url = getClass().getClassLoader ().getResource (networkTestName);
+		File file = new File(url.getPath());
+		absolutePath = file.getAbsolutePath();
+		rootPath = absolutePath.substring(0, absolutePath.length() - networkTestName.length());
+		writer = new PGMXWriter_0_2_0();
+		reader = new PGMXReader_0_2_0();
+    }
+    
+	@Test
+	public final void test() throws ParserException {
+		String rootPath = 
+				absolutePath.substring(0, absolutePath.length() - networkTestName.length());
+		String pathAndName = rootPath + networkTestName;
+		ProbNet probNet1 = reader.loadProbNet(pathAndName).getProbNet ();
+
+		ProbNet imposedPolicyNet = Util.createTrivialID();
+	}
+
+}
