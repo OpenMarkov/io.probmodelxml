@@ -1,4 +1,4 @@
-package org.openmarkov.io.probmodel.proposal.version_0_2_0.builder;
+package org.openmarkov.io.probmodel.proposal.version_0_2_0;
 
 import java.io.InputStream;
 import java.util.List;
@@ -8,9 +8,6 @@ import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.io.ProbNetInfo;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.io.probmodel.proposal.version_0_2_0.Reader;
-import org.openmarkov.io.probmodel.proposal.version_0_2_0.potential.PotentialsReader;
-import org.openmarkov.io.probmodel.proposal.version_0_2_0.potential.TablePotentialReader;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 
 public class PGMXReaderBuilder implements Reader {
@@ -20,12 +17,7 @@ public class PGMXReaderBuilder implements Reader {
 
     // Constructor: Builder
 	public PGMXReaderBuilder() {
-		// Create reader elements
-		PotentialsReader potentialsReader = new PotentialsReader();
-		TablePotentialReader tablePotentialReader = new TablePotentialReader();
 		
-		// And make connections between elements
-		potentialsReader.setTablePotentialReader(tablePotentialReader);
 	}
 	
 	// Reader methods

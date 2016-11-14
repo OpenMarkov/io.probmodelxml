@@ -29,27 +29,17 @@ import org.openmarkov.io.probmodel.proposal.version_0_2_0.ProbNetElement;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 
-public class PotentialsReader	implements	ProbNetElement, 
-											PotentialsReaderServices, 
+public class PotentialsReader	extends		ProbNetElement 
+								implements	PotentialsReaderServices, 
 											PotentialsReaderConnectors {
 
-	// ProbNet Element
-	private Element root;
-	private ProbNet probNet;
-	
-	// Agregated readers
-	private TablePotentialReader tpReader;
-	
 	// Constructor
-	public PotentialsReader() {
-		// Do nothing
+	public PotentialsReader(Element root, ProbNet probNet) {
+		super(root, probNet);
 	}
 
-	@Override
-	public void initialize(Element root, ProbNet probNet) {
-		this.root = root;
-		this.probNet = probNet;
-	}
+	// Agregated readers
+	private TablePotentialReader tpReader;
 	
 	@Override
 	public void setTablePotentialReader(TablePotentialReader tpReader) {
@@ -219,5 +209,5 @@ public class PotentialsReader	implements	ProbNetElement,
 	protected String getElementName(Element element) {
 		return element.getAttributeValue(XMLAttributes.NAME.toString());
 	}
-
+	
 }

@@ -5,29 +5,18 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.io.probmodel.proposal.version_0_2_0.ProbNetElement;
 
-public class TablePotentialReader 	implements	ProbNetElement, 
-												TablePotentialReaderConnectors,
+public class TablePotentialReader 	extends 	ProbNetElement 
+									implements	TablePotentialReaderConnectors,
 												TablePotentialReaderServices {
 
-	// ProbNet Element attributes
-	private Element root;
-	private ProbNet probNet;
-	
 	// Constructor
-	public TablePotentialReader() {
-		// Do nothing
+	public TablePotentialReader(Element root, ProbNet probNet) {
+		super(root, probNet);
 	}
 
 	@Override
 	public TablePotential getTablePotential(Element root, ProbNet probNet) {
-		// Do things related to read
 		return null;
-	}
-
-	@Override
-	public void initialize(Element root, ProbNet probNet) {
-		this.root = root;
-		this.probNet = probNet;
 	}
 	
 }
