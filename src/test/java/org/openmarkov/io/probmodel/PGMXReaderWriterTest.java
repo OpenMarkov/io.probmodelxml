@@ -36,14 +36,13 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.core.model.network.potential.canonical.TuningPotential;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
-import org.openmarkov.io.probmodel.parser.PGMXReader_0_2_0;
-import org.openmarkov.io.probmodel.writer.PGMXWriter_0_2_0;
+
 
 public class PGMXReaderWriterTest {
 
     private String rootPath;
-    private PGMXWriter_0_2_0 writer;
-    private PGMXReader_0_2_0 reader;
+    private PGMXWriter writer;
+    private PGMXReader reader;
     
 	private String networkTestName = "HPV-model-0.2.0.pgmx";
 
@@ -53,8 +52,8 @@ public class PGMXReaderWriterTest {
 		File file = new File(url.getPath());
 		String absolutePath = file.getAbsolutePath();
 		rootPath = absolutePath.substring(0, absolutePath.length() - networkTestName.length());
-		writer = new PGMXWriter_0_2_0();
-		reader = new PGMXReader_0_2_0();
+		writer = new PGMXWriter();
+		reader = new PGMXReader();
     }
     
 	@Test
