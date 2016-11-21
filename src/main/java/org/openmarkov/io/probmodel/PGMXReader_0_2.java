@@ -24,29 +24,5 @@ import org.openmarkov.core.io.format.annotation.FormatType;
  */
 @FormatType(name = "PGMXReader", version = "0.2", extension = "pgmx", description = "OpenMarkov.0.2", role = "Reader")
 public class PGMXReader_0_2 extends PGMXReader implements ProbNetReader {
-    // Attributes
-    protected String version;
 
-    /**
-     * @param netName
-     *            = path + network name + extension. <code>String</code>
-     * @return The <code>ProbNet</code> read or <code>null</code>
-     */
-    public ProbNetInfo loadProbNet(String netName)
-            throws ParserException {
-        
-        return super.loadProbNet(netName);
-    }
-
-    /**
-     * @param netName
-     *            = path + network name + extension. <code>String</code>
-     * @return The <code>ProbNet</code> read or <code>null</code>
-     */
-    public ProbNetInfo loadProbNet(InputStream file, String netName)
-            throws ParserException {
-           	
-        return super.loadProbNet(file, netName);
-    }
-
- }
+}

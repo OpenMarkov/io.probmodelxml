@@ -86,33 +86,8 @@ import org.openmarkov.io.probmodel.strings.XMLValues;
  */
 @FormatType(name = "PGMXReader", version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Reader")
 public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
-    // Attributes
-    protected String version;
 
-    /**
-     * @param netName
-     *            = path + network name + extension. <code>String</code>
-     * @return The <code>ProbNet</code> readed or <code>null</code>
-     */
-    public ProbNetInfo loadProbNet(String netName)
-            throws ParserException {
-        
-        return super.loadProbNet(netName);
-    }
-
-    /**
-     * @param netName
-     *            = path + network name + extension. <code>String</code>
-     * @return The <code>ProbNet</code> readed or <code>null</code>
-     */
-    public ProbNetInfo loadProbNet(InputStream file, String netName)
-            throws ParserException {
-        
-    	
-        return super.loadProbNet(file, netName);
-    }
-
-    @Override
+	@Override
     protected ExactDistrPotential getExactDistrPotential(Element xmlPotential,
             ProbNet probNet,
             PotentialRole xmlRole,
