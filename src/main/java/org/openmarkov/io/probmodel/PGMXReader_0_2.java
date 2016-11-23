@@ -7,20 +7,11 @@
 package org.openmarkov.io.probmodel;
 
 
-import java.io.InputStream;
-
-import org.openmarkov.core.exception.ParserException;
-import org.openmarkov.core.io.ProbNetInfo;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
-//import org.openmarkov.core.model.network.potential.ConditionalGaussianPotential;
-//import org.openmarkov.core.model.network.potential.DiscretizedCauchyPotential;
 
 /**
- * @author manuel
- * @author mpalacios Properties object was deprecated for basic
- *         additionalProperties. ProbNet initialization was fixed. Method to get
- *         network comments was added.
+ * @author Manuel Arias
  */
 @FormatType(name = "PGMXReader", version = "0.2", extension = "pgmx", description = "OpenMarkov.0.2", role = "Reader")
 public class PGMXReader_0_2 extends PGMXReader implements ProbNetReader {

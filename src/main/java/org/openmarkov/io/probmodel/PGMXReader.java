@@ -658,7 +658,8 @@ public class PGMXReader {
                 Element decisionCriteria = variableElement.getChild(XMLTags.CRITERION.toString());
                 if (decisionCriteria != null) {
                     for (Criterion criterion : probNet.getDecisionCriteria()) {
-                        if (criterion.getCriterionName().equals(decisionCriteria.getAttributeValue(XMLAttributes.NAME.toString()))) {
+                        if (criterion.getCriterionName().equals(decisionCriteria.getAttributeValue(
+                        		XMLAttributes.NAME.toString()))) {
                             variable.setDecisionCriterion(criterion);
                             break;
                         }
@@ -1393,7 +1394,7 @@ public class PGMXReader {
 	protected PotentialRole getPotentialRole(Element xmlPotential) {
 		String xmlPotentialRole = xmlPotential.getAttributeValue(XMLAttributes.ROLE.toString());
         PotentialRole xmlRole;
-        if (xmlPotentialRole.equals("utility")) {
+        if (xmlPotentialRole.equalsIgnoreCase("utility")) {
             xmlRole = PotentialRole.UNSPECIFIED;
         } else {
             xmlRole = PotentialRole.getEnumMember(xmlPotentialRole);
@@ -1417,7 +1418,7 @@ public class PGMXReader {
         List<Variable> variables = getReferencedVariables(xmlPotential, probNet);
         if (sXmlPotentialType.equals(PotentialManager.getPotentialName(UniformPotential.class))) {
             potential = getUniformPotential(xmlPotential, probNet, xmlRole, variables);
-        }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(TablePotential.class))) {
+        } else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(TablePotential.class))) {
             // Compatibility with old utility variable use
             Element xmlUtilityVariable = xmlPotential.getChild(XMLTags.UTILITY_VARIABLE.toString());
             if (xmlUtilityVariable != null) {

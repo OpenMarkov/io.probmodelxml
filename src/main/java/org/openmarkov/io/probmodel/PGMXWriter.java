@@ -52,7 +52,7 @@ public class PGMXWriter implements ProbNetWriter {
 
 	// Attributes
 	/** The version format */
-	protected String formatVersionNumber = "";
+	protected String version = "";
 
 	/**
 	 * @param netName
@@ -77,7 +77,7 @@ public class PGMXWriter implements ProbNetWriter {
 		if (probNet != null) {
 			// PrintWriter out = new PrintWriter(new FileOutputStream(netName));
 			Element root = new Element("ProbModelXML");
-			root.setAttribute(XMLAttributes.FORMAT_VERSION.toString(), formatVersionNumber.toString());
+			root.setAttribute(XMLAttributes.FORMAT_VERSION.toString(), version.toString());
 			try {
 				writeXMLProbNet(probNet, root);
 				writeInferenceOptions(probNet, root);
@@ -696,7 +696,7 @@ public class PGMXWriter implements ProbNetWriter {
 		linkElement.addContent(revelationConditions);
 	}
 
-	/*****
+	/**
 	 * Writes the link restriction
 	 * 
 	 * @param link
@@ -759,9 +759,6 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 		probNetElement.addContent(potentialsElement);
 	}
-
-	
-	
 	
 	/**
 	 * @param potential
@@ -772,7 +769,7 @@ public class PGMXWriter implements ProbNetWriter {
 		// TODO - Change in new version. compatibility with this version of pgmx
 		// format
 		if (potential instanceof ExactDistrPotential) {
-			
+
 			ExactDistrPotential exactDistrPotential = (ExactDistrPotential) potential;
 			Variable utilityVariable = exactDistrPotential.getChildVariable();
 			// it could be null in Branches potentials
@@ -934,13 +931,13 @@ public class PGMXWriter implements ProbNetWriter {
 		} else if (potential instanceof LinearCombinationPotential) {
 			LinearCombinationPotential linearRegressionPotential = (LinearCombinationPotential) potential;
 			getGLMPotential(potentialElement, linearRegressionPotential);
-//CMI Function
+			//CMI Function
 		} else if (potential instanceof FunctionPotential) {
 			FunctionPotential functionPotential = (FunctionPotential) potential;
 			getFunctionPotential(potentialElement, functionPotential);
-			
-//CMF
-			
+
+			//CMF
+
 		} else if (potential instanceof ExponentialPotential) {
 			ExponentialPotential exponentialPotential = (ExponentialPotential) potential;
 			getGLMPotential(potentialElement, exponentialPotential);

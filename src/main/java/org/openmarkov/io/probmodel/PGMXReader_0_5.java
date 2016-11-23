@@ -6,83 +6,22 @@
 
 package org.openmarkov.io.probmodel;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
-import org.apache.commons.io.FilenameUtils;
-import org.jdom2.DataConversionException;
-import org.jdom2.Document;
 import org.jdom2.Element;
-import org.jdom2.JDOMException;
-import org.jdom2.input.SAXBuilder;
-import org.jdom2.located.LocatedJDOMFactory;
-import org.openmarkov.core.exception.InvalidStateException;
-import org.openmarkov.core.exception.NodeNotFoundException;
-import org.openmarkov.core.exception.ParserException;
-import org.openmarkov.core.inference.MulticriteriaOptions;
-import org.openmarkov.core.inference.TransitionTime;
-import org.openmarkov.core.io.ProbNetInfo;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
-import org.openmarkov.core.model.graph.Link;
-import org.openmarkov.core.model.network.AdditionalProperties;
-import org.openmarkov.core.model.network.Criterion;
-import org.openmarkov.core.model.network.EvidenceCase;
-import org.openmarkov.core.model.network.Finding;
-import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.State;
-import org.openmarkov.core.model.network.StringWithProperties;
-import org.openmarkov.core.model.network.CycleLength;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.CycleLength.Unit;
-import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
-import org.openmarkov.core.model.network.constraint.PNConstraint;
-import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
-import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
-import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
-//import org.openmarkov.core.model.network.potential.ConditionalGaussianPotential;
-//import org.openmarkov.core.model.network.potential.DiscretizedCauchyPotential;
 import org.openmarkov.core.model.network.potential.*;
-import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
-import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
-import org.openmarkov.core.model.network.potential.canonical.MinPotential;
-import org.openmarkov.core.model.network.potential.canonical.TuningPotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialManager;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
-import org.openmarkov.core.model.network.potential.treeadd.Threshold;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
-import org.openmarkov.core.model.network.type.NetworkType;
-import org.openmarkov.core.model.network.type.plugin.NetworkTypeManager;
-import org.openmarkov.core.oopn.Instance;
-import org.openmarkov.core.oopn.Instance.ParameterArity;
-import org.openmarkov.core.oopn.InstanceReferenceLink;
-import org.openmarkov.core.oopn.NodeReferenceLink;
-import org.openmarkov.core.oopn.OOPNet;
-import org.openmarkov.core.oopn.ReferenceLink;
-import org.openmarkov.core.oopn.exception.InstanceAlreadyExistsException;
 import org.openmarkov.io.probmodel.exception.PGMXParserException;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
-import org.openmarkov.io.probmodel.strings.XMLValues;
 
 /**
- * @author manuel
- * @author mpalacios Properties object was deprecated for basic
- *         additionalProperties. ProbNet initialization was fixed. Method to get
- *         network comments was added.
+ * @author Manuel Arias
  */
 @FormatType(name = "PGMXReader", version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Reader")
 public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
@@ -101,5 +40,91 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
         }
         return exactDistrPotential;
     }
+	
+    /**
+     * @param probNet
+     *            . <code>ProbNet</code>
+     * @param xmlPotential
+     *            . <code>Element</code>
+     * @return <code>Potential</code>
+     * @throws PGMXParserException
+     */
+    protected Potential getPotential(Element xmlPotential, ProbNet probNet)
+            throws PGMXParserException {
+        PotentialRole xmlRole = PotentialRole.CONDITIONAL_PROBABILITY;
+        return getPotential(xmlPotential, probNet, xmlRole);
+    }
+    
+    /**
+     * @param probNet
+     *            . <code>ProbNet</code>
+     * @param eXMLPotential
+     *            . <code>Element</code>
+     * @return <code>Potential</code>
+     * @throws PGMXParserException
+     */
+    protected Potential getPotential(Element eXMLPotential, ProbNet probNet, PotentialRole xmlRole)
+            throws PGMXParserException {
+        Potential potential = null;
+        // get type and role of potential
+        String sXMLPotentialType = getStringXMLPotentialType(eXMLPotential);
+        List<Variable> variables = getReferencedVariables(eXMLPotential, probNet);
+        if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(UniformPotential.class))) {
+            potential = getUniformPotential(eXMLPotential, probNet, xmlRole, variables);
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TablePotential.class))) {
+            potential = getTablePotential(eXMLPotential, probNet, xmlRole, variables);
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TreeADDPotential.class))) {
+            potential = getTreeADDPotential(eXMLPotential, probNet, xmlRole, variables);
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(CycleLengthShift.class))) {
+            potential = getCycleLengthShiftPotential(eXMLPotential, probNet, xmlRole, variables);
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(SameAsPrevious.class))) {
+            potential = getSameAsPrevious(eXMLPotential, probNet, xmlRole, variables);
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(SumPotential.class))) {
+            potential = getSumPotential(eXMLPotential, probNet, PotentialRole.CONDITIONAL_PROBABILITY, variables);
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(ProductPotential.class))) {
+        	potential = getProductPotential(eXMLPotential, probNet, PotentialRole.CONDITIONAL_PROBABILITY, variables);
+		} else if (sXMLPotentialType.equalsIgnoreCase("ICIModel")){
+			potential = getICIPotential(eXMLPotential, probNet, xmlRole, variables);
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(WeibullHazardPotential.class))) {
+            potential = getWeibullPotential(eXMLPotential, probNet, xmlRole, variables);
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(ExponentialHazardPotential.class))) {
+            potential = getExponentialHazardPotential(eXMLPotential, probNet, xmlRole, variables);
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(LinearCombinationPotential.class))
+        		|| PotentialManager.getAlternativeNames(LinearCombinationPotential.class).contains(sXMLPotentialType)) {
+            potential = getLinearRegressionPotential(eXMLPotential, probNet, xmlRole, variables);
+        //CMI
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(FunctionPotential.class))) {
+            potential = getFunctionPotential(eXMLPotential, probNet, xmlRole, variables);    
+        //CMF    
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(DeltaPotential.class))) {
+            potential = getDeltaPotential(eXMLPotential, probNet, xmlRole, variables); 
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(ExponentialPotential.class))) {
+            potential = getExponentialPotential(eXMLPotential, probNet, xmlRole, variables); 
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(BinomialPotential.class))) {
+            potential = getBinomialPotential(eXMLPotential, probNet, xmlRole, variables);     
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(ExactDistrPotential.class))) {
+                potential = getExactDistrPotential(eXMLPotential, probNet, xmlRole, variables);
+        } else {
+            throw new PGMXParserException("Potential type " + sXMLPotentialType + " not supported", eXMLPotential);
+        }
+
+        Element xmlComment = eXMLPotential.getChild(XMLTags.COMMENT.toString());
+        if(xmlComment != null)
+        {
+            potential.setComment(xmlComment.getText());
+        }
+        return potential;
+    }
+
+	protected PotentialRole getPotentialRole(Element xmlPotential) {
+		String xmlPotentialRole = xmlPotential.getAttributeValue(XMLAttributes.ROLE.toString());
+        PotentialRole xmlRole;
+        if (xmlPotentialRole.equalsIgnoreCase("utility")) {
+            xmlRole = PotentialRole.UNSPECIFIED;
+        } else {
+            xmlRole = PotentialRole.getEnumMember(xmlPotentialRole);
+        }
+		return xmlRole;
+	}
     
  }
