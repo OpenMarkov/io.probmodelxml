@@ -4,7 +4,7 @@
  * distributed on an "AS IS" basis, WITHOUT WARRANTIES OF ANY KIND.
  */
 
-package org.openmarkov.io.probmodel;
+package org.openmarkov.io.probmodel.writer;
 
 import org.jdom2.Attribute;
 import org.jdom2.CDATA;

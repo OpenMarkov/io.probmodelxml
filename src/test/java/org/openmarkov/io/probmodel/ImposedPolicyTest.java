@@ -7,6 +7,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.io.probmodel.parser.PGMXReader;
+import org.openmarkov.io.probmodel.writer.PGMXWriter;
 
 public class ImposedPolicyTest {
 

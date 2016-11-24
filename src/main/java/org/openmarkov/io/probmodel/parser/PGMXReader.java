@@ -4,7 +4,7 @@
  * distributed on an "AS IS" basis, WITHOUT WARRANTIES OF ANY KIND.
  */
 
-package org.openmarkov.io.probmodel;
+package org.openmarkov.io.probmodel.parser;
 
 import java.io.File;
 import java.io.FileInputStream;

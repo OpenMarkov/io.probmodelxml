@@ -12,6 +12,7 @@ import org.junit.Test;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.StringWithProperties;
+import org.openmarkov.io.probmodel.parser.PGMXReader;
 
 public class AgentsTest {
 
