@@ -30,6 +30,7 @@ import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.TransitionTime;
 import org.openmarkov.core.io.ProbNetInfo;
+import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.AdditionalProperties;
 import org.openmarkov.core.model.network.Criterion;
@@ -83,7 +84,8 @@ import org.openmarkov.io.probmodel.strings.XMLValues;
  *         network comments was added.
  */
 
-public class PGMXReader {
+public class PGMXReader implements ProbNetReader {
+
     // Attributes
     protected String version;
 
@@ -92,25 +94,20 @@ public class PGMXReader {
      *            = path + network name + extension. <code>String</code>
      * @return The <code>ProbNet</code> readed or <code>null</code>
      */
-    public ProbNetInfo loadProbNet(String netName)
+    public ProbNetInfo loadProbNetInfo(String netName, InputStream ...inputStream)
             throws ParserException {
-        FileInputStream file;
-        try {
-            file = new FileInputStream(netName);
-        } catch (FileNotFoundException e) {
-            throw new ParserException("File " + netName + " not found.");
-        }
-        return loadProbNet(file, netName);
-    }
-
-    /**
-     * @param netName
-     *            = path + network name + extension. <code>String</code>
-     * @return The <code>ProbNet</code> readed or <code>null</code>
-     */
-    public ProbNetInfo loadProbNet(InputStream file, String netName)
-            throws ParserException {
-        
+    	
+    	// Get file if not included.
+    	FileInputStream file = null;
+    	if (inputStream.length == 0) {
+    		try {
+    			file = new FileInputStream(netName); 
+    		} catch (FileNotFoundException e) {
+    			throw new ParserException("File " + netName + " not found.");
+    		}
+    	}
+        		
+    	// Get root element.
     	SAXBuilder builder = new SAXBuilder();
     	builder.setJDOMFactory(new LocatedJDOMFactory());
         Document document = null;
@@ -123,9 +120,15 @@ public class PGMXReader {
         }
         Element root = document.getRootElement();
         
-        return loadProbNetInfo(root,netName);
+        return loadProbNetInfo(root, netName);
     }
 
+    /**
+     * @param root
+     * @param netName
+     * @return ProbNetInfo
+     * @throws PGMXParserException
+     */
     public ProbNetInfo loadProbNetInfo(Element root,String netName) throws PGMXParserException{
     	version = root.getAttributeValue(XMLAttributes.FORMAT_VERSION.toString());
         ProbNet probNet = getProbNet(root, netName);
@@ -1939,7 +1942,7 @@ public class PGMXReader {
                         if (!classes.containsKey(className)) {
                             try {
 								classes.put(className,
-								        loadProbNet(folder + "\\" + className).getProbNet());
+								        loadProbNetInfo(folder + "\\" + className).getProbNet());
 							} catch (ParserException e) {
 								throw new PGMXParserException(e.getMessage(), xmlInstance);
 							}
@@ -2024,4 +2027,5 @@ public class PGMXReader {
 	protected List<Element> getXMLChildren(Element xmlRootVariables) {
 		return xmlRootVariables.getChildren();
 	}
+
 }

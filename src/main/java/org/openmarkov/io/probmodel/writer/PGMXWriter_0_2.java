@@ -10,7 +10,6 @@ import org.openmarkov.core.io.ProbNetWriter;
 import org.openmarkov.core.io.format.annotation.FormatType;
 
 /**
- * @author mkpalacio
  * @author marias
  * @version 1.0
  */

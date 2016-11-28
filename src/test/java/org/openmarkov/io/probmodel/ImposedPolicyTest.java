@@ -37,7 +37,7 @@ public class ImposedPolicyTest {
 		String rootPath = 
 				absolutePath.substring(0, absolutePath.length() - networkTestName.length());
 		String pathAndName = rootPath + networkTestName;
-		ProbNet probNet1 = reader.loadProbNet(pathAndName).getProbNet ();
+		ProbNet probNet1 = reader.loadProbNetInfo(pathAndName).getProbNet ();
 
 		ProbNet imposedPolicyNet = Util.createTrivialID();
 	}

@@ -6,7 +6,6 @@
 
 package org.openmarkov.io.probmodel.parser;
 
-
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
 

@@ -30,7 +30,6 @@ import org.openmarkov.core.model.network.ProbNetTest;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.factory.IDFactory;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
@@ -74,7 +73,7 @@ public class PGMXReaderWriterTest {
 		// Read the preceding network
 		ProbNet trivialNetRead = null;
 		try {
-			trivialNetRead = reader.loadProbNet(testNetworkName).getProbNet ();
+			trivialNetRead = reader.loadProbNetInfo(testNetworkName).getProbNet ();
 		} catch (ParserException e) {
 			System.err.println(e.getMessage());
 			System.err.println(e.getStackTrace());
@@ -90,11 +89,11 @@ public class PGMXReaderWriterTest {
 		ProbNet probNet1;
 		try {
 			String pathAndName = rootPath + networkTestName;
-			probNet1 = reader.loadProbNet(pathAndName).getProbNet ();
+			probNet1 = reader.loadProbNetInfo(pathAndName).getProbNet ();
 			assertNotNull(probNet1);
 			String testNetwork = "/test-" + networkTestName;
 			writer.writeProbNet(rootPath +  testNetwork, probNet1);
-			ProbNet probNet2 = reader.loadProbNet(rootPath +  testNetwork).getProbNet ();
+			ProbNet probNet2 = reader.loadProbNetInfo(rootPath +  testNetwork).getProbNet ();
 			ProbNetTest.compareNetworks(probNet1, probNet2);
 		} catch (ParserException e) {
 			fail("Parser exception: " + e.getLocalizedMessage());
@@ -111,7 +110,7 @@ public class PGMXReaderWriterTest {
         
         ProbNet readProbNet = null;
         try {
-            readProbNet = reader.loadProbNet(testNetworkName).getProbNet ();
+            readProbNet = reader.loadProbNetInfo(testNetworkName).getProbNet ();
         } catch (ParserException e) {
 			fail("Can not read network:" + e.getLocalizedMessage ());
         }
@@ -140,7 +139,7 @@ public class PGMXReaderWriterTest {
         // Read the preceding network
         ProbNet readProbNet = null;
         try {
-            readProbNet = reader.loadProbNet(testNetworkName).getProbNet ();
+            readProbNet = reader.loadProbNetInfo(testNetworkName).getProbNet ();
         } catch (ParserException e) {
 			fail("Can not read network:" + e.getLocalizedMessage ());
         }
@@ -165,7 +164,7 @@ public class PGMXReaderWriterTest {
 		// Read the preceding network
 		ProbNet readProbNet = null;
 		try {
-			readProbNet = reader.loadProbNet(testNetworkName).getProbNet();
+			readProbNet = reader.loadProbNetInfo(testNetworkName).getProbNet();
 		} catch (ParserException e) {
 			System.err.println(e.getMessage());
 			fail("Can not read network:" + e.getLocalizedMessage());

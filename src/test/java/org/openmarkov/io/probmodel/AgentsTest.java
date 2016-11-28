@@ -35,7 +35,7 @@ public class AgentsTest {
 
 	@Test
 	public void testAgentsNumber() throws ParserException {
-		manualProbNet = new PGMXReader().loadProbNet(rootPath + probNetManualName).getProbNet();
+		manualProbNet = new PGMXReader().loadProbNetInfo(rootPath + probNetManualName).getProbNet();
 		List<StringWithProperties> agents = manualProbNet.getAgents();
 		assertEquals(2, agents.size());
 		StringWithProperties agent1 = agents.get(0);
