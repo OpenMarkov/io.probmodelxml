@@ -85,43 +85,6 @@ import org.openmarkov.io.probmodel.strings.XMLValues;
  */
 public class PGMXReader implements ProbNetReader {
 
-	// Constants
-	protected enum Version {
-		V02(0,"0.2"),
-		V05(1,"0.5");
-		
-		private int type;
-		
-		private String label;
-		
-		Version(int type, String label) {
-			this.type = type;
-			this.label = label;
-		}
-		
-		public String toString() {
-			return label;
-		}
-		
-		public int getType() {
-			return type;
-		}
-		
-		public static Version getEnumMember(String auxLabel){
-			for (Version number : values()){
-				String u = number .toString();
-				if (u.equals(auxLabel)){
-					return number ;
-				} 
-			}
-			return null;
-			
-		}
-	}
-	
-    // Attributes
-    protected Version version;
-    
     // Methods
 	@Override
 	public ProbNet loadProbNet(String netName, InputStream... inputStream) throws ParserException {
@@ -172,22 +135,13 @@ public class PGMXReader implements ProbNetReader {
      * @return ProbNetInfo
      * @throws PGMXParserException
      */
-    public ProbNetInfo loadProbNetInfo(Element root,String netName) throws PGMXParserException{
-    	String versionStr = root.getAttributeValue(XMLAttributes.FORMAT_VERSION.toString());
-    	if (versionStr == null) { // Version = 0.2 because it has no version definition.
-    		version = Version.V02;
-    	} else {
-    		for (Version candidateVersion : Version.values()) {
-    			if (candidateVersion.name().equalsIgnoreCase(versionStr)) {
-    				version = candidateVersion;
-    				break;
-    			}
-    		}
-    	}
-        ProbNet probNet = getProbNet(root, netName);
-        getInferenceOptions(root, probNet);
-        List<EvidenceCase> evidence = getEvidence(root, probNet);
-        getPolicies(root, probNet);
+    public ProbNetInfo loadProbNetInfo(Element root,String netName) throws ParserException{
+    	String strVersion = root.getAttributeValue(XMLAttributes.FORMAT_VERSION.toString());
+    	PGMXReader reader = ParserFactory.getParser(strVersion);
+        ProbNet probNet = reader.getProbNet(root, netName);
+        reader.getInferenceOptions(root, probNet);
+        List<EvidenceCase> evidence = reader.getEvidence(root, probNet);
+        reader.getPolicies(root, probNet);
         return new ProbNetInfo(probNet, evidence);
     }
     
