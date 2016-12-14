@@ -1,8 +1,12 @@
 package org.openmarkov.io.probmodel;
 
+import java.io.FileNotFoundException;
+import java.io.InputStream;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.Variable;
@@ -12,9 +16,33 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MinPotential;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
+import org.openmarkov.io.probmodel.parser.PGMXReader;
 
 public class Util {
 
+	private final String PGMX_EXTENSION = ".pgmx";
+	
+	/** 
+	 * Reads a probNet from wherever it exists in the file system.
+	 * @param probNetName. <code>String</code>
+	 * @throws Exception if the network does not exists or it contains one or more sintax errors.
+	 */
+	ProbNet getProbNet(String probNetName) throws ParserException, FileNotFoundException {
+		if (!probNetName.endsWith(PGMX_EXTENSION)) {
+			probNetName += PGMX_EXTENSION;
+		}
+        InputStream inputStream = getClass().getClassLoader().getResourceAsStream(probNetName);
+
+		if (inputStream == null) {
+			throw new FileNotFoundException("Network " + probNetName + " not found.");
+		} else {
+			System.out.println("Reading: " + probNetName);  
+		}
+		PGMXReader reader = new PGMXReader();
+		return reader.loadProbNet(probNetName, inputStream);
+	}
+	
+//	String getSimilarURL(String probNetName)
 
     static ProbNet buildNetWithICI() {
         ProbNet probNet = new ProbNet();

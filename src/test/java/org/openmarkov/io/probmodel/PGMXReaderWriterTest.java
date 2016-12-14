@@ -44,8 +44,9 @@ public class PGMXReaderWriterTest {
     private PGMXWriter writer;
     private PGMXReader reader;
     
-	private String networkTestName = "HPV-model-0.2.0.pgmx";
-
+	private final String networkTestName = "HPV-model-0.2.0";
+	private final String PGMXExtension = ".pgmx";
+	
 	@Before
     public void setUp() throws Exception {
     	URL url = getClass().getClassLoader ().getResource (networkTestName);

@@ -1,41 +1,23 @@
 package org.openmarkov.io.probmodel.parser;
 
 import org.openmarkov.core.exception.ParserException;
-import org.openmarkov.io.probmodel.exception.PGMXParserException;
 
 public class ParserFactory {
 
 	// Enum to define the parser version labels
 	private enum Version {
-		V02(0, "0.2"),
-		V05(1, "0.5");
-		
-		private int type;
+		V02("0.2"),
+		V05("0.5");  
+		// Extension point in future parser versions.
 		
 		private String label;
 		
-		Version(int type, String label) {
-			this.type = type;
+		Version(String label) {
 			this.label = label;
 		}
 		
 		public String toString() {
 			return label;
-		}
-		
-		public int getType() {
-			return type;
-		}
-		
-		public static Version getEnumMember(String auxLabel){
-			for (Version number : values()){
-				String u = number .toString();
-				if (u.equals(auxLabel)){
-					return number ;
-				} 
-			}
-			return null;
-			
 		}
 	}
 	
@@ -50,9 +32,9 @@ public class ParserFactory {
     		version = Version.V02;
     	} else {
     		for (Version oneVersion : Version.values()) {
-    			if (strVersion.startsWith(oneVersion.name())) { 
-    			// This means that, for example, 0.5.0 will be equal to 0.5.1,
-    			// because last digit is used to correct bugs.
+    			if (strVersion.startsWith(oneVersion.toString())) { 
+    			// This means that, for example, 0.5.0 will be considered equal to 0.5.1,
+    			// because last digit is used to correct bugs. As consequence, both will use the same Parser.
     				
     				version = oneVersion;
     				break;
@@ -67,8 +49,9 @@ public class ParserFactory {
     	case V05:
     		reader = new PGMXReader_0_5();
     		break;
+   		// Extension point in future parser versions.
     	default:
-    		throw new ParserException("The label version: " + strVersion + " , is not defined in ParserFactory.");
+    		throw new ParserException("The PGMX version " + strVersion + " is not readable in this OpenMarkov version.");
     	}
 		return reader;
 	}

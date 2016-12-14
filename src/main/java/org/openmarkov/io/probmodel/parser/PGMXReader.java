@@ -135,7 +135,7 @@ public class PGMXReader implements ProbNetReader {
      * @return ProbNetInfo
      * @throws PGMXParserException
      */
-    public ProbNetInfo loadProbNetInfo(Element root,String netName) throws ParserException{
+    public ProbNetInfo loadProbNetInfo(Element root, String netName) throws ParserException{
     	String strVersion = root.getAttributeValue(XMLAttributes.FORMAT_VERSION.toString());
     	PGMXReader reader = ParserFactory.getParser(strVersion);
         ProbNet probNet = reader.getProbNet(root, netName);
