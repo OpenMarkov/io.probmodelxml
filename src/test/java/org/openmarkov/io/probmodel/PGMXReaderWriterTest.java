@@ -44,8 +44,7 @@ public class PGMXReaderWriterTest {
     private PGMXWriter writer;
     private PGMXReader reader;
     
-	private final String networkTestName = "HPV-model-0.2.0";
-	private final String PGMXExtension = ".pgmx";
+	private final String networkTestName = "HPV-model-0.2.0.pgmx";
 	
 	@Before
     public void setUp() throws Exception {

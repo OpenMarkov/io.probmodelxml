@@ -29,21 +29,23 @@ public class MinimalTest {
 		}
 	}
 	
+	private final int expectedNumVariablesBNAsia = 8;
+	
 	@Test
 	public void testLoadRealProbNet() throws FileNotFoundException, ParserException, NonProjectablePotentialException, WrongCriterionException {
 		Util util = new Util();
 		ProbNet probNet = util.getProbNet(realNetwork);
 		assertNotNull(realNetwork);
-		assertEquals(8, probNet.getVariables().size());
+		assertEquals(expectedNumVariablesBNAsia, probNet.getVariables().size());
 		List<Potential> potentials = probNet.getPotentials();
-		assertTrue(potentials.size() > 0);
+		assertEquals(expectedNumVariablesBNAsia, potentials.size());
 		for (Potential potential : potentials) {
 			TablePotential tablePotential = potential.getCPT();
 			boolean allZeros = true;
 			for (int i = 0; allZeros && i < tablePotential.values.length; i++) {
 				allZeros &= tablePotential.values[i] == 0.0; 
 			}
-			assertFalse(allZeros); // A typical error reading assings zero to each value in a TablePotential
+			assertFalse(allZeros); // A typical reading error assings zero to each value in a TablePotential
 		}
 	}
 
