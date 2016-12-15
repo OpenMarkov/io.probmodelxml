@@ -104,13 +104,15 @@ public class PGMXReader implements ProbNetReader {
             throws ParserException {
     	
     	// Get file if not included.
-    	FileInputStream file = null;
+    	InputStream stream = null;
     	if (inputStream.length == 0) {
     		try {
-    			file = new FileInputStream(netName); 
+    			stream = new FileInputStream(netName); 
     		} catch (FileNotFoundException e) {
     			throw new ParserException("File " + netName + " not found.");
     		}
+    	} else {
+    		stream = inputStream[0];
     	}
         		
     	// Get root element.
@@ -118,7 +120,7 @@ public class PGMXReader implements ProbNetReader {
     	builder.setJDOMFactory(new LocatedJDOMFactory());
         Document document = null;
         try {
-            document = builder.build(file);
+            document = builder.build(stream);
         } catch (JDOMException e) {
             throw new ParserException("Can not parse XML document " + netName + ":" + e.getMessage());
         } catch (IOException e) {
