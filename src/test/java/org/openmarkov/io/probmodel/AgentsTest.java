@@ -12,6 +12,7 @@ import org.junit.Test;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.StringWithProperties;
+import org.openmarkov.io.probmodel.reader.PGMXReader;
 
 public class AgentsTest {
 
@@ -34,7 +35,7 @@ public class AgentsTest {
 
 	@Test
 	public void testAgentsNumber() throws ParserException {
-		manualProbNet = new PGMXReader().loadProbNet(rootPath + probNetManualName).getProbNet();
+		manualProbNet = new PGMXReader().loadProbNet(rootPath + probNetManualName);
 		List<StringWithProperties> agents = manualProbNet.getAgents();
 		assertEquals(2, agents.size());
 		StringWithProperties agent1 = agents.get(0);

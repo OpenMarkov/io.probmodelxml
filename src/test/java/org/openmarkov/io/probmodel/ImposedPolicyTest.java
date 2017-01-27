@@ -7,6 +7,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.io.probmodel.reader.PGMXReader;
+import org.openmarkov.io.probmodel.writer.PGMXWriter;
 
 public class ImposedPolicyTest {
 
@@ -35,7 +37,7 @@ public class ImposedPolicyTest {
 		String rootPath = 
 				absolutePath.substring(0, absolutePath.length() - networkTestName.length());
 		String pathAndName = rootPath + networkTestName;
-		ProbNet probNet1 = reader.loadProbNet(pathAndName).getProbNet ();
+		ProbNet probNet1 = reader.loadProbNet(pathAndName);
 
 		ProbNet imposedPolicyNet = Util.createTrivialID();
 	}

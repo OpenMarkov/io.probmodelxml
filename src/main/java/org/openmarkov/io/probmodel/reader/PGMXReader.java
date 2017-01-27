@@ -4,7 +4,7 @@
  * distributed on an "AS IS" basis, WITHOUT WARRANTIES OF ANY KIND.
  */
 
-package org.openmarkov.io.probmodel;
+package org.openmarkov.io.probmodel.reader;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -30,6 +30,7 @@ import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.TransitionTime;
 import org.openmarkov.core.io.ProbNetInfo;
+import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.AdditionalProperties;
 import org.openmarkov.core.model.network.Criterion;
@@ -82,40 +83,47 @@ import org.openmarkov.io.probmodel.strings.XMLValues;
  *         additionalProperties. ProbNet initialization was fixed. Method to get
  *         network comments was added.
  */
+public class PGMXReader implements ProbNetReader {
 
-public class PGMXReader {
-    // Attributes
-    protected String version;
-
-    /**
-     * @param netName
-     *            = path + network name + extension. <code>String</code>
-     * @return The <code>ProbNet</code> readed or <code>null</code>
-     */
-    public ProbNetInfo loadProbNet(String netName)
-            throws ParserException {
-        FileInputStream file;
-        try {
-            file = new FileInputStream(netName);
-        } catch (FileNotFoundException e) {
-            throw new ParserException("File " + netName + " not found.");
-        }
-        return loadProbNet(file, netName);
-    }
+    // Methods
+	@Override
+	public ProbNet loadProbNet(String netName, InputStream... inputStream) throws ParserException {
+		ProbNetInfo probNetInfo = loadProbNetInfo(netName, inputStream);
+		if (probNetInfo == null) {
+			throw new ParserException("No ProbNet in ProbNetInfo.");
+		}
+		return probNetInfo.getProbNet();
+	}
 
     /**
      * @param netName
      *            = path + network name + extension. <code>String</code>
      * @return The <code>ProbNet</code> readed or <code>null</code>
      */
-    public ProbNetInfo loadProbNet(InputStream file, String netName)
+    public ProbNetInfo loadProbNetInfo(String netName, InputStream ...inputStream)
             throws ParserException {
-        
+    	
+    	// Get file if not included.
+    	InputStream stream = null;
+    	if (inputStream.length == 0) {
+    		try {
+    			stream = new FileInputStream(netName); 
+    		} catch (FileNotFoundException e) {
+    			throw new ParserException("File " + netName + " not found.");
+    		}
+    	} else {
+    		if (inputStream.length > 1) {
+    			throw new ParserException("Only is allowed to open ONE InputStream, not " + inputStream.length + ".");
+    		}
+    		stream = inputStream[0];
+    	}
+        		
+    	// Get root element.
     	SAXBuilder builder = new SAXBuilder();
     	builder.setJDOMFactory(new LocatedJDOMFactory());
         Document document = null;
         try {
-            document = builder.build(file);
+            document = builder.build(stream);
         } catch (JDOMException e) {
             throw new ParserException("Can not parse XML document " + netName + ":" + e.getMessage());
         } catch (IOException e) {
@@ -123,15 +131,22 @@ public class PGMXReader {
         }
         Element root = document.getRootElement();
         
-        return loadProbNetInfo(root,netName);
+        return loadProbNetInfo(root, netName);
     }
 
-    public ProbNetInfo loadProbNetInfo(Element root,String netName) throws PGMXParserException{
-    	version = root.getAttributeValue(XMLAttributes.FORMAT_VERSION.toString());
-        ProbNet probNet = getProbNet(root, netName);
-        getInferenceOptions(root, probNet);
-        List<EvidenceCase> evidence = getEvidence(root, probNet);
-        getPolicies(root, probNet);
+    /**
+     * @param root
+     * @param netName
+     * @return ProbNetInfo
+     * @throws PGMXParserException
+     */
+    public ProbNetInfo loadProbNetInfo(Element root, String netName) throws ParserException{
+    	String strVersion = root.getAttributeValue(XMLAttributes.FORMAT_VERSION.toString());
+    	PGMXReader reader = ReaderFactory.getReader(strVersion);
+        ProbNet probNet = reader.getProbNet(root, netName);
+        reader.getInferenceOptions(root, probNet);
+        List<EvidenceCase> evidence = reader.getEvidence(root, probNet);
+        reader.getPolicies(root, probNet);
         return new ProbNetInfo(probNet, evidence);
     }
     
@@ -658,7 +673,8 @@ public class PGMXReader {
                 Element decisionCriteria = variableElement.getChild(XMLTags.CRITERION.toString());
                 if (decisionCriteria != null) {
                     for (Criterion criterion : probNet.getDecisionCriteria()) {
-                        if (criterion.getCriterionName().equals(decisionCriteria.getAttributeValue(XMLAttributes.NAME.toString()))) {
+                        if (criterion.getCriterionName().equals(decisionCriteria.getAttributeValue(
+                        		XMLAttributes.NAME.toString()))) {
                             variable.setDecisionCriterion(criterion);
                             break;
                         }
@@ -1393,7 +1409,7 @@ public class PGMXReader {
 	protected PotentialRole getPotentialRole(Element xmlPotential) {
 		String xmlPotentialRole = xmlPotential.getAttributeValue(XMLAttributes.ROLE.toString());
         PotentialRole xmlRole;
-        if (xmlPotentialRole.equals("utility")) {
+        if (xmlPotentialRole.equalsIgnoreCase("utility")) {
             xmlRole = PotentialRole.UNSPECIFIED;
         } else {
             xmlRole = PotentialRole.getEnumMember(xmlPotentialRole);
@@ -1417,7 +1433,7 @@ public class PGMXReader {
         List<Variable> variables = getReferencedVariables(xmlPotential, probNet);
         if (sXmlPotentialType.equals(PotentialManager.getPotentialName(UniformPotential.class))) {
             potential = getUniformPotential(xmlPotential, probNet, xmlRole, variables);
-        }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(TablePotential.class))) {
+        } else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(TablePotential.class))) {
             // Compatibility with old utility variable use
             Element xmlUtilityVariable = xmlPotential.getChild(XMLTags.UTILITY_VARIABLE.toString());
             if (xmlUtilityVariable != null) {
@@ -1938,7 +1954,7 @@ public class PGMXReader {
                         if (!classes.containsKey(className)) {
                             try {
 								classes.put(className,
-								        loadProbNet(folder + "\\" + className).getProbNet());
+								        loadProbNetInfo(folder + "\\" + className).getProbNet());
 							} catch (ParserException e) {
 								throw new PGMXParserException(e.getMessage(), xmlInstance);
 							}
@@ -2023,4 +2039,5 @@ public class PGMXReader {
 	protected List<Element> getXMLChildren(Element xmlRootVariables) {
 		return xmlRootVariables.getChildren();
 	}
+
 }
