@@ -57,6 +57,10 @@ public enum XMLTags implements Serializable {
     NUMERIC_VALUE("NumericValue"),
 	NUMERIC_VARIABLES("NumericVariables"),
 	OPEN_MARKOV_XML("OpenMarkov"),
+	//CMI
+	//For Univariate
+	PARAMETERS("Parameters"),
+	//CMF
 	POLICIES("Policies"),
 	POLICY("Policy"),
 	POTENTIAL("Potential"),

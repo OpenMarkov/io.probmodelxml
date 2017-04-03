@@ -92,10 +92,14 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(LinearCombinationPotential.class))
         		|| PotentialManager.getAlternativeNames(LinearCombinationPotential.class).contains(sXMLPotentialType)) {
             potential = getLinearRegressionPotential(eXMLPotential, probNet, xmlRole, variables);
-        //CMI
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(FunctionPotential.class))) {
-            potential = getFunctionPotential(eXMLPotential, probNet, xmlRole, variables);    
-        //CMF    
+            potential = getFunctionPotential(eXMLPotential, probNet, xmlRole, variables);
+//CMI
+//For Univariate
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(UnivariateDistrPotential.class))) {
+            potential = getUnivariateDistrPotential(eXMLPotential, xmlRole, variables);
+
+//CMF            
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(DeltaPotential.class))) {
             potential = getDeltaPotential(eXMLPotential, probNet, xmlRole, variables); 
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(ExponentialPotential.class))) {
@@ -127,4 +131,42 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
 		return xmlRole;
 	}
     
+	
+	
+	//CMI
+    //For Univariate
+	/**
+	 * Reads an UnivariateDistrPotential from the Element xmlPotential
+	 * @param xmlPotential
+	 * @param probNet
+	 * @param xmlRole
+	 * @param variables
+	 * @return the UnivariateDistrPotential read
+	 */
+    protected Potential getUnivariateDistrPotential(Element xmlPotential, PotentialRole xmlRole, List<Variable> variables){
+    	
+    	String univariateName= xmlPotential.getAttributeValue(XMLAttributes.DISTRIBUTION.toString());
+    	String parametrization =xmlPotential.getAttributeValue(XMLAttributes.PARAMETRIZATION.toString());
+        Element xmlRootTable = xmlPotential.getChild(XMLTags.PARAMETERS.toString());
+        double[] table = parseDoubles(xmlRootTable.getTextNormalize());
+        UnivariateDistrPotential potential; 
+        try{
+        	potential = new UnivariateDistrPotential(variables,univariateName,parametrization,xmlRole);
+        	potential.getDistributionTable().setValues(table);
+        }catch(Exception e){
+        	e.printStackTrace();
+        	return null;
+        }
+    	return potential;
+    	
+    }
+        
+    //CMF
+	
+	
+	
+	
+	
+	
+	
  }

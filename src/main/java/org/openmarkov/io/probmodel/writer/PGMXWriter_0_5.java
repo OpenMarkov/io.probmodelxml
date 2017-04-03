@@ -21,6 +21,7 @@ import org.openmarkov.core.model.network.potential.ExponentialPotential;
 import org.openmarkov.core.model.network.potential.FunctionPotential;
 import org.openmarkov.core.model.network.potential.LinearCombinationPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.potential.UnivariateDistrPotential;
 import org.openmarkov.core.model.network.potential.WeibullHazardPotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialType;
@@ -286,6 +287,12 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 			FunctionPotential functionPotential = (FunctionPotential) potential;
 			getFunctionPotential(potentialElement, functionPotential);
 			//CMF
+			//CMI
+			//For Univariate
+		} else if (potential instanceof UnivariateDistrPotential) {
+			UnivariateDistrPotential univariateDistrPotential = (UnivariateDistrPotential) potential;
+			getUnivariateDistrPotential(potentialElement, univariateDistrPotential);
+			//CMF
 		} else if (potential instanceof ExponentialPotential) {
 			ExponentialPotential exponentialPotential = (ExponentialPotential) potential;
 			getGLMPotential(potentialElement, exponentialPotential);
@@ -312,6 +319,23 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 
 	}
 
-	
+	//CMI
+	//For Univariate
+	/**
+	 * Adds an UnivariateDistrPotential to the XML structure
+	 * @param xmlElement 
+	 *         - Element containing the potential
+	 * @param potential
+	 * 		   - UnivariateDistrPotential to be added
+	 */
+	protected void getUnivariateDistrPotential(Element xmlElement, UnivariateDistrPotential potential){
+		xmlElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), potential.getProbDensFunctionUnivariateName());
+		xmlElement.setAttribute(XMLAttributes.PARAMETRIZATION.toString(), potential.getProbDensFunctionParametrizationName());
+		Element parametersElement = new Element(XMLTags.PARAMETERS.toString());
+		parametersElement.setText(getString(potential.getDistributionTable().values));
+		// Write table values to the XML file
+		xmlElement.addContent(parametersElement);		
+	}
+	//CMF
 		
 }
