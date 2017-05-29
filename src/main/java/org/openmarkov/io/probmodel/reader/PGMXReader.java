@@ -1352,6 +1352,7 @@ public class PGMXReader
         throws PGMXParserException
     {
         // get variables
+        int a;
         Element xmlRootVariables = getXMLPotentialVariables( xmlPotential );
         List<Variable> variables = new ArrayList<Variable>();
         // List of variables referenced in this potential
