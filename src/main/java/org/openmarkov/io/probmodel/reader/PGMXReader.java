@@ -1332,7 +1332,6 @@ public class PGMXReader
             List<Element> xmlPotentials = getPotentialsElements( xmlPotentialsRoot );
             for ( Element xmlPotential : xmlPotentials )
             {
-                String a=xmlPotential.getAttributeValue( "type" );
                 Potential potential = getPotential( xmlPotential, probNet );
                 probNet.addPotential( potential );
             }
