@@ -90,6 +90,9 @@ public enum XMLTags implements Serializable {
 	TOP_VARIABLE("TopVariable"),
 	TRANSITION("Transition"),
 	UNCERTAIN_VALUES("UncertainValues"),
+	//CMI For AugmentedTable
+	UNCERT_PARAM("UncertParam"),
+	//CMF
 	UNICRITERION("Unicriterion"),
 	UNIT("Unit"),
 	UTILITY_VARIABLE("UtilityVariable"),

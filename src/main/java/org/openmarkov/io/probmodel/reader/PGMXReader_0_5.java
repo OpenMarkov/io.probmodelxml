@@ -6,6 +6,7 @@
 
 package org.openmarkov.io.probmodel.reader;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.jdom2.Element;
@@ -71,8 +72,27 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
         List<Variable> variables = getReferencedVariables(eXMLPotential, probNet);
         if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(UniformPotential.class))) {
             potential = getUniformPotential(eXMLPotential, probNet, xmlRole, variables);
-        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TablePotential.class))) {
-            potential = getTablePotential(eXMLPotential, probNet, xmlRole, variables);
+        } else 
+            if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TablePotential.class))) {
+            //CMI Checking if there is an AugmentedTable
+            try{
+              List<Element> uncertainParametersList = eXMLPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString()).getChildren(XMLTags.UNCERT_PARAM.toString());
+               for (Element uncertainParameter:uncertainParametersList){
+                   if ((uncertainParameter.getAttributeValue( XMLAttributes.TYPE.toString())).equals("Function")){
+                       potential = getAugmentedTablePotential(eXMLPotential, xmlRole, variables);
+                       break;
+                   }
+               }
+               
+            } catch(Exception e){ }  
+            finally{
+                if (potential==null){
+            //CMF
+                    potential = getTablePotential(eXMLPotential, probNet, xmlRole, variables);
+            //CMI
+                }    
+            }
+            //CMF
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TreeADDPotential.class))) {
             potential = getTreeADDPotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(CycleLengthShift.class))) {
@@ -148,11 +168,18 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
     	String univariateName= xmlPotential.getAttributeValue(XMLAttributes.DISTRIBUTION.toString());
     	String parametrization =xmlPotential.getAttributeValue(XMLAttributes.PARAMETRIZATION.toString());
         Element xmlRootTable = xmlPotential.getChild(XMLTags.PARAMETERS.toString());
-        double[] table = parseDoubles(xmlRootTable.getTextNormalize());
+        double[] table = parseDoubles(xmlRootTable.getTextNormalize());     
+        
+        
         UnivariateDistrPotential potential; 
         try{
         	potential = new UnivariateDistrPotential(variables,univariateName,parametrization,xmlRole);
-        	potential.getDistributionTable().setValues(table);
+        	List<Variable> parameterVariables = potential.getParameterVariables();
+             
+            List<Variable> vDistributionTable= new ArrayList<Variable>(potential.getFiniteStatesVariables());
+            vDistributionTable.add(0,potential.getPseudoVariableDistribution());
+            potential.getAugmentedTable().setValues(table);
+        	potential.setDistributionTable(getAugmentedTable(xmlPotential, xmlRole,vDistributionTable, parameterVariables));
         }catch(Exception e){
         	e.printStackTrace();
         	return null;
@@ -160,13 +187,46 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
     	return potential;
     	
     }
+    
+    
+    
+    
+    protected Potential getAugmentedTablePotential(Element xmlPotential, PotentialRole xmlRole, List<Variable> variables){
+        AugmentedTablePotential potential;
+  
+        List<Variable>  finiteStatesVariables;
+        List<Variable>  parameterVariables;
         
+        try{
+            potential = new AugmentedTablePotential(variables,xmlRole);
+            parameterVariables = potential.getParameterVariables();
+            finiteStatesVariables = potential.getFiniteStatesVariables();
+        }catch(Exception e){
+            e.printStackTrace();
+            return null;
+        }
+        potential.setAugmentedTable( getAugmentedTable(xmlPotential, xmlRole, finiteStatesVariables, parameterVariables));
+        return potential;
+    }
+    
+    protected AugmentedTable getAugmentedTable(Element xmlPotential, PotentialRole xmlRole, List<Variable> finiteStatesVariables, List<Variable> parameterVariables){
+        List<Element> uncertainParametersList = xmlPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString()).getChildren(XMLTags.UNCERT_PARAM.toString());
+        String[] functionValues = new String[uncertainParametersList.size()];
+        int i = 0;      
+        for (Element uncertainParameter:uncertainParametersList){
+            functionValues[i++]= uncertainParameter.getText();                
+        } 
+        return new AugmentedTable( finiteStatesVariables, xmlRole, functionValues);
+    }
+    
+    
+    
     //CMF
 	
 	
+}	
 	
 	
 	
 	
-	
- }
+ 

@@ -13,6 +13,8 @@ import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.AugmentedTable;
+import org.openmarkov.core.model.network.potential.AugmentedTablePotential;
 import org.openmarkov.core.model.network.potential.BinomialPotential;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExactDistrPotential;
@@ -168,6 +170,11 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 		}
 
 		String potentialType = potential.getClass().getAnnotation(PotentialType.class).name();
+		//CMI
+		if (potentialType.equals("AugmentedTable")){
+		    potentialType = "Table";
+		}
+		//CMF
 		potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
 
 		// TODO add function attribute
@@ -292,6 +299,9 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 		} else if (potential instanceof UnivariateDistrPotential) {
 			UnivariateDistrPotential univariateDistrPotential = (UnivariateDistrPotential) potential;
 			getUnivariateDistrPotential(potentialElement, univariateDistrPotential);
+		} else if (potential instanceof AugmentedTablePotential) {
+            AugmentedTablePotential AugmentedTablePotential = (AugmentedTablePotential) potential;
+            getAugmentedTablePotential(potentialElement, AugmentedTablePotential.getAugmentedTable());	
 			//CMF
 		} else if (potential instanceof ExponentialPotential) {
 			ExponentialPotential exponentialPotential = (ExponentialPotential) potential;
@@ -332,10 +342,26 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 		xmlElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), potential.getProbDensFunctionUnivariateName());
 		xmlElement.setAttribute(XMLAttributes.PARAMETRIZATION.toString(), potential.getProbDensFunctionParametrizationName());
 		Element parametersElement = new Element(XMLTags.PARAMETERS.toString());
-		parametersElement.setText(getString(potential.getDistributionTable().values));
+		parametersElement.setText(getString(potential.getDistributionTable().getValues()));
+		getAugmentedTablePotential(xmlElement, potential.getAugmentedTable());
 		// Write table values to the XML file
 		xmlElement.addContent(parametersElement);		
 	}
+	
+    protected void getAugmentedTablePotential(Element xmlElement, AugmentedTable augmentedTable){
+        Element parametersElement = new Element(XMLTags.UNCERTAIN_VALUES.toString());
+        
+        String[] functionValues = augmentedTable.getFunctionValues();
+        for (String function:functionValues){
+            Element uncertParamElement = new Element(XMLTags.UNCERT_PARAM.toString());
+            uncertParamElement.setAttribute( XMLAttributes.TYPE.toString(), XMLTags.FUNCTION.toString());
+            uncertParamElement.addContent( function );
+            parametersElement.addContent( uncertParamElement);
+        }
+        // Write table values to the XML file
+        xmlElement.addContent(parametersElement);       
+    }
+		
 	//CMF
 		
 }
