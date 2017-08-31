@@ -819,12 +819,12 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 
 		// TODO add aditionalProperties child
-
+		// Copy the variables list to potentialVariables
 		List<Variable> potentialVariables = potential.getVariables();
 		if (!potentialVariables.isEmpty()
 				&& probNet.getNode(potentialVariables.get(0)).getNodeType().equals(NodeType.UTILITY)) {
 			Variable utilityVariable = potential.getVariable(0);
-			potential.removeVariable(utilityVariable);
+			//potential.removeVariable(utilityVariable);
 			// it could be null in Branches potentials
 			if (utilityVariable != null) {
 				Element utilityElement = new Element(XMLTags.UTILITY_VARIABLE.toString());
