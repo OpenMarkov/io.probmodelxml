@@ -159,7 +159,6 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
 	/**
 	 * Reads an UnivariateDistrPotential from the Element xmlPotential
 	 * @param xmlPotential
-	 * @param probNet
 	 * @param xmlRole
 	 * @param variables
 	 * @return the UnivariateDistrPotential read
