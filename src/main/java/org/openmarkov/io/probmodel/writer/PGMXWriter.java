@@ -742,6 +742,7 @@ public class PGMXWriter implements ProbNetWriter {
 	protected void getPotentials(ProbNet probNet, Element probNetElement, Element potentialsElement) {
 		// HashMap of declared TablePotentials
 		List<Potential> potentials = probNet.getPotentials();
+		List<Potential> additivePotentials = probNet.getAdditivePotentials();
 		for (Potential potential : potentials) {
 			Variable potentialVariable = potential.getVariable(0);
 			// Do not write here policies
@@ -751,7 +752,7 @@ public class PGMXWriter implements ProbNetWriter {
 				getPotential(probNet, potential, potentialElement);
 				PotentialRole potentialRole = potential.getPotentialRole();
 				String oldPotentialRoleString = potentialRole.toString();
-				if (potentialRole.equals(PotentialRole.UNSPECIFIED)) {
+				if (potentialRole.equals(PotentialRole.UNSPECIFIED) || potentialRole.equals("")) {
 					oldPotentialRoleString = "utility";
 				}
 				potentialElement.setAttribute(XMLAttributes.ROLE.toString(), oldPotentialRoleString);

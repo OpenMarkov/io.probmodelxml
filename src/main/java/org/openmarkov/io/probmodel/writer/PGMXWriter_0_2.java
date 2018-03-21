@@ -7,12 +7,19 @@
 
 package org.openmarkov.io.probmodel.writer;
 
+import org.jdom2.Element;
 import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.io.ProbNetWriter;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.network.*;
+import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.io.probmodel.strings.XMLAttributes;
+import org.openmarkov.io.probmodel.strings.XMLTags;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 //import org.openmarkov.core.model.network.potential.ConditionalGaussianPotential;
 //import org.openmarkov.core.model.network.potential.DiscretizedCauchyPotential;
@@ -54,4 +61,4 @@ public class PGMXWriter_0_2 extends PGMXWriter implements ProbNetWriter {
 		super.writeProbNet(netName, probNet, evidences);
 	}
 
-	}
+}
