@@ -255,7 +255,15 @@ public class PGMXReader
     protected void getVariablesLinksAndPotentials( Element xMLProbNet, ProbNet probNet )
         throws PGMXParserException
     {
-        getVariables( xMLProbNet, probNet );
+        //CMI Proposed behaviour: if there is no variables exit silently and keep the network empty
+        //getVariables( xMLProbNet, probNet );
+        try {
+            getVariables(xMLProbNet, probNet);
+        } catch (PGMXParserException e){
+            System.err.println(e.getMessage());
+            return;
+        }
+        //CMF
         getLinks( xMLProbNet, probNet );
         getPotentials( xMLProbNet, probNet );
     }
