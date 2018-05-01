@@ -2042,7 +2042,12 @@ public class PGMXReader
         }
         else if ( xmlState != null )
         {
-            State state = new State( xmlState.getText() );
+        	State state = null;
+			try {
+				state = variables.get(0).getState( xmlState.getText() );
+			} catch (InvalidStateException e) {
+				e.printStackTrace();
+			}
             deltaPotential = new DeltaPotential( variables, role, state );
         }
         else if ( xmlStateIndex != null )
