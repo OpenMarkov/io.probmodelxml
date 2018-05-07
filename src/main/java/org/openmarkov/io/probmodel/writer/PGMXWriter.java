@@ -41,9 +41,6 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
 
-//import org.openmarkov.core.model.network.potential.ConditionalGaussianPotential;
-//import org.openmarkov.core.model.network.potential.DiscretizedCauchyPotential;
-
 /**
  * @author mkpalacio
  * @author marias
@@ -55,24 +52,19 @@ public class PGMXWriter implements ProbNetWriter {
 	/** The version format */
 	protected String formatVersionNumber = "";
 
+	// Methods
 	/**
-	 * @param netName
-	 *            = path + network name + extension. <code>String</code>
-	 * @param probNet
-	 *            . <code>ProbNet</code>
+	 * @param netName = path + network name + extension <code>String</code>
+	 * @param probNet <code>ProbNet</code>
 	 */
 	public void writeProbNet(String netName, ProbNet probNet) throws WriterException {
 		writeProbNet(netName, probNet, null);
 	}
 
 	/**
-	 * @param netName
-	 *            = path + network name + extension.
-	 * @param probNet
-	 *            . <code>ProbNet</code> <code>String</code>
-	 * @param evidences
-	 *            list of evidence cases. <code>ArrayList</code> of
-	 *            <code>EvidenceCase</code>
+	 * @param netName = path + network name + extension.
+	 * @param probNet <code>ProbNet</code> <code>String</code>
+	 * @param evidences list of evidence cases. <code>ArrayList</code> of <code>EvidenceCase</code>
 	 */
 	public void writeProbNet(String netName, ProbNet probNet, List<EvidenceCase> evidences) throws WriterException {
 		if (probNet != null) {
@@ -762,17 +754,13 @@ public class PGMXWriter implements ProbNetWriter {
 		probNetElement.addContent(potentialsElement);
 	}
 
-	
-	
-	
 	/**
 	 * @param potential
 	 * @param potentialElement
 	 */
 	protected void getPotential(ProbNet probNet, Potential potential, Element potentialElement) {
 
-		// TODO - Change in new version. compatibility with this version of pgmx
-		// format
+		// TODO - Change in new version. compatibility with this version of pgmx  format
 		if (potential instanceof ExactDistrPotential) {
 			
 			ExactDistrPotential exactDistrPotential = (ExactDistrPotential) potential;

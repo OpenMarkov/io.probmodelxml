@@ -39,15 +39,12 @@ import java.util.List;
 import org.jdom2.Element;
 import org.jdom2.CDATA;
 
-//import org.openmarkov.core.model.network.potential.ConditionalGaussianPotential;
-//import org.openmarkov.core.model.network.potential.DiscretizedCauchyPotential;
-
 /**
  * @author mkpalacio
  * @author marias
  * @version 1.0
  */
-@FormatType(name = "PGMXWriter",  version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Writer")
+@FormatType(name = "PGMXWriter0_2",  version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Writer")
 public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 
 	

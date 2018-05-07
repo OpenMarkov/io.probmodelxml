@@ -24,7 +24,7 @@ public class PGMXParserException extends ParserException {
 	@Override
 	public String getMessage() {
 		StringBuilder sb = new StringBuilder(super.getMessage());
-		if(element instanceof LocatedElement)
+		if (element instanceof LocatedElement)
 		{
 			LocatedElement locatedElement = (LocatedElement) element;
 			sb.append(" (at line ");
