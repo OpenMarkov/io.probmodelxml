@@ -128,7 +128,7 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 			variables.addContent(variable1);
 			variables.addContent(variable2);
 			Element valuesElement = new Element(XMLTags.VALUES.toString())
-					.setText(getString(((TablePotential) link.getRestrictionsPotential()).values));
+					.setText(getValuesInAString(((TablePotential) link.getRestrictionsPotential()).values));
 			restrictionPotential.addContent(variables);
 			restrictionPotential.addContent(valuesElement);
 			linkElement.addContent(restrictionPotential);
@@ -194,7 +194,7 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 		Element valuesElement = null;
 		if (potential instanceof TablePotential) {
 			valuesElement = new Element(XMLTags.VALUES.toString());
-			valuesElement.setText(getString(((TablePotential) potential).values));
+			valuesElement.setText(getValuesInAString(((TablePotential) potential).values));
 			// Write table values to the XML file
 			potentialElement.addContent(valuesElement);
 			if (((TablePotential) potential).getUncertainValues() != null) {
@@ -243,7 +243,7 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 				variablesElement.addContent(conditionedVariableElement);
 				variablesElement.addContent(parentVariableElement);
 				Element parameterValuesElement = new Element(XMLTags.VALUES.toString());
-				parameterValuesElement.setText(getString(iciPotential.getNoisyParameters(parentVariable)));
+				parameterValuesElement.setText(getValuesInAString(iciPotential.getNoisyParameters(parentVariable)));
 				potentialChildElement.addContent(variablesElement);
 				potentialChildElement.addContent(parameterValuesElement);
 				subpotentialsElement.addContent(potentialChildElement);
@@ -256,7 +256,7 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 			conditionedVariableElement.setAttribute("name", conditionedVariable.getName());
 			variablesElement.addContent(conditionedVariableElement);
 			Element parameterValuesElement = new Element(XMLTags.VALUES.toString());
-			parameterValuesElement.setText(getString(iciPotential.getLeakyParameters()));
+			parameterValuesElement.setText(getValuesInAString(iciPotential.getLeakyParameters()));
 			potentialChildElement.addContent(variablesElement);
 			potentialChildElement.addContent(parameterValuesElement);
 			subpotentialsElement.addContent(potentialChildElement);
@@ -289,8 +289,8 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 			getGLMPotential(potentialElement, linearRegressionPotential);
 			//CMI Function
 		} else if (potential instanceof FunctionPotential) {
-			FunctionPotential functionPotential = (FunctionPotential) potential;
-			getFunctionPotential(potentialElement, functionPotential);
+			potentialElement.addContent(getFunctionElement(((FunctionPotential) potential).getFunction()));
+
 			//CMF
 			//CMI
 			//For Univariate
@@ -340,7 +340,7 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 		xmlElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), potential.getProbDensFunctionUnivariateName());
 		xmlElement.setAttribute(XMLAttributes.PARAMETRIZATION.toString(), potential.getProbDensFunctionParametrizationName());
 		Element parametersElement = new Element(XMLTags.PARAMETERS.toString());
-		parametersElement.setText(getString(potential.getDistributionTable().getValues()));
+		parametersElement.setText(getValuesInAString(potential.getDistributionTable().getValues()));
 		getAugmentedTablePotential(xmlElement, potential.getAugmentedTable());
 		// Write table values to the XML file
 		xmlElement.addContent(parametersElement);		

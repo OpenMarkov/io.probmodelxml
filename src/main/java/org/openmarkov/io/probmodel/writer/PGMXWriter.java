@@ -67,34 +67,33 @@ public class PGMXWriter implements ProbNetWriter {
 	 * @param evidences list of evidence cases. <code>ArrayList</code> of <code>EvidenceCase</code>
 	 */
 	public void writeProbNet(String netName, ProbNet probNet, List<EvidenceCase> evidences) throws WriterException {
-		if (probNet != null) {
-			// PrintWriter out = new PrintWriter(new FileOutputStream(netName));
-			Element root = new Element("ProbModelXML");
-			root.setAttribute(XMLAttributes.FORMAT_VERSION.toString(), formatVersionNumber.toString());
+		UtilParameters.manageParametersWriter(netName, probNet);
+		// PrintWriter out = new PrintWriter(new FileOutputStream(netName));
+		Element root = new Element("ProbModelXML");
+		root.setAttribute(XMLAttributes.FORMAT_VERSION.toString(), formatVersionNumber.toString());
+		try {
+			writeXMLProbNet(probNet, root);
+			writeInferenceOptions(probNet, root);
+			writePolicies(probNet, root);
+			writeEvidence(probNet, evidences, root);
+			Document document = new Document(root);
+			XMLOutputter xmlOutputter = new XMLOutputter(Format.getPrettyFormat());
+			FileOutputStream out;
 			try {
-				writeXMLProbNet(probNet, root);
-				writeInferenceOptions(probNet, root);
-				writePolicies(probNet, root);
-				writeEvidence(probNet, evidences, root);
-				Document document = new Document(root);
-				XMLOutputter xmlOutputter = new XMLOutputter(Format.getPrettyFormat());
-				FileOutputStream out;
-				try {
-					out = new FileOutputStream(netName);
-				} catch (FileNotFoundException e) {
-					throw new WriterException("Can not create: " + netName + " file.");
-				}
-				try {
-					xmlOutputter.output(document, out);
-					out.flush();
-					out.close();
-				} catch (IOException e) {
-					throw new WriterException("General Input/Output error writing: " + netName + ".");
-				}
-			} catch (Exception e) {
-				e.printStackTrace();
-				throw new WriterException(e.getMessage());
+				out = new FileOutputStream(netName);
+			} catch (FileNotFoundException e) {
+				throw new WriterException("Can not create: " + netName + " file.");
 			}
+			try {
+				xmlOutputter.output(document, out);
+				out.flush();
+				out.close();
+			} catch (IOException e) {
+				throw new WriterException("General Input/Output error writing: " + netName + ".");
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw new WriterException(e.getMessage());
 		}
 	}
 
@@ -294,7 +293,7 @@ public class PGMXWriter implements ProbNetWriter {
 			}
 
 			/*
-			 * for (String agentName : agents.getString()) {
+			 * for (String agentName : agents.getValuesInAString()) {
 			 * getAgent(agentsElement, new Element(XMLTags.AGENT.toString()),
 			 * agentName, agents.getProperties(agentName)); }
 			 */
@@ -323,24 +322,18 @@ public class PGMXWriter implements ProbNetWriter {
 
 	/**
 	 * @param probNet
-	 *            . <code>ProbNet</code>
 	 * @param probNetElement
-	 *            . <code>Element</code>
 	 * @param decisionCriteriaElement
-	 *            . <code>Element</code>
 	 */
 	protected void getDecisionCriteria(ProbNet probNet, Element probNetElement, Element decisionCriteriaElement) {
 		List<Criterion> decisionCritera = probNet.getDecisionCriteria();
 		if (decisionCritera != null && !decisionCritera.isEmpty()) {
-
-			// for (String criterionName : decisionCritera.getNames()) {
 			for (int i = 0; i < decisionCritera.size(); i++) {
-				// getCriteria(decisionCriteriaElement, new
-				// Element(XMLTags.CRITERION.toString()),
-				// criterionName, decisionCritera.getProperties(criterionName));
-
-				getCriterion(decisionCriteriaElement, new Element(XMLTags.CRITERION.toString()),
-						decisionCritera.get(i).getCriterionName(), decisionCritera.get(i).getCriterionUnit());
+				getCriterion(
+				        decisionCriteriaElement,
+                        new Element(XMLTags.CRITERION.toString()),
+						decisionCritera.get(i).getCriterionName(),
+                        decisionCritera.get(i).getCriterionUnit());
 
 			}
 			probNetElement.addContent(decisionCriteriaElement);
@@ -349,34 +342,22 @@ public class PGMXWriter implements ProbNetWriter {
 
 	/**
 	 * @param decisionCriteriaElement
-	 *            . <code>Element</code>
 	 * @param criterionElement
-	 *            . <code>Element</code>
 	 * @param criterionName
-	 *            . <code>String</code>
 	 * @param criterionUnit
-	 *            . <code>Criterion unit</code>
 	 */
-	protected void getCriterion(Element decisionCriteriaElement, Element criterionElement, String criterionName,
-			String criterionUnit) {
+	protected void getCriterion(Element decisionCriteriaElement, Element criterionElement,
+                                String criterionName, String criterionUnit) {
 		criterionElement.setAttribute(XMLAttributes.NAME.toString(), criterionName);
 		if (criterionUnit != null) {
 			criterionElement.setAttribute(XMLAttributes.UNIT.toString(), criterionUnit);
 		}
-
-		/*
-		 * if (properties != null && properties.size() > 0) { Element
-		 * additionalPropertiesElement =
-		 * getAdditionalPropertiesElement(properties);
-		 * criterionElement.addContent(additionalPropertiesElement); }
-		 */
 		decisionCriteriaElement.addContent(criterionElement);
 	}
 
 	/**
 	 * @param properties
-	 *            . <code>AdditionalProperties</code> @return.
-	 *            <code>Element</code>
+	 * @return Element
 	 */
 	protected Element getAdditionalPropertiesElement(AdditionalProperties properties) {
 		Element additionalPropertiesElement = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
@@ -391,11 +372,8 @@ public class PGMXWriter implements ProbNetWriter {
 
 	/**
 	 * @param probNet
-	 *            . <code>ProbNet</code>
 	 * @param probNetElement
-	 *            . <code>Element</code>
 	 * @param constraintsElement
-	 *            . <code>Element</code>
 	 */
 	protected void getAdditionalConstraints(ProbNet probNet, Element probNetElement, Element constraintsElement) {
 		List<PNConstraint> constraints = probNet.getAdditionalConstraints();
@@ -523,6 +501,11 @@ public class PGMXWriter implements ProbNetWriter {
 
 	}
 
+    /**
+     * @param variableElement
+     * @param thresholdsElement
+     * @param partitionedInterval
+     */
 	protected void getThresholds(Element variableElement, Element thresholdsElement,
 			PartitionedInterval partitionedInterval) {
 		if (partitionedInterval.getLimits().length > 0) {
@@ -538,7 +521,13 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
-	protected void getStates(Element variableElement, Element statesElement, Node node) {
+    /**
+     *
+     * @param variableElement
+     * @param statesElement
+     * @param node
+     */
+    protected void getStates(Element variableElement, Element statesElement, Node node) {
 		// TODO revisar el caso para variables numéricas
 		for (State singleState : node.getVariable().getStates()) {
 			statesElement.addContent(new Element(XMLTags.STATE.toString()).setAttribute(XMLAttributes.NAME.toString(),
@@ -558,19 +547,17 @@ public class PGMXWriter implements ProbNetWriter {
 		if (node.getVariable().getDecisionCriterion() != null) {
 			decisionCriterion.setAttribute(XMLAttributes.NAME.toString(),
 					node.getVariable().getDecisionCriterion().getCriterionName());
-			/*
-			 * if (node.getVariable().getDecisionCriterion().
-			 * getAdditionalProperties() != null &&
-			 * node.getVariable().getDecisionCriterion().getAdditionalProperties
-			 * () .size() > 0) { Element additionalProperties = new
-			 * Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
-			 * decisionCriterion.addContent(additionalProperties); }
-			 */
 			variableElement.addContent(decisionCriterion);
 		}
 	}
 
-	protected void getAdditionalProperties(Element variableElement, Element additionalElement, Node node) {
+    /**
+     *
+     * @param variableElement
+     * @param additionalElement
+     * @param node
+     */
+    protected void getAdditionalProperties(Element variableElement, Element additionalElement, Node node) {
 		if (!node.getPurpose().isEmpty()) {
 			Element propertyElement = new Element(XMLTags.PROPERTY.toString());
 			propertyElement.setAttribute(XMLAttributes.NAME.toString(), XMLTags.PURPOSE.toString());
@@ -594,7 +581,12 @@ public class PGMXWriter implements ProbNetWriter {
 			variableElement.addContent(additionalElement);
 	}
 
-	protected void getCoordinates(Element variableElement, Node node) {
+    /**
+     *
+     * @param variableElement
+     * @param node
+     */
+    protected void getCoordinates(Element variableElement, Node node) {
 		Element coordinatesElement = new Element(XMLTags.COORDINATES.toString());
 		coordinatesElement.setAttribute(XMLAttributes.X.toString(),
 				String.valueOf(new Double(node.getCoordinateX()).intValue()));
@@ -603,20 +595,36 @@ public class PGMXWriter implements ProbNetWriter {
 		variableElement.addContent(coordinatesElement);
 	}
 
-	protected void getCommment(Element variableElement, Node node) {
+    /**
+     *
+     * @param variableElement
+     * @param node
+     */
+    protected void getCommment(Element variableElement, Node node) {
 		if (node.getComment() != null && !node.getComment().isEmpty()) {
 			CDATA cdata = new CDATA(node.getComment());
 			variableElement.addContent(new Element(XMLTags.COMMENT.toString()).setContent(cdata));
 		}
 	}
 
-	protected void getAlwaysObservedAttribute(Element variableElement, Node node) {
+    /**
+     *
+     * @param variableElement
+     * @param node
+     */
+    protected void getAlwaysObservedAttribute(Element variableElement, Node node) {
 		if (node.isAlwaysObserved()) {
 			variableElement.addContent(new Element(XMLTags.ALWAYS_OBSERVED.toString()));
 		}
 	}
 
-	protected void getLinks(ProbNet probNet, Element probNetElement, Element linksElement) {
+    /**
+     *
+     * @param probNet
+     * @param probNetElement
+     * @param linksElement
+     */
+    protected void getLinks(ProbNet probNet, Element probNetElement, Element linksElement) {
 		List<Link<Node>> links = probNet.getLinks();
 		if (links.size() > 0) {
 			for (Link<Node> link : links) {
@@ -719,14 +727,27 @@ public class PGMXWriter implements ProbNetWriter {
 			variables.addContent(variable1);
 			variables.addContent(variable2);
 			Element valuesElement = new Element(XMLTags.VALUES.toString())
-					.setText(getString(((TablePotential) link.getRestrictionsPotential()).values));
+					.setText(getValuesInAString(((TablePotential) link.getRestrictionsPotential()).values));
 			restrictionPotential.addContent(variables);
 			restrictionPotential.addContent(valuesElement);
 			linkElement.addContent(restrictionPotential);
 		}
 	}
 
-	/**
+    /**
+     * Adds an utility element when utility the utility variable exists.
+     * @param potentialElement
+     * @param utilityVariable
+     */
+    protected void getUtilityElement(Element potentialElement, Variable utilityVariable) {
+        if (utilityVariable != null) {
+            Element utilityElement = new Element(XMLTags.UTILITY_VARIABLE.toString());
+            writeVariableName(utilityVariable, utilityElement);
+            potentialElement.addContent(utilityElement);
+        }
+    }
+
+    /**
 	 * @param probNet
 	 * @param probNetElement
 	 * @param potentialsElement
@@ -734,7 +755,6 @@ public class PGMXWriter implements ProbNetWriter {
 	protected void getPotentials(ProbNet probNet, Element probNetElement, Element potentialsElement) {
 		// HashMap of declared TablePotentials
 		List<Potential> potentials = probNet.getPotentials();
-		List<Potential> additivePotentials = probNet.getAdditivePotentials();
 		for (Potential potential : potentials) {
 			Variable potentialVariable = potential.getVariable(0);
 			// Do not write here policies
@@ -755,45 +775,23 @@ public class PGMXWriter implements ProbNetWriter {
 	}
 
 	/**
+	 * @param probNet
 	 * @param potential
 	 * @param potentialElement
 	 */
 	protected void getPotential(ProbNet probNet, Potential potential, Element potentialElement) {
-
 		// TODO - Change in new version. compatibility with this version of pgmx  format
 		if (potential instanceof ExactDistrPotential) {
-			
 			ExactDistrPotential exactDistrPotential = (ExactDistrPotential) potential;
-			Variable utilityVariable = exactDistrPotential.getChildVariable();
-			// it could be null in Branches potentials
-			if (utilityVariable != null) {
-				Element utilityElement = new Element(XMLTags.UTILITY_VARIABLE.toString());
-				writeVariableName(utilityVariable, utilityElement);
-				potentialElement.addContent(utilityElement);
-			}
-
+			Variable utilityVariable = exactDistrPotential.getChildVariable(); // it could be null in Branches potentials
+			getUtilityElement(potentialElement, utilityVariable);
 			potential = exactDistrPotential.getTablePotential();
-		} else if (potential instanceof SumPotential) {
+
+		} else if (potential instanceof SumPotential || potential instanceof ProductPotential) {
 			if (!potential.getPotentialRole().equals(PotentialRole.CONDITIONAL_PROBABILITY)) {
-				Variable utilityVariable = potential.getVariable(0);
+				Variable utilityVariable = potential.getVariable(0); // it could be null in Branches potentials
 				potential.removeVariable(utilityVariable);
-				// it could be null in Branches potentials
-				if (utilityVariable != null) {
-					Element utilityElement = new Element(XMLTags.UTILITY_VARIABLE.toString());
-					writeVariableName(utilityVariable, utilityElement);
-					potentialElement.addContent(utilityElement);
-				}
-			}
-		} else if (potential instanceof ProductPotential) {
-			if (!potential.getPotentialRole().equals(PotentialRole.CONDITIONAL_PROBABILITY)) {
-				Variable utilityVariable = potential.getVariable(0);
-				potential.removeVariable(utilityVariable);
-				// it could be null in Branches potentials
-				if (utilityVariable != null) {
-					Element utilityElement = new Element(XMLTags.UTILITY_VARIABLE.toString());
-					writeVariableName(utilityVariable, utilityElement);
-					potentialElement.addContent(utilityElement);
-				}
+				getUtilityElement(potentialElement, utilityVariable);
 			}
 		}
 
@@ -809,249 +807,213 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 
 		// TODO add aditionalProperties child
-		// Copy the variables list to potentialVariables
-		List<Variable> potentialVariables = potential.getVariables();
-		if (!potentialVariables.isEmpty()
-				&& probNet.getNode(potentialVariables.get(0)).getNodeType().equals(NodeType.UTILITY)) {
-			Variable utilityVariable = potential.getVariable(0);
-			//potential.removeVariable(utilityVariable);
-			// it could be null in Branches potentials
-			if (utilityVariable != null) {
-				Element utilityElement = new Element(XMLTags.UTILITY_VARIABLE.toString());
-				writeVariableName(utilityVariable, utilityElement);
-				potentialElement.addContent(utilityElement);
-			}
-			potentialVariables.remove(utilityVariable);
-		}
-
-		if (!potentialVariables.isEmpty()) {
-			writePotentialVariables(potentialVariables, potentialElement);
-		}
-
-		Element valuesElement = null;
+        getPotentialVariables(potential, potentialElement, probNet);
 		if (potential instanceof TablePotential) {
-			valuesElement = new Element(XMLTags.VALUES.toString());
-			valuesElement.setText(getString(((TablePotential) potential).values));
-			// Write table values to the XML file
-			potentialElement.addContent(valuesElement);
-			if (((TablePotential) potential).getUncertainValues() != null) {
-				Element uncertainValuesElement = getUncertainValuesElement(potential);
-				potentialElement.addContent(uncertainValuesElement);
-			}
+		    getValuesTablePotential((TablePotential)potential, potentialElement);
 		} else if (potential instanceof TreeADDPotential) {
-			TreeADDPotential treePotential = (TreeADDPotential) potential;
-			// Get the root node of the TreeADD
-			Variable topVariable = treePotential.getRootVariable();
-			// union of intervals must cover the whole range of the
-			// numeric variable
-			// Write the variable of the root node as the top variable of
-			// the potential
-			Element topVarElement = new Element(XMLTags.TOP_VARIABLE.toString());
-			writeVariableName(topVariable, topVarElement);
-			potentialElement.addContent(topVarElement);
-			// Branches of the topVariable
-			Element branchesElement = new Element(XMLTags.BRANCHES.toString());
-			for (TreeADDBranch branch : treePotential.getBranches()) {
-				// Recursive writing of every branch in the treeADD structure
-				branchesElement.addContent(getTreeADDBranch(branch, topVariable, probNet));
-			}
-			// Write var names of the table potential to the XML file
-			potentialElement.addContent(branchesElement);
+		    getTreeAddPotential((TreeADDPotential)potential, potentialElement, probNet);
 		} else if (potential instanceof ICIPotential) {
-			potentialElement.setAttribute(XMLAttributes.TYPE.toString(), "ICIModel");
-			ICIPotential iciPotential = (ICIPotential) potential;
-			// Model Element
-			Element modelElement = new Element(XMLTags.MODEL.toString());
-			modelElement.setText(iciPotential.getClass().getAnnotation(PotentialType.class).name());
-			potentialElement.addContent(modelElement);
-			// Subpotentials element
-			Element subpotentialsElement = new Element(XMLTags.SUBPOTENTIALS.toString());
-			Variable conditionedVariable = iciPotential.getVariables().get(0);
-			// Noisy parameters
-			for (int i = 1; i < iciPotential.getNumVariables(); ++i) {
-				Variable parentVariable = iciPotential.getVariables().get(i);
-				Element potentialChildElement = new Element(XMLTags.POTENTIAL.toString());
-				potentialChildElement.setAttribute("type", "Table");
-				Element variablesElement = new Element(XMLTags.VARIABLES.toString());
-				Element conditionedVariableElement = new Element(XMLTags.VARIABLE.toString());
-				conditionedVariableElement.setAttribute("name", conditionedVariable.getName());
-				Element parentVariableElement = new Element(XMLTags.VARIABLE.toString());
-				parentVariableElement.setAttribute("name", parentVariable.getName());
-				variablesElement.addContent(conditionedVariableElement);
-				variablesElement.addContent(parentVariableElement);
-				Element parameterValuesElement = new Element(XMLTags.VALUES.toString());
-				parameterValuesElement.setText(getString(iciPotential.getNoisyParameters(parentVariable)));
-				potentialChildElement.addContent(variablesElement);
-				potentialChildElement.addContent(parameterValuesElement);
-				subpotentialsElement.addContent(potentialChildElement);
-			}
-			// Leaky parameters
-			Element potentialChildElement = new Element(XMLTags.POTENTIAL.toString());
-			potentialChildElement.setAttribute("type", "Table");
-			Element variablesElement = new Element(XMLTags.VARIABLES.toString());
-			Element conditionedVariableElement = new Element(XMLTags.VARIABLE.toString());
-			conditionedVariableElement.setAttribute("name", conditionedVariable.getName());
-			variablesElement.addContent(conditionedVariableElement);
-			Element parameterValuesElement = new Element(XMLTags.VALUES.toString());
-			parameterValuesElement.setText(getString(iciPotential.getLeakyParameters()));
-			potentialChildElement.addContent(variablesElement);
-			potentialChildElement.addContent(parameterValuesElement);
-			subpotentialsElement.addContent(potentialChildElement);
-			potentialElement.addContent(subpotentialsElement);
+		    getICIPotential((ICIPotential)potential, potentialElement);
 		} else if (potential instanceof WeibullHazardPotential) {
-			WeibullHazardPotential weibullPotential = (WeibullHazardPotential) potential;
-			Variable timeVariable = weibullPotential.getTimeVariable();
-			if (timeVariable != null) {
-				Element timeVariableElement = new Element(XMLTags.TIME_VARIABLE.toString());
-				timeVariableElement.setAttribute(XMLAttributes.NAME.toString(), timeVariable.getBaseName() + "");
-				timeVariableElement.setAttribute(XMLAttributes.TIMESLICE.toString(), timeVariable.getTimeSlice() + "");
-				potentialElement.addContent(timeVariableElement);
-			}
-			if (!weibullPotential.isLog()) {
-				Element logElement = new Element(XMLTags.LOG.toString());
-				logElement.addContent("" + weibullPotential.isLog());
-				potentialElement.addContent(logElement);
-			}
-			getGLMPotential(potentialElement, weibullPotential);
+		    getWeibullHazardPotential((WeibullHazardPotential) potential, potentialElement);
+        } else if (potential instanceof FunctionPotential) {
+            potentialElement.addContent(getFunctionElement(((FunctionPotential) potential).getFunction()));
 		} else if (potential instanceof ExponentialHazardPotential) {
 			ExponentialHazardPotential exponentialHazardPotential = (ExponentialHazardPotential) potential;
-			if (!exponentialHazardPotential.isLog()) {
-				Element logElement = new Element(XMLTags.LOG.toString());
-				logElement.addContent("" + exponentialHazardPotential.isLog());
-				potentialElement.addContent(logElement);
-			}
+			getLogHazardPotential(potentialElement, exponentialHazardPotential);
 			getGLMPotential(potentialElement, exponentialHazardPotential);
-		} else if (potential instanceof LinearCombinationPotential) {
-			LinearCombinationPotential linearRegressionPotential = (LinearCombinationPotential) potential;
-			getGLMPotential(potentialElement, linearRegressionPotential);
-//CMI Function
-		} else if (potential instanceof FunctionPotential) {
-			FunctionPotential functionPotential = (FunctionPotential) potential;
-			getFunctionPotential(potentialElement, functionPotential);
-			
-//CMF
-			
-		} else if (potential instanceof ExponentialPotential) {
-			ExponentialPotential exponentialPotential = (ExponentialPotential) potential;
-			getGLMPotential(potentialElement, exponentialPotential);
+		} else if (potential instanceof LinearCombinationPotential || potential instanceof ExponentialPotential) {
+			getGLMPotential(potentialElement, (GLMPotential)potential);
 		} else if (potential instanceof DeltaPotential) {
-			DeltaPotential deltaPotential = (DeltaPotential) potential;
-			if (deltaPotential.getConditionedVariable().getVariableType() == VariableType.NUMERIC) {
-				Element numericValueElement = new Element(XMLTags.NUMERIC_VALUE.toString());
-				numericValueElement.setText(String.valueOf(deltaPotential.getNumericValue()));
-				potentialElement.addContent(numericValueElement);
-			} else {
-				Element stateElement = new Element(XMLTags.STATE.toString());
-				stateElement.setText(deltaPotential.getState().getName());
-				potentialElement.addContent(stateElement);
-			}
+		    getDeltaPotential(potentialElement, potential);
 		}
-		// TODO - Remove this comment
-		// else if (potential instanceof ConditionalGaussianPotential)
-		// {
-		// ConditionalGaussianPotential gaussianPotential =
-		// (ConditionalGaussianPotential)potential;
-		// Element subpotentialsElement = new
-		// Element(XMLTags.SUBPOTENTIALS.toString());
-		// potentialElement.addContent(subpotentialsElement);
-		// Element meanPotentialElement = new
-		// Element(XMLTags.POTENTIAL.toString());
-		// getPotential(probNet, gaussianPotential.getMean(),
-		// meanPotentialElement);
-		// subpotentialsElement.addContent(meanPotentialElement);
-		// Element variancePotentialElement = new
-		// Element(XMLTags.POTENTIAL.toString());
-		// getPotential(probNet, gaussianPotential.getVariance(),
-		// variancePotentialElement);
-		// subpotentialsElement.addContent(variancePotentialElement);
-		//// potentialElement.setAttribute(XMLAttributes.TYPE.toString(),
-		// "Table");
-		//// try {
-		//// TablePotential projectedPotential =
-		// gaussianPotential.tableProject(new EvidenceCase(), null).get(0);
-		//// valuesElement = new Element(XMLTags.VALUES.toString());
-		//// valuesElement.setText(getString(projectedPotential.values));
-		//// // Write table values to the XML file
-		//// potentialElement.addContent(valuesElement);
-		//// } catch (NonProjectablePotentialException
-		//// | WrongCriterionException e) {
-		//// // TODO Auto-generated catch block
-		//// e.printStackTrace();
-		//// }
-		// }
-		// TODO - Remove this comment
-		// else if (potential instanceof DiscretizedCauchyPotential)
-		// {
-		// DiscretizedCauchyPotential discretizedCauchyPotential =
-		// (DiscretizedCauchyPotential)potential;
-		// Element subpotentialsElement = new
-		// Element(XMLTags.SUBPOTENTIALS.toString());
-		// potentialElement.addContent(subpotentialsElement);
-		// Element medianPotentialElement = new
-		// Element(XMLTags.POTENTIAL.toString());
-		// getPotential(probNet, discretizedCauchyPotential.getMedian(),
-		// medianPotentialElement);
-		// subpotentialsElement.addContent(medianPotentialElement);
-		// Element scalePotentialElement = new
-		// Element(XMLTags.POTENTIAL.toString());
-		// getPotential(probNet, discretizedCauchyPotential.getScale(),
-		// scalePotentialElement);
-		// subpotentialsElement.addContent(scalePotentialElement);
-		// }
-		// Adding Binomial Potential
 		else if (potential instanceof BinomialPotential) {
-			BinomialPotential binomialPotential = (BinomialPotential) potential;
-			Element NumberOfCasesElement = new Element(XMLTags.NUMBER_OF_CASES.toString());
-			NumberOfCasesElement.setText(String.valueOf(binomialPotential.getN()));
-			potentialElement.addContent(NumberOfCasesElement);
-			Element thetaElement = new Element(XMLTags.THETA.toString());
-			thetaElement.setText(String.valueOf(binomialPotential.gettheta()));
-			potentialElement.addContent(thetaElement);
+		    getBinomialPotential(potentialElement, potential);
 		}
-		// else if (potential instanceof ExactDistrPotential) {
-		// valuesElement = new Element(XMLTags.VALUES.toString());
-		// valuesElement.setText(getString(((ExactDistrPotential)
-		// potential).getValues()));
-		// // Write table values to the XML file
-		// potentialElement.addContent(valuesElement);
-		// if (((ExactDistrPotential) potential).getUncertainValues() != null) {
-		// Element uncertainValuesElement =
-		// getUncertainValuesElement(potential);
-		// potentialElement.addContent(uncertainValuesElement);
-		// }
-		// } else if (potential instanceof TreeADDDeltaPotential) {
-		// TreeADDDeltaPotential treeDeltaPotential = (TreeADDDeltaPotential)
-		// potential;
-		// // Get the root node of the TreeADD
-		// Variable topVariable =
-		// treeDeltaPotential.getTreeADDPotential().getRootVariable();
-		// // union of intervals must cover the whole range of the
-		// // numeric variable
-		// // Write the variable of the root node as the top variable of
-		// // the potential
-		// Element topVarElement = new Element(XMLTags.TOP_VARIABLE.toString());
-		// writeVariableName(topVariable, topVarElement);
-		// potentialElement.addContent(topVarElement);
-		// // Branches of the topVariable
-		// Element branchesElement = new Element(XMLTags.BRANCHES.toString());
-		// for (TreeADDBranch branch :
-		// treeDeltaPotential.getTreeADDPotential().getBranches()) {
-		// // Recursive writing of every branch in the treeADD structure
-		// branchesElement.addContent(getTreeADDBranch(branch, topVariable,
-		// probNet));
-		// }
-		// // Write var names of the table potential to the XML file
-		// potentialElement.addContent(branchesElement);
-		// }
-
 	}
 
+    /**
+     * Add the variables to the potentialElement and, whether it exists, the utility variable
+     * @param potential
+     * @param potentialElement
+     * @param probNet
+     */
+    protected void getPotentialVariables(Potential potential, Element potentialElement, ProbNet probNet) {
+        List<Variable> potentialVariables = potential.getVariables();
+        if (!potentialVariables.isEmpty()
+                && probNet.getNode(potentialVariables.get(0)).getNodeType().equals(NodeType.UTILITY)) {
+            Variable utilityVariable = potential.getVariable(0);
+            //potential.removeVariable(utilityVariable);
+            // it could be null in Branches potentials
+            if (utilityVariable != null) {
+                Element utilityElement = new Element(XMLTags.UTILITY_VARIABLE.toString());
+                writeVariableName(utilityVariable, utilityElement);
+                potentialElement.addContent(utilityElement);
+            }
+            potentialVariables.remove(utilityVariable);
+        }
+
+        if (!potentialVariables.isEmpty()) {
+            writePotentialVariables(potentialVariables, potentialElement);
+        }
+    }
+
+    /**
+     * @param potential
+     * @param potentialElement
+     */
+	protected void getValuesTablePotential(TablePotential potential, Element potentialElement) {
+	    Element valuesElement;
+        valuesElement = new Element(XMLTags.VALUES.toString());
+        valuesElement.setText(getValuesInAString(((TablePotential) potential).values));
+        // Write table values to the XML file
+        potentialElement.addContent(valuesElement);
+        if (((TablePotential) potential).getUncertainValues() != null) {
+            Element uncertainValuesElement = getUncertainValuesElement(potential);
+            potentialElement.addContent(uncertainValuesElement);
+        }
+    }
+
+    /**
+     * @param treeADDPotential
+     * @param potentialElement
+     * @param probNet
+     */
+    protected void getTreeAddPotential(TreeADDPotential treeADDPotential, Element potentialElement, ProbNet probNet) {
+        // Root variable
+        Variable rootVariable = treeADDPotential.getRootVariable();
+        Element topVarElement = new Element(XMLTags.TOP_VARIABLE.toString());
+        writeVariableName(rootVariable, topVarElement); // Write the root variable at the potential's top
+        potentialElement.addContent(topVarElement);
+
+        // Branches
+        Element branchesElement = new Element(XMLTags.BRANCHES.toString());
+        for (TreeADDBranch branch : treeADDPotential.getBranches()) {
+            branchesElement.addContent(getTreeADDBranch(branch, rootVariable, probNet)); // Recursive branch writing
+        }
+        potentialElement.addContent(branchesElement);
+    }
+
+    /**
+     * @param iciPotential
+     * @param potentialElement
+     */
+    protected void getICIPotential(ICIPotential iciPotential, Element potentialElement) {
+        potentialElement.setAttribute(XMLAttributes.TYPE.toString(), "ICIModel");
+        // Model Element
+        Element modelElement = new Element(XMLTags.MODEL.toString());
+        modelElement.setText(iciPotential.getClass().getAnnotation(PotentialType.class).name());
+        potentialElement.addContent(modelElement);
+        // Subpotentials element
+        Element subpotentialsElement = new Element(XMLTags.SUBPOTENTIALS.toString());
+        Variable conditionedVariable = iciPotential.getVariables().get(0);
+        // Noisy parameters
+        for (int i = 1; i < iciPotential.getNumVariables(); ++i) {
+            Variable parentVariable = iciPotential.getVariables().get(i);
+            Element potentialChildElement = new Element(XMLTags.POTENTIAL.toString());
+            potentialChildElement.setAttribute("type", "Table");
+            Element variablesElement = new Element(XMLTags.VARIABLES.toString());
+            Element conditionedVariableElement = new Element(XMLTags.VARIABLE.toString());
+            conditionedVariableElement.setAttribute("name", conditionedVariable.getName());
+            Element parentVariableElement = new Element(XMLTags.VARIABLE.toString());
+            parentVariableElement.setAttribute("name", parentVariable.getName());
+            variablesElement.addContent(conditionedVariableElement);
+            variablesElement.addContent(parentVariableElement);
+            Element parameterValuesElement = new Element(XMLTags.VALUES.toString());
+            parameterValuesElement.setText(getValuesInAString(iciPotential.getNoisyParameters(parentVariable)));
+            potentialChildElement.addContent(variablesElement);
+            potentialChildElement.addContent(parameterValuesElement);
+            subpotentialsElement.addContent(potentialChildElement);
+        }
+        // Leaky parameters
+        Element potentialChildElement = new Element(XMLTags.POTENTIAL.toString());
+        potentialChildElement.setAttribute("type", "Table");
+        Element variablesElement = new Element(XMLTags.VARIABLES.toString());
+        Element conditionedVariableElement = new Element(XMLTags.VARIABLE.toString());
+        conditionedVariableElement.setAttribute("name", conditionedVariable.getName());
+        variablesElement.addContent(conditionedVariableElement);
+        Element parameterValuesElement = new Element(XMLTags.VALUES.toString());
+        parameterValuesElement.setText(getValuesInAString(iciPotential.getLeakyParameters()));
+        potentialChildElement.addContent(variablesElement);
+        potentialChildElement.addContent(parameterValuesElement);
+        subpotentialsElement.addContent(potentialChildElement);
+        potentialElement.addContent(subpotentialsElement);
+    }
+
+    /**
+     * @param weibullPotential
+     * @param potentialElement
+     */
+    protected void getWeibullHazardPotential(WeibullHazardPotential weibullPotential, Element potentialElement) {
+        Variable timeVariable = weibullPotential.getTimeVariable();
+        if (timeVariable != null) {
+            Element timeVariableElement = new Element(XMLTags.TIME_VARIABLE.toString());
+            timeVariableElement.setAttribute(XMLAttributes.NAME.toString(), timeVariable.getBaseName() + "");
+            timeVariableElement.setAttribute(XMLAttributes.TIMESLICE.toString(), timeVariable.getTimeSlice() + "");
+            potentialElement.addContent(timeVariableElement);
+        }
+        if (!weibullPotential.isLog()) {
+            Element logElement = new Element(XMLTags.LOG.toString());
+            logElement.addContent("" + weibullPotential.isLog());
+            potentialElement.addContent(logElement);
+        }
+        getGLMPotential(potentialElement, weibullPotential);
+    }
+
+    /**
+     *
+     * @param potentialElement
+     * @param exponentialHazardPotential
+     */
+    protected void getLogHazardPotential(Element potentialElement, ExponentialHazardPotential exponentialHazardPotential) {
+        if (!exponentialHazardPotential.isLog()) {
+            Element logElement = new Element(XMLTags.LOG.toString());
+            logElement.addContent("" + exponentialHazardPotential.isLog());
+            potentialElement.addContent(logElement);
+        }
+    }
+
+    /**
+     * @param potentialElement
+     * @param potential
+     */
+    protected void getDeltaPotential(Element potentialElement, Potential potential) {
+        DeltaPotential deltaPotential = (DeltaPotential) potential;
+        if (deltaPotential.getConditionedVariable().getVariableType() == VariableType.NUMERIC) {
+            Element numericValueElement = new Element(XMLTags.NUMERIC_VALUE.toString());
+            numericValueElement.setText(String.valueOf(deltaPotential.getNumericValue()));
+            potentialElement.addContent(numericValueElement);
+        } else {
+            Element stateElement = new Element(XMLTags.STATE.toString());
+            stateElement.setText(deltaPotential.getState().getName());
+            potentialElement.addContent(stateElement);
+        }
+    }
+
+    protected void getBinomialPotential(Element potentialElement, Potential potential) {
+        BinomialPotential binomialPotential = (BinomialPotential) potential;
+        Element NumberOfCasesElement = new Element(XMLTags.NUMBER_OF_CASES.toString());
+        NumberOfCasesElement.setText(String.valueOf(binomialPotential.getN()));
+        potentialElement.addContent(NumberOfCasesElement);
+        Element thetaElement = new Element(XMLTags.THETA.toString());
+        thetaElement.setText(String.valueOf(binomialPotential.gettheta()));
+        potentialElement.addContent(thetaElement);
+    }
+
+    /**
+     * @param coefficients
+     * @return new Element
+     */
 	protected Element getCoefficientsElement(double[] coefficients) {
 		Element coefficientsElement = new Element(XMLTags.COEFFICIENTS.toString());
-		coefficientsElement.setText(getString(coefficients));
+		coefficientsElement.setText(getValuesInAString(coefficients));
 		return coefficientsElement;
 	}
 
+    /**
+     * @param covariates
+     * @return new Element
+     */
 	protected Element getCovariatesElement(String[] covariates) {
 		Element covariatesElement = new Element(XMLTags.COVARIATES.toString());
 		for (String covariate : covariates) {
@@ -1062,28 +1024,41 @@ public class PGMXWriter implements ProbNetWriter {
 		return covariatesElement;
 	}
 
-	//CMI
+    /**
+     * @param function
+     * @return new Element
+     */
 	protected Element getFunctionElement(String function) {
 		Element functionElement = new Element(XMLTags.FUNCTION.toString());
 		functionElement.setText(function);
-		
 		return functionElement;
 	}
 
-	//CMF
-	
+    /**
+     * @param covarianceMatrix
+     * @return
+     */
 	protected Element getCovarianceMatrixElement(double[] covarianceMatrix) {
 		Element covarianceMatrixElement = new Element(XMLTags.COVARIANCE_MATRIX.toString());
-		covarianceMatrixElement.setText(getString(covarianceMatrix));
+		covarianceMatrixElement.setText(getValuesInAString(covarianceMatrix));
 		return covarianceMatrixElement;
 	}
 
+    /**
+     * @param choleskyDecomposition
+     * @return
+     */
 	protected Element getCholeskyDecompositionElement(double[] choleskyDecomposition) {
 		Element choleskyDecompositionElement = new Element(XMLTags.CHOLESKY_DECOMPOSITION.toString());
-		choleskyDecompositionElement.setText(getString(choleskyDecomposition));
+		choleskyDecompositionElement.setText(getValuesInAString(choleskyDecomposition));
 		return choleskyDecompositionElement;
 	}
 
+    /**
+     *
+     * @param xmlElement
+     * @param potential
+     */
 	protected void getGLMPotential(Element xmlElement, GLMPotential potential) {
 		xmlElement.addContent(getCoefficientsElement(potential.getCoefficients()));
 		xmlElement.addContent(getCovariatesElement(potential.getCovariates()));
@@ -1094,14 +1069,10 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 	
-	protected void getFunctionPotential(Element xmlElement, FunctionPotential potential){
-		xmlElement.addContent(getFunctionElement(potential.getFunction()));
-	}
 	/**
-	 * 
 	 * @param potential
-	 * @return
-	 */
+	 * @return Element
+     */
 	protected Element getUncertainValuesElement(Potential potential) {
 		Element uncertainValuesElement = new Element(XMLTags.UNCERTAIN_VALUES.toString());
 		UncertainValue[] table = ((TablePotential) potential).getUncertainValues();
@@ -1115,9 +1086,8 @@ public class PGMXWriter implements ProbNetWriter {
 	}
 
 	/**
-	 * 
 	 * @param uncertainValue
-	 * @return
+	 * @return Element
 	 */
 	protected Element getUncertainValueElement(UncertainValue uncertainValue) {
 		Element element = new Element(XMLTags.VALUE.toString());
@@ -1129,7 +1099,7 @@ public class PGMXWriter implements ProbNetWriter {
 			if (nameParam != null) {
 				element.setAttribute(XMLAttributes.NAME.toString(), nameParam);
 			}
-			element.setText(getString(uncertainValue.getProbDensFunction().getParameters()));
+			element.setText(getValuesInAString(uncertainValue.getProbDensFunction().getParameters()));
 		}
 		return element;
 	}
@@ -1151,6 +1121,11 @@ public class PGMXWriter implements ProbNetWriter {
 		}
 	}
 
+	/**
+	 * Sets variable information in xmlElement
+	 * @param variable
+	 * @param xmlElement
+	 */
 	protected void writeVariableName(Variable variable, Element xmlElement) {
 		xmlElement.setAttribute(XMLAttributes.NAME.toString(), variable.getBaseName());
 		if (variable.getTimeSlice() >= 0) {
@@ -1159,132 +1134,9 @@ public class PGMXWriter implements ProbNetWriter {
 	}
 
 	/**
-	 * Writes recursively the structure of the subtree pointed by
-	 * <code>node</code> It's too large: split it?
-	 * 
-	 * @param parent
-	 * @param source
-	 * @param mapPotentialRefs
-	 * @param branchIndex
-	 * @return <code>Element</code> containing tree data
-	 */
-	/*
-	 * protected Element getBranchElement(Node parent, Node source,
-	 * HashMap<Potential, String> mapPotentialRefs, int branchIndex) { Element
-	 * branchElement = new Element(XMLTags.BRANCH.toString()); // Read the
-	 * branch element Variable parentVar = (Variable) parent.getObject(); Link
-	 * link = source.getGraph().getLink(parent, source, true); // Is there any
-	 * information attached to this branch? if (link instanceof LabelledLink) {
-	 * LabelledLink labelledLink = (LabelledLink) link; if
-	 * (!(labelledLink.getLabel() instanceof BranchData)) { throw new
-	 * RuntimeException("Expected BranchData class: found " +
-	 * labelledLink.getLabel().getClass().getName()); } // Extract the branch
-	 * data BranchData branchData = (BranchData) labelledLink.getLabel(); // If
-	 * the variable is numeric, its intervals must be written if
-	 * (parentVar.getVariableType() == VariableType.NUMERIC) { Element
-	 * intervalElement = new Element( XMLTags.INTERVAL.toString());
-	 * HashSet<BranchInterval> branchIntervals = branchData
-	 * .getBranchIntervals(); if (branchIntervals.size() != 1) { throw new
-	 * RuntimeException( "Multiple intervals not supported yet"); } // TODO:
-	 * union of intervals must cover the whole range of the // numeric variable
-	 * // Export the left and right values of the interval. Closed/Open //
-	 * attribute must be taken into account for (BranchInterval o :
-	 * branchIntervals) { Element leftThresholdElement = new Element(
-	 * XMLTags.THRESHOLD.toString()); leftThresholdElement.setAttribute(
-	 * XMLAttributes.VALUE.toString(), String.valueOf(o.getLeft()));
-	 * leftThresholdElement.setAttribute(XMLAttributes.BELONGS_TO .toString(),
-	 * o.isLeftClosed() ? XMLValues.RIGHT.toString() :
-	 * XMLValues.LEFT.toString());
-	 * intervalElement.addContent(leftThresholdElement); Element
-	 * rightThresholdElement = new Element( XMLTags.THRESHOLD.toString());
-	 * rightThresholdElement.setAttribute( XMLAttributes.VALUE.toString(),
-	 * String.valueOf(o.getRight()));
-	 * rightThresholdElement.setAttribute(XMLAttributes.BELONGS_TO .toString(),
-	 * o.isRightClosed() ? XMLValues.LEFT.toString() :
-	 * XMLValues.RIGHT.toString());
-	 * intervalElement.addContent(rightThresholdElement); } // Append the
-	 * information to the element to be exported
-	 * branchElement.addContent(intervalElement); } else { // TODO: test
-	 * cardinality of variable states and InnerNode HashSet<State> branchStates
-	 * = branchData.getBranchStates(); if
-	 * (FORMAT_VERSION_NUMBER.contentEquals("0.0.1")) { for (State o :
-	 * branchStates) { String varStateName = o.getName();
-	 * branchElement.addContent(new Element(XMLTags.STATE
-	 * .toString()).setAttribute( XMLAttributes.NAME.toString(), varStateName));
-	 * } } else { Element states = new Element(XMLTags.STATES.toString()); for
-	 * (State o : branchStates) { String varStateName = o.getName();
-	 * states.addContent(new Element(XMLTags.STATE.toString())
-	 * .setAttribute(XMLAttributes.NAME.toString(), varStateName)); }
-	 * branchElement.addContent(states); } // Export every state } } else { //
-	 * The branch is not labeled, so states order of the branching // variable
-	 * is used String varStateName = parentVar.getStateName(branchIndex);
-	 * branchElement.addContent(new Element(XMLTags.STATE.toString())
-	 * .setAttribute(XMLAttributes.NAME.toString(), varStateName)); } // If this
-	 * branch leads to a new subtree... if (source.getObject().getClass() ==
-	 * Variable.class) { Variable topVar = (Variable) source.getObject(); //
-	 * Create a new subtree as a TreeADD Potential Element innerPotentialElement
-	 * = new Element( XMLTags.POTENTIAL.toString());
-	 * innerPotentialElement.setAttribute(XMLAttributes.TYPE.toString(),
-	 * PotentialType.TREE_ADD.toString()); // Write the branching variable of
-	 * this subtree Element topVarElement = new
-	 * Element(XMLTags.TOP_VARIABLE.toString());
-	 * topVarElement.setAttribute(XMLAttributes.NAME.toString(),
-	 * topVar.getName()); innerPotentialElement.addContent(topVarElement); //
-	 * Create every defined branch for this node Element branchesElement = new
-	 * Element(XMLTags.BRANCHES.toString()); int newBranchIndex = 0; for (Node
-	 * child : source.getChildren()) { // Recursive writing of the contents of
-	 * the subtree branchesElement.addContent(getBranchElement(source, child,
-	 * mapPotentialRefs, newBranchIndex++)); }
-	 * innerPotentialElement.addContent(branchesElement);
-	 * branchElement.addContent(innerPotentialElement); } else if
-	 * (source.getObject() instanceof Potential) { // Found a leaf of the
-	 * TreeADD structure Potential potential = (Potential) source.getObject();
-	 * PotentialType potentialType = getPotentialType(potential); Element
-	 * potentialElement = new Element(XMLTags.POTENTIAL.toString()); // Is this
-	 * potential already defined? if (mapPotentialRefs.containsKey(potential)) {
-	 * // Use REF tag, to reduce storage space String comment =
-	 * mapPotentialRefs.get(potential);
-	 * potentialElement.setAttribute(XMLAttributes.REF.toString(), comment); }
-	 * else { // Create a new potential
-	 * potentialElement.setAttribute(XMLAttributes.TYPE.toString(),
-	 * potentialType.toString()); if (source.getNumParents() > 1) { // Only
-	 * makes sense to assign a name to those potentials // referenced in more
-	 * than a branch String comment = potential.getComment(); if
-	 * (comment.length() == 0) { // If the potential have no name, a invented
-	 * one is // assigned comment = potential.getClass().getSimpleName() + "@@"
-	 * + String.valueOf(mapPotentialRefs.size()); } // Avoid duplicated names if
-	 * (mapPotentialRefs.containsValue(comment)) { throw new RuntimeException(
-	 * "Duplicated label on different potentials: " + comment); } // Store the
-	 * potential for future reuse mapPotentialRefs.put(potential, comment);
-	 * potentialElement.setAttribute( XMLAttributes.LABEL.toString(), comment);
-	 * } ArrayList<Variable> potentialVariables = potential .getVariables(); if
-	 * (potentialVariables.size() > 0) { Element variablesElement = new Element(
-	 * XMLTags.VARIABLES.toString()); for (Variable variable :
-	 * potentialVariables) { variablesElement.addContent(new Element(
-	 * XMLTags.VARIABLE.toString()).setAttribute( XMLAttributes.NAME.toString(),
-	 * variable.getName())); } // Write var names of the table potential to the
-	 * XML file potentialElement.addContent(variablesElement); } // Check if
-	 * this type of potential is supported if (potential instanceof
-	 * TablePotential) { // Write the table values Element valuesElement = new
-	 * Element( XMLTags.VALUES.toString()) .setText(getString(((TablePotential)
-	 * potential).values)); potentialElement.addContent(valuesElement); // Write
-	 * the uncertain values if (((TablePotential) potential).getUncertainTable()
-	 * != null) { Element uncertainValuesElement =
-	 * getUncertainValuesElement(potential);
-	 * potentialElement.addContent(uncertainValuesElement); } } else { throw new
-	 * RuntimeException(
-	 * "Potential type not supported for inner potentials of a TreeADD: " +
-	 * potential.getClass().getName()); } }
-	 * branchElement.addContent(potentialElement); } else { throw new
-	 * RuntimeException("Unexpected class: found " +
-	 * source.getClass().getName()); } return branchElement; }
-	 */
-	/**
-	 * @author myebra
-	 * 
 	 * @param branch
 	 * @param topVariable
-	 * @return
+	 * @return Element
 	 */
 	protected Element getTreeADDBranch(TreeADDBranch branch, Variable topVariable, ProbNet probNet) {
 		Element branchElement = new Element(XMLTags.BRANCH.toString());
@@ -1347,8 +1199,6 @@ public class PGMXWriter implements ProbNetWriter {
 	}
 
 	/**
-	 * Writes MulticriteriaOptions in the PGMX
-	 * 
 	 * @param probNet
 	 * @param inferenceOptionsElement
 	 */
@@ -1368,8 +1218,6 @@ public class PGMXWriter implements ProbNetWriter {
 	}
 
 	/**
-	 * Writes UnicriterionOptions in the PGMX
-	 * 
 	 * @param probNet
 	 * @param multicriteriaOptions
 	 */
@@ -1401,9 +1249,7 @@ public class PGMXWriter implements ProbNetWriter {
 	}
 
 	/**
-	 * Writes Cost-Effectivenes Options of the Multricriteria Analysys in the
-	 * PGMX
-	 * 
+	 * Writes Cost-Effectivenes Options of the Multricriteria Analysys
 	 * @param probNet
 	 * @param multicriteriaOptions
 	 */
@@ -1438,7 +1284,6 @@ public class PGMXWriter implements ProbNetWriter {
 
 	/**
 	 * Writes Temporal Options in the PGMX
-	 * 
 	 * @param probNet
 	 * @param inferenceOptionsElement
 	 */
@@ -1466,7 +1311,11 @@ public class PGMXWriter implements ProbNetWriter {
 		inferenceOptionsElement.addContent(temporalOptions);
 	}
 
-	protected String getString(double[] table) {
+    /**
+     * @param table array of double
+     * @return String
+     */
+	protected String getValuesInAString(double[] table) {
 		StringBuffer stringBuffer = new StringBuffer();
 		for (double value : table) {
 			stringBuffer.append(String.valueOf(value) + " ");
@@ -1476,8 +1325,7 @@ public class PGMXWriter implements ProbNetWriter {
 
 	/**
 	 * @param probNet
-	 *            . <code>ProbNet</code>
-	 * @return <code>String</code>
+	 * @return String
 	 */
 	protected String getXMLNetworkType(ProbNet probNet) {
 		NetworkTypeManager networkTypeManager = new NetworkTypeManager();
