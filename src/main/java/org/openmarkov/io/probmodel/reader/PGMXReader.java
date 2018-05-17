@@ -79,13 +79,12 @@ import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
 
 /**
+ * Properties object was deprecated for basic additionalProperties. ProbNet initialization was fixed.
+ * Method to get network comments was added
  * @author manuel
- * @author mpalacios Properties object was deprecated for basic additionalProperties. ProbNet initialization was fixed.
- *         Method to get network comments was added.
+ * @author mpalacios
  */
-public class PGMXReader
-    implements ProbNetReader
-{
+public class PGMXReader implements ProbNetReader {
 
     // Methods
     @Override
@@ -210,9 +209,7 @@ public class PGMXReader
         getAgents( xMLProbNet, probNet );
         getTemporaUnit( xMLProbNet, probNet );
         getAdditionalProperties( xMLProbNet, probNet );
-        // OOPN start
         getOOPN( netName, xMLProbNet, probNet, classes );
-        // OOPN end
     }
 
     protected void getTemporaUnit( Element xMLProbNet, ProbNet probNet )

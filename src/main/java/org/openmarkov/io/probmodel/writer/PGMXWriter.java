@@ -42,9 +42,8 @@ import java.util.HashSet;
 import java.util.List;
 
 /**
- * @author mkpalacio
  * @author marias
- * @version 1.0
+ * @version 0.2
  */
 public class PGMXWriter implements ProbNetWriter {
 
@@ -159,9 +158,7 @@ public class PGMXWriter implements ProbNetWriter {
 
 	/**
 	 * @param probNet
-	 *            . <code>ProbNet</code>
 	 * @param root
-	 *            . <code>Element</code>
 	 */
 	protected void writePolicies(ProbNet probNet, Element root) {
 		Element policiesElement = new Element(XMLTags.POLICIES.toString());
@@ -762,16 +759,25 @@ public class PGMXWriter implements ProbNetWriter {
 					&& (potential.getPotentialRole() != PotentialRole.POLICY)) {
 				Element potentialElement = new Element(XMLTags.POTENTIAL.toString());
 				getPotential(probNet, potential, potentialElement);
-				PotentialRole potentialRole = potential.getPotentialRole();
-				String oldPotentialRoleString = potentialRole.toString();
-				if (potentialRole.equals(PotentialRole.UNSPECIFIED) || potentialRole.equals("")) {
-					oldPotentialRoleString = "utility";
-				}
-				potentialElement.setAttribute(XMLAttributes.ROLE.toString(), oldPotentialRoleString);
+				setPotentialRole(potentialElement, potential); // PGMX 0.2 difference with the next version: potential role is written in the potential.
 				potentialsElement.addContent(potentialElement);
 			}
 		}
 		probNetElement.addContent(potentialsElement);
+	}
+
+	/**
+	 * Writes potential role in PGMX description.
+	 * @param potentialElement
+	 * @param potential
+	 */
+	protected void setPotentialRole(Element potentialElement, Potential potential) {
+		PotentialRole potentialRole = potential.getPotentialRole();
+		String oldPotentialRoleString = potentialRole.toString();
+		if (potentialRole.equals(PotentialRole.UNSPECIFIED) || potentialRole.equals("")) {
+			oldPotentialRoleString = "utility";
+		}
+		potentialElement.setAttribute(XMLAttributes.ROLE.toString(), oldPotentialRoleString);
 	}
 
 	/**
@@ -783,9 +789,9 @@ public class PGMXWriter implements ProbNetWriter {
 		// TODO - Change in new version. compatibility with this version of pgmx  format
 		if (potential instanceof ExactDistrPotential) {
 			ExactDistrPotential exactDistrPotential = (ExactDistrPotential) potential;
+			potential = exactDistrPotential.getTablePotential();
 			Variable utilityVariable = exactDistrPotential.getChildVariable(); // it could be null in Branches potentials
 			getUtilityElement(potentialElement, utilityVariable);
-			potential = exactDistrPotential.getTablePotential();
 
 		} else if (potential instanceof SumPotential || potential instanceof ProductPotential) {
 			if (!potential.getPotentialRole().equals(PotentialRole.CONDITIONAL_PROBABILITY)) {
@@ -799,12 +805,7 @@ public class PGMXWriter implements ProbNetWriter {
 		potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
 
 		// TODO add function attribute
-		// add comment child
-		if (potential.getComment() != null && !potential.getComment().isEmpty()) {
-			Element commentElement = new Element(XMLTags.COMMENT.toString());
-			CDATA cdata = new CDATA(potential.getComment());
-			potentialElement.addContent(commentElement.setContent(cdata));
-		}
+		getPotentialComment(potential, potentialElement);
 
 		// TODO add aditionalProperties child
         getPotentialVariables(potential, potentialElement, probNet);
@@ -813,26 +814,38 @@ public class PGMXWriter implements ProbNetWriter {
 		} else if (potential instanceof TreeADDPotential) {
 		    getTreeAddPotential((TreeADDPotential)potential, potentialElement, probNet);
 		} else if (potential instanceof ICIPotential) {
-		    getICIPotential((ICIPotential)potential, potentialElement);
-		} else if (potential instanceof WeibullHazardPotential) {
-		    getWeibullHazardPotential((WeibullHazardPotential) potential, potentialElement);
-        } else if (potential instanceof FunctionPotential) {
-            potentialElement.addContent(getFunctionElement(((FunctionPotential) potential).getFunction()));
-		} else if (potential instanceof ExponentialHazardPotential) {
-			ExponentialHazardPotential exponentialHazardPotential = (ExponentialHazardPotential) potential;
-			getLogHazardPotential(potentialElement, exponentialHazardPotential);
-			getGLMPotential(potentialElement, exponentialHazardPotential);
-		} else if (potential instanceof LinearCombinationPotential || potential instanceof ExponentialPotential) {
-			getGLMPotential(potentialElement, (GLMPotential)potential);
+			getICIPotential((ICIPotential) potential, potentialElement);
+		} else if (potential instanceof FunctionPotential) {
+			potentialElement.addContent(getFunctionElement(((FunctionPotential) potential).getFunction()));
+		} else if (potential instanceof GLMPotential) { // Another type of GLMPotential, distinct from FunctionPotential
+			if (potential instanceof WeibullHazardPotential) {
+				if (potential instanceof ExponentialHazardPotential) {
+					getLogHazardPotential(potentialElement, (ExponentialHazardPotential) potential);
+				} else {
+					getWeibullHazardPotential((WeibullHazardPotential) potential, potentialElement);
+				}
+			}
+			getGLMPotential(potentialElement, (GLMPotential) potential);
 		} else if (potential instanceof DeltaPotential) {
 		    getDeltaPotential(potentialElement, potential);
-		}
-		else if (potential instanceof BinomialPotential) {
+		} else if (potential instanceof BinomialPotential) {
 		    getBinomialPotential(potentialElement, potential);
 		}
 	}
 
-    /**
+	/**
+	 * @param potential
+	 * @param potentialElement
+	 */
+	protected void getPotentialComment(Potential potential, Element potentialElement) {
+		if (potential.getComment() != null && !potential.getComment().isEmpty()) {
+			Element commentElement = new Element(XMLTags.COMMENT.toString());
+			CDATA cdata = new CDATA(potential.getComment());
+			potentialElement.addContent(commentElement.setContent(cdata));
+		}
+	}
+
+	/**
      * Add the variables to the potentialElement and, whether it exists, the utility variable
      * @param potential
      * @param potentialElement
@@ -957,11 +970,9 @@ public class PGMXWriter implements ProbNetWriter {
             logElement.addContent("" + weibullPotential.isLog());
             potentialElement.addContent(logElement);
         }
-        getGLMPotential(potentialElement, weibullPotential);
     }
 
     /**
-     *
      * @param potentialElement
      * @param exponentialHazardPotential
      */
