@@ -577,8 +577,7 @@ public class PGMXReader implements ProbNetReader {
         }
     }
 
-    protected boolean parseXMLElement( Element xMLRoot, XMLTags additionalConstraints )
-    {
+    protected boolean parseXMLElement( Element xMLRoot, XMLTags additionalConstraints ) {
         return false;
     }
 
@@ -1524,54 +1523,75 @@ public class PGMXReader implements ProbNetReader {
      * @throws PGMXParserException
      */
     protected UniformPotential getUniformPotential( Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
-                                                    List<Variable> variables )
-    {
+                                                    List<Variable> variables ) {
         return new UniformPotential( variables, xmlRole );
     }
 
+    /**
+     * @param xmlPotential
+     * @param probNet
+     * @param xmlRole
+     * @param variables
+     * @return
+     */
     protected ProductPotential getProductPotential( Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
-                                                    List<Variable> variables )
-    {
+                                                    List<Variable> variables ) {
         return new ProductPotential( variables, xmlRole );
     }
 
+    /**
+     * @param xmlPotential
+     * @param probNet
+     * @param xmlRole
+     * @param variables
+     * @return
+     */
     protected TablePotential getTablePotential( Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
-                                                List<Variable> variables )
-    {
-        // get table
+                                                List<Variable> variables ) {
         Element xmlRootTable = getXMLRootTable( xmlPotential );
         double[] table = parseDoubles( xmlRootTable.getTextNormalize() );
         TablePotential tablePotential = new TablePotential( variables, xmlRole, table );
+
         Element xmlRootUncertainValues = xmlPotential.getChild( XMLTags.UNCERTAIN_VALUES.toString() );
-        if ( xmlRootUncertainValues != null )
-        {
+        if ( xmlRootUncertainValues != null ) {
             tablePotential.setUncertainValues( getUncertainValues( xmlRootUncertainValues ) );
         }
         return tablePotential;
     }
 
+    /**
+     * @param xmlPotential
+     * @param probNet
+     * @param xmlRole
+     * @param variables
+     * @return
+     */
     protected ExactDistrPotential getExactDistrPotential( Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
-                                                          List<Variable> variables )
-    {
-        // get table
+                                                          List<Variable> variables ) {
         Element xmlRootTable = getXMLRootTable( xmlPotential );
         double[] table = parseDoubles( xmlRootTable.getTextNormalize() );
         ExactDistrPotential exactDistrPotential = new ExactDistrPotential( variables, xmlRole, table );
+
         Element xmlRootUncertainValues = xmlPotential.getChild( XMLTags.UNCERTAIN_VALUES.toString() );
-        if ( xmlRootUncertainValues != null )
-        {
+        if ( xmlRootUncertainValues != null ) {
             exactDistrPotential.setUncertainValues( getUncertainValues( xmlRootUncertainValues ) );
         }
         return exactDistrPotential;
     }
 
-    protected Element getXMLRootTable( Element xmlPotential )
-    {
+    /**
+     * @param xmlPotential
+     * @return
+     */
+    protected Element getXMLRootTable( Element xmlPotential ) {
         return xmlPotential.getChild( XMLTags.VALUES.toString() );
     }
 
-    protected UncertainValue[] getUncertainValues( Element xmlRootUncertainTable )
-    {
+    /**
+     * @param xmlRootUncertainTable
+     * @return
+     */
+    protected UncertainValue[] getUncertainValues( Element xmlRootUncertainTable ) {
         int valuesSize;
         List<Element> values;
         values = xmlRootUncertainTable.getChildren();
@@ -1585,21 +1605,21 @@ public class PGMXReader implements ProbNetReader {
         return uncertainTable;
     }
 
-    protected UncertainValue getUncertainValue( Element xmlUncertainValue )
-    {
+    /**
+     * @param xmlUncertainValue
+     * @return
+     */
+    protected UncertainValue getUncertainValue( Element xmlUncertainValue ) {
         UncertainValue auxUncertainValue = null;
         String functionName = xmlUncertainValue.getAttributeValue( XMLAttributes.DISTRIBUTION.toString() );
-        if ( functionName != null )
-        {
+        if ( functionName != null ) {
             String name = getElementName( xmlUncertainValue );
             String[] arguments = xmlUncertainValue.getTextNormalize().split( " " );
             double[] parameters = new double[arguments.length];
-            for ( int i = 0; i < parameters.length; ++i )
-            {
+            for ( int i = 0; i < parameters.length; ++i ) {
                 parameters[i] = Double.parseDouble( arguments[i] );
             }
-            ProbDensFunction function =
-                ProbDensFunctionManager.getUniqueInstance().newInstance( functionName, parameters );
+            ProbDensFunction function = ProbDensFunctionManager.getUniqueInstance().newInstance(functionName, parameters);
             auxUncertainValue = new UncertainValue( function, name );
         }
         return auxUncertainValue;
@@ -1612,22 +1632,22 @@ public class PGMXReader implements ProbNetReader {
      * @throws PGMXParserException
      */
     protected Potential getPotential( Element xmlPotential, ProbNet probNet )
-        throws PGMXParserException
-    {
+        throws PGMXParserException {
         PotentialRole xmlRole = getPotentialRole( xmlPotential );
         return getPotential( xmlPotential, probNet, xmlRole );
     }
 
-    protected PotentialRole getPotentialRole( Element xmlPotential )
-    {
+    /**
+     * @param xmlPotential
+     * @return
+     */
+    protected PotentialRole getPotentialRole( Element xmlPotential ) {
         String xmlPotentialRole = xmlPotential.getAttributeValue( XMLAttributes.ROLE.toString() );
         PotentialRole xmlRole;
-        if ( xmlPotentialRole.equalsIgnoreCase( "utility" ) )
-        {
+        if ( xmlPotentialRole.equalsIgnoreCase( "utility" ) ) {
             xmlRole = PotentialRole.UNSPECIFIED;
         }
-        else
-        {
+        else {
             xmlRole = PotentialRole.getEnumMember( xmlPotentialRole );
         }
         return xmlRole;
@@ -1640,187 +1660,100 @@ public class PGMXReader implements ProbNetReader {
      * @throws PGMXParserException
      */
     protected Potential getPotential( Element xmlPotential, ProbNet probNet, PotentialRole xmlRole )
-        throws PGMXParserException
-    {
+            throws PGMXParserException {
         Potential potential = null;
         // get type and role of potential
         String sXmlPotentialType = getStringXMLPotentialType( xmlPotential );
         List<Variable> variables = getReferencedVariables( xmlPotential, probNet );
-        //CMI
         Element xmlUtilityVariable = xmlPotential.getChild( XMLTags.UTILITY_VARIABLE.toString() );
         boolean utilityVariableElement=false;
-        if ( xmlUtilityVariable != null )
-        {
+        if ( xmlUtilityVariable != null ) {
             Variable utilityVariable = getVariable( xmlUtilityVariable, probNet );
             variables.add( 0, utilityVariable  );
             utilityVariableElement=true;
         }
-        //CMF
-        if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( UniformPotential.class ) ) )
-        {
+        if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( UniformPotential.class ) ) ) {
             potential = getUniformPotential( xmlPotential, probNet, xmlRole, variables );
         }
-        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( TablePotential.class ) ) )
-        {
+        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( TablePotential.class ) ) ) {
             // Compatibility with old utility variable use
-            //CMI
-//            if ( xmlUtilityVariable != null )
-//            {
-//                Variable utilityVariable = getVariable( xmlUtilityVariable, probNet );
-//                List<Variable> allVariables = new ArrayList<>();
-//                allVariables.add( utilityVariable );
-//                allVariables.addAll( variables );
-//                potential = getExactDistrPotential( xmlPotential, probNet, xmlRole, allVariables );
-//            }
-            if (utilityVariableElement){
+            if (utilityVariableElement) {
                 potential = getExactDistrPotential( xmlPotential, probNet, xmlRole, variables );
             }
-            //CMF
-                
-            else
-            {
+            else {
                 potential = getTablePotential( xmlPotential, probNet, xmlRole, variables );
             }
         }
-        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( TreeADDPotential.class ) ) )
-        {
-            
-            
-            //CMI
-            // Compatibility with old utility variable use
-//            Element xmlUtilityVariable = xmlPotential.getChild( XMLTags.UTILITY_VARIABLE.toString() );
-//            if ( xmlUtilityVariable != null )
-//            {
-//                Variable utilityVariable = getVariable( xmlUtilityVariable, probNet );
-//                List<Variable> allVariables = new ArrayList<>();
-//                allVariables.add( utilityVariable );
-//                allVariables.addAll( variables );
-//                potential = getTreeADDPotential( xmlPotential, probNet, xmlRole, allVariables );
-//            }
-//            else
-//            {
-//                potential = getTreeADDPotential( xmlPotential, probNet, xmlRole, variables );
-//            }
+        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( TreeADDPotential.class ) ) ) {
             potential = getTreeADDPotential( xmlPotential, probNet, xmlRole, variables );
-            //CMF
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( CycleLengthShift.class ) ) )
         {
             potential = getCycleLengthShiftPotential( xmlPotential, probNet, xmlRole, variables );
         }
-        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( SameAsPrevious.class ) ) )
-        {
+        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( SameAsPrevious.class ) ) ) {
             potential = getSameAsPrevious( xmlPotential, probNet, xmlRole, variables );
         }
-        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( SumPotential.class ) ) )
-        {
-            //CMI
-//            Element xmlUtilityVariable = xmlPotential.getChild( XMLTags.UTILITY_VARIABLE.toString() );
-//            if ( xmlUtilityVariable != null )
-//            {
-//                Variable utilityVariable = getVariable( xmlUtilityVariable, probNet );
-//                List<Variable> allVariables = new ArrayList<>();
-//                allVariables.add( utilityVariable );
-//                allVariables.addAll( variables );
-//                xmlRole = PotentialRole.UNSPECIFIED;
-//                potential = getSumPotential( xmlPotential, probNet, xmlRole, allVariables );
-//            }
-            if (utilityVariableElement){
+        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( SumPotential.class ) ) ) {
+            if (utilityVariableElement) {
                 xmlRole = PotentialRole.UNSPECIFIED;
                 potential = getSumPotential( xmlPotential, probNet, xmlRole, variables );
             }
-            //CMF
-            else
-            {
+            else {
                 xmlRole = PotentialRole.CONDITIONAL_PROBABILITY;
                 potential = getSumPotential( xmlPotential, probNet, xmlRole, variables );
             }
         }
-        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( ProductPotential.class ) ) )
-        {
-            //CMI
-//            Element xmlUtilityVariable = xmlPotential.getChild( XMLTags.UTILITY_VARIABLE.toString() );
-//            if ( xmlUtilityVariable != null )
-//            {
-//                Variable utilityVariable = getVariable( xmlUtilityVariable, probNet );
-//                List<Variable> allVariables = new ArrayList<>();
-//                allVariables.add( utilityVariable );
-//                allVariables.addAll( variables );
-//                xmlRole = PotentialRole.UNSPECIFIED;
-//                potential = getProductPotential( xmlPotential, probNet, xmlRole, allVariables );
-//            }
-            if (utilityVariableElement){
+        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( ProductPotential.class ) ) ) {
+            if (utilityVariableElement) {
                 xmlRole = PotentialRole.UNSPECIFIED;
                 potential = getProductPotential( xmlPotential, probNet, xmlRole, variables );                
             }
-            //CMF
-            else
-            {
+            else {
                 xmlRole = PotentialRole.CONDITIONAL_PROBABILITY;
                 potential = getProductPotential( xmlPotential, probNet, xmlRole, variables );
             }
         }
-        else if ( sXmlPotentialType.equals( "ICIModel" ) )
-        {
+        else if ( sXmlPotentialType.equals( "ICIModel" ) ) {
             potential = getICIPotential( xmlPotential, probNet, xmlRole, variables );
         }
-        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( WeibullHazardPotential.class ) ) )
-        {
+        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( WeibullHazardPotential.class ) ) ) {
             potential = getWeibullPotential( xmlPotential, probNet, xmlRole, variables );
         }
-        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( ExponentialHazardPotential.class ) ) )
-        {
+        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( ExponentialHazardPotential.class ) ) ) {
             potential = getExponentialHazardPotential( xmlPotential, probNet, xmlRole, variables );
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( LinearCombinationPotential.class ) )
-            || PotentialManager.getAlternativeNames( LinearCombinationPotential.class ).contains( sXmlPotentialType ) )
-        {
+            || PotentialManager.getAlternativeNames( LinearCombinationPotential.class ).contains( sXmlPotentialType ) ) {
             potential = getLinearRegressionPotential( xmlPotential, probNet, xmlRole, variables );
-            // CMI
         }
-        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( FunctionPotential.class ) ) )
-        {
+        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( FunctionPotential.class ) ) ) {
             potential = getFunctionPotential( xmlPotential, probNet, xmlRole, variables );
-            // CMF
         }
-        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( DeltaPotential.class ) ) )
-        {
+        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( DeltaPotential.class ) ) ) {
             potential = getDeltaPotential( xmlPotential, probNet, xmlRole, variables );
         }
-        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( ExponentialPotential.class ) ) )
-        {
+        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( ExponentialPotential.class ) ) ) {
             potential = getExponentialPotential( xmlPotential, probNet, xmlRole, variables );
         }
-        // else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(ConditionalGaussianPotential.class))) {
-        // potential = getConditionalGaussianPotential(xmlPotential, probNet, xmlRole, variables);
-        // }else if (sXmlPotentialType.equals(PotentialManager.getPotentialName(DiscretizedCauchyPotential.class))) {
-        // potential = getDiscretizedCauchyPotential(xmlPotential, probNet, xmlRole, variables);
-        // }
-        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( BinomialPotential.class ) ) )
-        {
+        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( BinomialPotential.class ) ) ) {
             potential = getBinomialPotential( xmlPotential, probNet, xmlRole, variables );
         }
-        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( ExactDistrPotential.class ) ) )
-        {
+        else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( ExactDistrPotential.class ) ) ) {
             potential = getExactDistrPotential( xmlPotential, probNet, xmlRole, variables );
-        }
-        else
-        {
+        } else {
             throw new PGMXParserException( "Potential type " + sXmlPotentialType + " not supported", xmlPotential );
         }
 
         Element xmlComment = xmlPotential.getChild( XMLTags.COMMENT.toString() );
-        if ( xmlComment != null )
-        {
+        if ( xmlComment != null ) {
             potential.setComment( xmlComment.getText() );
         }
         return potential;
     }
 
-    protected String getStringXMLPotentialType( Element xmlPotential )
-    {
-        String sXmlPotentialType = xmlPotential.getAttributeValue( XMLAttributes.TYPE.toString() );
-        return sXmlPotentialType;
+    protected String getStringXMLPotentialType( Element xmlPotential ) {
+        return xmlPotential.getAttributeValue( XMLAttributes.TYPE.toString() );
     }
 
     /**

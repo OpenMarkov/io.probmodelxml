@@ -54,22 +54,24 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
         List<Variable> variables = getReferencedVariables(eXMLPotential, probNet);
         if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(UniformPotential.class))) {
             potential = getUniformPotential(eXMLPotential, probNet, xmlRole, variables);
-        } else 
-            if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TablePotential.class))) {
-                try {
-                   List<Element> uncertainParametersList = eXMLPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString()).
-                           getChildren(XMLTags.UNCERT_PARAM.toString());
-                   for (Element uncertainParameter : uncertainParametersList) {
-                       if ((uncertainParameter.getAttributeValue( XMLAttributes.TYPE.toString())).equals("Function")){
-                           potential = getAugmentedTablePotential(eXMLPotential, xmlRole, variables);
-                           break;
-                       }
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TablePotential.class))) {
+            try {
+                Element child = eXMLPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString());
+                if (child != null) {
+                List<Element> uncertainParametersList = eXMLPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString()).
+                       getChildren(XMLTags.UNCERT_PARAM.toString());
+                if (uncertainParametersList != null) {
+                    for (Element uncertainParameter : uncertainParametersList) {
+                        if ((uncertainParameter.getAttributeValue(XMLAttributes.TYPE.toString())).equals("Function")) {
+                            potential = getAugmentedTablePotential(eXMLPotential, xmlRole, variables);
+                            break;
+                        }
+                    }
                 }
-               
+                }
             } catch(Exception e) {
                 throw new PGMXParserException("Exception en getPotential", eXMLPotential);
-            }
-            finally{
+            } finally {
                 if (potential == null) {
                     potential = getTablePotential(eXMLPotential, probNet, xmlRole, variables);
                 }
