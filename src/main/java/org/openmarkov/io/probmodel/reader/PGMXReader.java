@@ -88,12 +88,9 @@ public class PGMXReader implements ProbNetReader {
 
     // Methods
     @Override
-    public ProbNet loadProbNet( String netName, InputStream... inputStream )
-        throws ParserException
-    {
+    public ProbNet loadProbNet( String netName, InputStream... inputStream ) throws ParserException {
         ProbNetInfo probNetInfo = loadProbNetInfo( netName, inputStream );
-        if ( probNetInfo == null )
-        {
+        if ( probNetInfo == null ) {
             throw new ParserException( "No ProbNet in ProbNetInfo." );
         }
         return probNetInfo.getProbNet();
@@ -103,27 +100,20 @@ public class PGMXReader implements ProbNetReader {
      * @param netName = path + network name + extension. <code>String</code>
      * @return The <code>ProbNet</code> readed or <code>null</code>
      */
-    public ProbNetInfo loadProbNetInfo( String netName, InputStream... inputStream )
-        throws ParserException
-    {
+    public ProbNetInfo loadProbNetInfo( String netName, InputStream... inputStream ) throws ParserException {
 
         // Get file if not included.
         InputStream stream = null;
-        if ( inputStream.length == 0 )
-        {
-            try
-            {
+        if ( inputStream.length == 0 ) {
+            try {
                 stream = new FileInputStream( netName );
             }
-            catch ( FileNotFoundException e )
-            {
+            catch ( FileNotFoundException e ) {
                 throw new ParserException( "File " + netName + " not found." );
             }
         }
-        else
-        {
-            if ( inputStream.length > 1 )
-            {
+        else {
+            if ( inputStream.length > 1 ) {
                 throw new ParserException( "Only is allowed to open ONE InputStream, not " + inputStream.length + "." );
             }
             stream = inputStream[0];
@@ -133,16 +123,13 @@ public class PGMXReader implements ProbNetReader {
         SAXBuilder builder = new SAXBuilder();
         builder.setJDOMFactory( new LocatedJDOMFactory() );
         Document document = null;
-        try
-        {
+        try {
             document = builder.build( stream );
         }
-        catch ( JDOMException e )
-        {
+        catch ( JDOMException e ) {
             throw new ParserException( "Can not parse XML document " + netName + ":" + e.getMessage() );
         }
-        catch ( IOException e )
-        {
+        catch ( IOException e ) {
             throw new ParserException( "Error trying to open " + netName + ".\n" + e.getMessage() );
         }
         Element root = document.getRootElement();
@@ -157,8 +144,7 @@ public class PGMXReader implements ProbNetReader {
      * @throws PGMXParserException
      */
     public ProbNetInfo loadProbNetInfo( Element root, String netName )
-        throws ParserException
-    {
+            throws ParserException {
         String strVersion = root.getAttributeValue( XMLAttributes.FORMAT_VERSION.toString() );
         PGMXReader reader = ReaderFactory.getReader( strVersion );
         ProbNet probNet = reader.getProbNet( root, netName );
@@ -174,9 +160,7 @@ public class PGMXReader implements ProbNetReader {
      * @return ProbNet
      * @throws PGMXParserException
      */
-    protected ProbNet getProbNet( Element root, String netName )
-        throws PGMXParserException
-    {
+    protected ProbNet getProbNet( Element root, String netName ) throws PGMXParserException {
         return getProbNet( root, netName, new HashMap<String, ProbNet>() );
     }
 
@@ -187,14 +171,10 @@ public class PGMXReader implements ProbNetReader {
      * @return ProbNet
      * @throws PGMXParserException
      */
-    protected ProbNet getProbNet( Element root, String netName, Map<String, ProbNet> classes )
-        throws PGMXParserException
-    {
+    protected ProbNet getProbNet( Element root, String netName, Map<String, ProbNet> classes ) throws PGMXParserException {
         ProbNet probNet = null;
         Element xMLProbNet = root.getChild( getStringTagNetwork() );
-        if ( xMLProbNet != null )
-        {// Read prob net
-
+        if ( xMLProbNet != null ) { // Read prob net if the xml file exists
             probNet = initializeProbNet( xMLProbNet, netName );
             getVariablesLinksAndPotentials( xMLProbNet, probNet );
             getNetworkAdvancedInformation( xMLProbNet, probNet, netName, classes );
@@ -202,10 +182,16 @@ public class PGMXReader implements ProbNetReader {
         return probNet;
     }
 
+    /**
+     * Reads agents, temporal unit, additional properties and OOPN
+     * @param xMLProbNet
+     * @param probNet
+     * @param netName
+     * @param classes
+     * @throws PGMXParserException
+     */
     protected void getNetworkAdvancedInformation( Element xMLProbNet, ProbNet probNet, String netName,
-                                                  Map<String, ProbNet> classes )
-                                                      throws PGMXParserException
-    {
+            Map<String, ProbNet> classes ) throws PGMXParserException {
         getAgents( xMLProbNet, probNet );
         getTemporaUnit( xMLProbNet, probNet );
         getAdditionalProperties( xMLProbNet, probNet );

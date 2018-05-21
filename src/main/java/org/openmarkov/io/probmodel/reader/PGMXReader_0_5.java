@@ -28,26 +28,9 @@ import org.openmarkov.io.probmodel.strings.XMLTags;
 @FormatType(name = "PGMXReader", version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Reader")
 public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
 
-	@Override
-    protected ExactDistrPotential getExactDistrPotential(Element xmlPotential,
-            ProbNet probNet,
-            PotentialRole xmlRole,
-            List<Variable> variables){
-    	Element xmlRootTable = getXMLRootTable(xmlPotential);
-        double[] table = parseDoubles(xmlRootTable.getTextNormalize());
-        ExactDistrPotential exactDistrPotential = new ExactDistrPotential(variables, xmlRole, table);
-        Element xmlRootUncertainValues = xmlPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString());
-        if (xmlRootUncertainValues != null) {
-            exactDistrPotential.setUncertainValues(getUncertainValues(xmlRootUncertainValues));
-        }
-        return exactDistrPotential;
-    }
-	
     /**
      * @param probNet
-     *            . <code>ProbNet</code>
      * @param xmlPotential
-     *            . <code>Element</code>
      * @return <code>Potential</code>
      * @throws PGMXParserException
      */
@@ -59,9 +42,7 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
     
     /**
      * @param probNet
-     *            . <code>ProbNet</code>
      * @param eXMLPotential
-     *            . <code>Element</code>
      * @return <code>Potential</code>
      * @throws PGMXParserException
      */
@@ -75,23 +56,23 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
             potential = getUniformPotential(eXMLPotential, probNet, xmlRole, variables);
         } else 
             if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TablePotential.class))) {
-            //CMI Checking if there is an AugmentedTable
-            try{
-              List<Element> uncertainParametersList = eXMLPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString()).getChildren(XMLTags.UNCERT_PARAM.toString());
-               for (Element uncertainParameter:uncertainParametersList){
-                   if ((uncertainParameter.getAttributeValue( XMLAttributes.TYPE.toString())).equals("Function")){
-                       potential = getAugmentedTablePotential(eXMLPotential, xmlRole, variables);
-                       break;
-                   }
-               }
+                try {
+                   List<Element> uncertainParametersList = eXMLPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString()).
+                           getChildren(XMLTags.UNCERT_PARAM.toString());
+                   for (Element uncertainParameter : uncertainParametersList) {
+                       if ((uncertainParameter.getAttributeValue( XMLAttributes.TYPE.toString())).equals("Function")){
+                           potential = getAugmentedTablePotential(eXMLPotential, xmlRole, variables);
+                           break;
+                       }
+                }
                
-            } catch(Exception e){ }  
+            } catch(Exception e) {
+                throw new PGMXParserException("Exception en getPotential", eXMLPotential);
+            }
             finally{
-                if (potential==null){
-            //CMF
+                if (potential == null) {
                     potential = getTablePotential(eXMLPotential, probNet, xmlRole, variables);
-            //CMI
-                }    
+                }
             }
             //CMF
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TreeADDPotential.class))) {
@@ -115,12 +96,8 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
             potential = getLinearRegressionPotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(FunctionPotential.class))) {
             potential = getFunctionPotential(eXMLPotential, probNet, xmlRole, variables);
-//CMI
-//For Univariate
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(UnivariateDistrPotential.class))) {
             potential = getUnivariateDistrPotential(eXMLPotential, xmlRole, variables);
-
-//CMF            
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(DeltaPotential.class))) {
             potential = getDeltaPotential(eXMLPotential, probNet, xmlRole, variables); 
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(ExponentialPotential.class))) {
@@ -134,14 +111,17 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
         }
 
         Element xmlComment = eXMLPotential.getChild(XMLTags.COMMENT.toString());
-        if(xmlComment != null)
-        {
+        if(xmlComment != null) {
             potential.setComment(xmlComment.getText());
         }
         return potential;
     }
 
-	protected PotentialRole getPotentialRole(Element xmlPotential) {
+    /**
+     * @param xmlPotential
+     * @return PotentialRole
+     */
+    protected PotentialRole getPotentialRole(Element xmlPotential) {
 		String xmlPotentialRole = xmlPotential.getAttributeValue(XMLAttributes.ROLE.toString());
         PotentialRole xmlRole;
         if (xmlPotentialRole.equalsIgnoreCase("utility")) {
@@ -152,27 +132,22 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
 		return xmlRole;
 	}
     
-	
-	
-	//CMI
-    //For Univariate
 	/**
 	 * Reads an UnivariateDistrPotential from the Element xmlPotential
 	 * @param xmlPotential
 	 * @param xmlRole
 	 * @param variables
 	 * @return the UnivariateDistrPotential read
+     * @throws PGMXParserException
 	 */
-    protected Potential getUnivariateDistrPotential(Element xmlPotential, PotentialRole xmlRole, List<Variable> variables){
-    	
+    protected Potential getUnivariateDistrPotential(Element xmlPotential, PotentialRole xmlRole, List<Variable> variables) throws PGMXParserException {
     	String univariateName= xmlPotential.getAttributeValue(XMLAttributes.DISTRIBUTION.toString());
     	String parametrization =xmlPotential.getAttributeValue(XMLAttributes.PARAMETRIZATION.toString());
         Element xmlRootTable = xmlPotential.getChild(XMLTags.PARAMETERS.toString());
         double[] table = parseDoubles(xmlRootTable.getTextNormalize());     
-        
-        
+
         UnivariateDistrPotential potential; 
-        try{
+        try {
         	potential = new UnivariateDistrPotential(variables,univariateName,parametrization,xmlRole);
         	List<Variable> parameterVariables = potential.getParameterVariables();
              
@@ -180,37 +155,47 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
             vDistributionTable.add(0,potential.getPseudoVariableDistribution());
             potential.getAugmentedTable().setValues(table);
         	potential.setDistributionTable(getAugmentedTable(xmlPotential, xmlRole,vDistributionTable, parameterVariables));
-        }catch(Exception e){
-        	e.printStackTrace();
-        	return null;
+        } catch(Exception e) {
+            throw new PGMXParserException("Exception in getUnivariateDistrPotential.", xmlPotential);
         }
     	return potential;
     	
     }
-    
-    
-    
-    
-    protected Potential getAugmentedTablePotential(Element xmlPotential, PotentialRole xmlRole, List<Variable> variables){
-        AugmentedTablePotential potential;
-  
+
+    /**
+     * @param xmlPotential
+     * @param xmlRole
+     * @param variables
+     * @return Potential
+     * @throws PGMXParserException
+     */
+    protected Potential getAugmentedTablePotential(Element xmlPotential, PotentialRole xmlRole, List<Variable> variables) throws PGMXParserException {
         List<Variable>  finiteStatesVariables;
         List<Variable>  parameterVariables;
-        
+        AugmentedTablePotential potential;
+
         try{
             potential = new AugmentedTablePotential(variables,xmlRole);
             parameterVariables = potential.getParameterVariables();
             finiteStatesVariables = potential.getFiniteStatesVariables();
-        }catch(Exception e){
-            e.printStackTrace();
-            return null;
+        } catch(Exception e) {
+            throw new PGMXParserException("Exception in getAugmentedTablePotential", xmlPotential);
         }
         potential.setAugmentedTable( getAugmentedTable(xmlPotential, xmlRole, finiteStatesVariables, parameterVariables));
         return potential;
     }
-    
-    protected AugmentedTable getAugmentedTable(Element xmlPotential, PotentialRole xmlRole, List<Variable> finiteStatesVariables, List<Variable> parameterVariables){
-        List<Element> uncertainParametersList = xmlPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString()).getChildren(XMLTags.UNCERT_PARAM.toString());
+
+    /**
+     * @param xmlPotential
+     * @param xmlRole
+     * @param finiteStatesVariables
+     * @param parameterVariables
+     * @return AugmentedTable
+     */
+    protected AugmentedTable getAugmentedTable(Element xmlPotential, PotentialRole xmlRole,
+                                               List<Variable> finiteStatesVariables, List<Variable> parameterVariables){
+        List<Element> uncertainParametersList = xmlPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString()).
+                getChildren(XMLTags.UNCERT_PARAM.toString());
         String[] functionValues = new String[uncertainParametersList.size()];
         int i = 0;      
         for (Element uncertainParameter:uncertainParametersList){
@@ -218,12 +203,7 @@ public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
         } 
         return new AugmentedTable( finiteStatesVariables, xmlRole, functionValues);
     }
-    
-    
-    
-    //CMF
-	
-	
+
 }	
 	
 	
