@@ -26,7 +26,7 @@ import org.openmarkov.io.probmodel.strings.XMLTags;
  * @author Manuel Arias
  */
 @FormatType(name = "PGMXReader", version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Reader")
-public class PGMXReader_0_5 extends PGMXReader implements ProbNetReader {
+public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
 
     /**
      * @param probNet

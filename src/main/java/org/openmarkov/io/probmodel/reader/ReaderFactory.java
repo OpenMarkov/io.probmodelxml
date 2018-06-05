@@ -30,10 +30,10 @@ public class ReaderFactory {
 	
 	/**
 	 * @param strVersion, read from the PGXML file. <code>String</code>
-	 * @return <code>PGMXReader</code>
+	 * @return PGMXReader 0_2 or newer
 	 * @throws ParserException 
 	 */
-	public static PGMXReader getReader(String strVersion) throws ParserException {
+	public static PGMXReader_0_2 getReader(String strVersion) throws ParserException {
 		Version version = Version.V02; // Default value
 		for (Version oneVersion : Version.values()) {
 			if (strVersion.startsWith(oneVersion.toString())) { 
@@ -44,7 +44,7 @@ public class ReaderFactory {
 				break;
 			}
 		}
-    	PGMXReader reader = null;
+    	PGMXReader_0_2 reader = null;
     	switch (version) {
     	case V02:
     		reader = new PGMXReader_0_2();

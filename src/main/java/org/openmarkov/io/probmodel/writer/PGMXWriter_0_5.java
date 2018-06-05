@@ -13,9 +13,7 @@ import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.*;
-import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialType;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
@@ -23,22 +21,18 @@ import org.openmarkov.io.probmodel.strings.XMLTags;
 import java.util.List;
 
 import org.jdom2.Element;
-import org.jdom2.CDATA;
 
 /**
- * @author mkpalacio
- * @author marias
- * @version 0.6
+ * @author Manuel Arias
+ * @version 0.2
  */
 @FormatType(name = "PGMXWriter0_2",  version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Writer")
-public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
+public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 
 	// Methods
 	/**
-	 * @param netName
-	 *            = path + network name + extension. <code>String</code>
+	 * @param netName = path + network name + extension
 	 * @param probNet
-	 *            . <code>ProbNet</code>
 	 */
 	public void writeProbNet(String netName, ProbNet probNet) throws WriterException {
 		formatVersionNumber= "0.5.0";
@@ -46,13 +40,9 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 	}
 
 	/**
-	 * @param netName
-	 *            = path + network name + extension.
+	 * @param netName = path + network name + extension
 	 * @param probNet
-	 *            . <code>ProbNet</code> <code>String</code>
-	 * @param evidences
-	 *            list of evidence cases. <code>ArrayList</code> of
-	 *            <code>EvidenceCase</code>
+	 * @param evidences list of evidence cases
 	 */
 	public void writeProbNet(String netName, ProbNet probNet, List<EvidenceCase> evidences) throws WriterException {
 		formatVersionNumber= "0.5.0";
@@ -61,9 +51,7 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
     
 	/**
 	 * @param probNet
-	 *            . <code>ProbNet</code>
 	 * @param root
-	 *            . <code>Element</code>
 	 */
 	protected void writePolicies(ProbNet probNet, Element root) {
 		Element policiesElement = new Element(XMLTags.POLICIES.toString());
@@ -145,9 +133,19 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 	/**
 	 * @param potential
 	 * @param potentialElement
+	 * @param potentialElement
 	 */
 	protected void getPotential(ProbNet probNet, Potential potential, Element potentialElement) {
+		getPotentialAttributesAndVariables(potential, potentialElement);
+		getPotentialBody(probNet, potential, potentialElement);
+	}
 
+	/**
+	 *
+	 * @param potential
+	 * @param potentialElement
+	 */
+	protected void getPotentialAttributesAndVariables(Potential potential, Element potentialElement) {
 		if (potential instanceof ExactDistrPotential) {
 			ExactDistrPotential exactDistrPotential = (ExactDistrPotential) potential;
 			potential = exactDistrPotential.getTablePotential();
@@ -155,7 +153,7 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 
 		String potentialType = potential.getClass().getAnnotation(PotentialType.class).name();
 		if (potentialType.equals("AugmentedTable")){
-		    potentialType = "Table";
+			potentialType = "Table";
 		}
 		potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
 
@@ -165,34 +163,30 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
 
 		// TODO add aditionalProperties child
 
+		getPotentialVariables(potential, potentialElement);
+	}
+
+	/**
+	 *
+	 * @param potential
+	 * @param potentialElement
+	 */
+	protected void getPotentialVariables(Potential potential, Element potentialElement) {
 		List<Variable> potentialVariables = potential.getVariables();
 		if (!potentialVariables.isEmpty()) {
 			writePotentialVariables(potentialVariables, potentialElement);
 		}
+	}
 
-		Element valuesElement = null;
-		if (potential instanceof TablePotential) {
-			getValuesTablePotential((TablePotential)potential, potentialElement);
-		} else if (potential instanceof TreeADDPotential) {
-			getTreeAddPotential((TreeADDPotential)potential, potentialElement, probNet);
-		} else if (potential instanceof ICIPotential) {
-			getICIPotential((ICIPotential)potential, potentialElement);
-		} else if (potential instanceof FunctionPotential) {
-			potentialElement.addContent(getFunctionElement(((FunctionPotential) potential).getFunction()));
-		} else if (potential instanceof GLMPotential) { // Another type of GLMPotential, distinct from FunctionPotential
-			if (potential instanceof WeibullHazardPotential) {
-				if (potential instanceof ExponentialHazardPotential) {
-					getLogHazardPotential(potentialElement, (ExponentialHazardPotential) potential);
-				} else {
-					getWeibullHazardPotential((WeibullHazardPotential) potential, potentialElement);
-				}
-			}
-			getGLMPotential(potentialElement, (GLMPotential) potential);
-		} else if (potential instanceof DeltaPotential) {
-			getDeltaPotential(potentialElement, potential);
-		} else if (potential instanceof BinomialPotential) {
-			getBinomialPotential(potentialElement, potential);
-		} else if (potential instanceof UnivariateDistrPotential) { // New from the previous version of the writer
+	/**
+	 *
+	 * @param probNet
+	 * @param potential
+	 * @param potentialElement
+	 */
+	protected void getPotentialBody(ProbNet probNet, Potential potential, Element potentialElement) {
+		super.getPotentialBody(probNet, potential, potentialElement);
+		if (potential instanceof UnivariateDistrPotential) { // New from the previous version of the writer
 			getUnivariateDistrPotential(potentialElement, (UnivariateDistrPotential) potential);
 		} else if (potential instanceof AugmentedTablePotential) { // New from the previous version of the writer
 			getAugmentedTablePotential(potentialElement, ((AugmentedTablePotential) potential).getAugmentedTable());
@@ -227,7 +221,5 @@ public class PGMXWriter_0_5 extends PGMXWriter implements ProbNetWriter {
         // Write table values to the XML file
         xmlElement.addContent(parametersElement);       
     }
-		
-	//CMF
-		
+
 }

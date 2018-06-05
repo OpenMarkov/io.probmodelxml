@@ -3,7 +3,7 @@ package org.openmarkov.io.probmodel.writer;
 import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.model.network.ProbNet;
 
-/** Manage the error conditions in PGMXReader and PGMXWriter0_2 classes */
+/** Manage the error conditions in PGMXWriter0_2 and newer classes */
 public class UtilParameters {
 
     public static void manageParametersWriter(String netName, ProbNet probNet) throws WriterException {

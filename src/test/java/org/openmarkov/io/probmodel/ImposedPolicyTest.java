@@ -14,8 +14,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.io.probmodel.reader.PGMXReader;
-import org.openmarkov.io.probmodel.writer.PGMXWriter;
+import org.openmarkov.io.probmodel.reader.PGMXReader_0_2;
+import org.openmarkov.io.probmodel.writer.PGMXWriter_0_2;
 
 public class ImposedPolicyTest {
 
@@ -25,9 +25,9 @@ public class ImposedPolicyTest {
 	
 	private String rootPath;
 	
-	private PGMXWriter writer;
+	private PGMXWriter_0_2 writer;
 	
-	private PGMXReader reader;
+	private PGMXReader_0_2 reader;
 	
 	@Before
     public void setUp() throws Exception {
@@ -35,8 +35,8 @@ public class ImposedPolicyTest {
 		File file = new File(url.getPath());
 		absolutePath = file.getAbsolutePath();
 		rootPath = absolutePath.substring(0, absolutePath.length() - networkTestName.length());
-		writer = new PGMXWriter();
-		reader = new PGMXReader();
+		writer = new PGMXWriter_0_2();
+		reader = new PGMXReader_0_2();
     }
     
 	@Test

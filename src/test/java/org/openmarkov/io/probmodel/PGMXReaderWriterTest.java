@@ -28,20 +28,19 @@ import org.openmarkov.core.model.network.ProbNetTest;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.factory.IDFactory;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.core.model.network.potential.canonical.TuningPotential;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
-import org.openmarkov.io.probmodel.reader.PGMXReader;
-import org.openmarkov.io.probmodel.writer.PGMXWriter;
+import org.openmarkov.io.probmodel.reader.PGMXReader_0_2;
+import org.openmarkov.io.probmodel.writer.PGMXWriter_0_2;
 
 public class PGMXReaderWriterTest {
 
     private String rootPath;
-    private PGMXWriter writer;
-    private PGMXReader reader;
+    private PGMXWriter_0_2 writer;
+    private PGMXReader_0_2 reader;
     
 	private String networkTestName = "HPV-model-0.2.0.pgmx";
 
@@ -51,8 +50,8 @@ public class PGMXReaderWriterTest {
 		File file = new File(url.getPath());
 		String absolutePath = file.getAbsolutePath();
 		rootPath = absolutePath.substring(0, absolutePath.length() - networkTestName.length());
-		writer = new PGMXWriter();
-		reader = new PGMXReader();
+		writer = new PGMXWriter_0_2();
+		reader = new PGMXReader_0_2();
     }
     
 	@Test
