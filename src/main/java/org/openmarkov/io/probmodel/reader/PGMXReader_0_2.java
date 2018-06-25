@@ -24,6 +24,7 @@ import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.*;
+import org.openmarkov.core.model.network.Properties;
 import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
@@ -290,7 +291,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
             {
                 String agentName = getElementName( agentElement );
                 StringWithProperties agent = new StringWithProperties( agentName );
-                AdditionalProperties agentProperties = getAdditionalProperties( agentElement );
+                Properties agentProperties = getAdditionalProperties( agentElement );
                 agent.put( agentProperties );
                 agents.add( agent );
             }
@@ -312,7 +313,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
             for ( Element criterionElement : xmlCriterion )
             {
                 String criterionName = getElementName( criterionElement );
-                // AdditionalProperties criterionProperties = getAdditionalProperties(criterionElement);
+                // Properties criterionProperties = getAdditionalProperties(criterionElement);
                 String criterionUnit = criterionElement.getAttributeValue( XMLAttributes.UNIT.toString() );
                 Criterion decisionCriterion = new Criterion( criterionName, criterionUnit );
                 /*
@@ -336,23 +337,23 @@ public class PGMXReader_0_2 implements ProbNetReader {
 
     /**
      * @param agentElement . <code>Element</code>
-     * @return <code>AdditionalProperties</code>
+     * @return <code>Properties</code>
      */
-    protected AdditionalProperties getAdditionalProperties( Element agentElement )
+    protected Properties getAdditionalProperties(Element agentElement )
     {
-        AdditionalProperties additionalProperties = null;
+        Properties properties = null;
         List<Element> propertiesListElement = getXMLChildren( agentElement );
         if ( propertiesListElement != null && propertiesListElement.size() > 0 )
         {
-            additionalProperties = new AdditionalProperties();
+            properties = new Properties();
             for ( Element propertyElement : propertiesListElement )
             {
                 String propertyName = getElementName( propertyElement );
                 String propertyValue = propertyElement.getAttributeValue( XMLAttributes.VALUE.toString() );
-                additionalProperties.put( propertyName, propertyValue );
+                properties.put( propertyName, propertyValue );
             }
         }
-        return additionalProperties;
+        return properties;
     }
 
     /**

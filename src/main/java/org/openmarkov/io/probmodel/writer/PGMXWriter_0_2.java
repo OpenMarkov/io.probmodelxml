@@ -41,7 +41,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * @author Manuel Arias
@@ -264,7 +263,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 	 * @param probNetElement
 	 *            . <code>Element</code>
 	 * @param additionalPropertiesElement
-	 *            . <code>AdditionalProperties</code>
+	 *            . <code>Properties</code>
 	 */
 	protected void getAdditionalProperties(ProbNet probNet, Element probNetElement,
 										   Element additionalPropertiesElement) {
@@ -313,10 +312,10 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 	 * @param agentName
 	 *            . <code>String</code>
 	 * @param properties
-	 *            . <code>AdditionalProperties</code>
+	 *            . <code>Properties</code>
 	 */
 	protected void getAgent(Element agentsElement, Element agentElement, String agentName,
-							AdditionalProperties properties) {
+							Properties properties) {
 		agentElement.setAttribute(XMLAttributes.NAME.toString(), agentName);
 		if (properties != null && properties.size() > 0) {
 			Element additionalPropertiesElement = getAdditionalPropertiesElement(properties);
@@ -363,7 +362,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 	 * @param properties
 	 * @return Element
 	 */
-	protected Element getAdditionalPropertiesElement(AdditionalProperties properties) {
+	protected Element getAdditionalPropertiesElement(Properties properties) {
 		Element additionalPropertiesElement = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
 		for (String propertyName : properties.getKeySet()) {
 			Element propertyElement = new Element(XMLTags.PROPERTY.toString());
