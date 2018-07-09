@@ -514,14 +514,24 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 		if (partitionedInterval.getLimits().length > 0) {
 			int i = 0;
 			for (double limit : partitionedInterval.getLimits()) {
-				Element thresholdElement = new Element(XMLTags.THRESHOLD.toString());
-				thresholdElement.setAttribute(XMLAttributes.VALUE.toString(), String.valueOf(limit));
-				thresholdElement.setAttribute(XMLAttributes.BELONGS_TO.toString(), partitionedInterval.getBelongsTo(i));
-				thresholdsElement.addContent(thresholdElement);
-				i++;
+				getThresholdElement(limit, thresholdsElement, partitionedInterval, i++);
 			}
 			variableElement.addContent(thresholdsElement);
 		}
+	}
+
+    /**
+     * Creates a threshold that belongs to a partitioned interval.
+     * @param limit
+     * @param thresholdsElement
+     * @param partitionedInterval
+     * @param i
+     */
+    protected void getThresholdElement(double limit, Element thresholdsElement, PartitionedInterval partitionedInterval, int i) {
+		Element thresholdElement = new Element(XMLTags.THRESHOLD.toString());
+		thresholdElement.setAttribute(XMLAttributes.VALUE.toString(), String.valueOf(limit));
+		thresholdElement.setAttribute(XMLAttributes.BELONGS_TO.toString(), partitionedInterval.getBelongsTo(i));
+		thresholdsElement.addContent(thresholdElement);
 	}
 
 	/**
@@ -679,12 +689,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 				if (partitionedInterval.getLimits().length > 0) {
 					int i = 0;
 					for (double limit : partitionedInterval.getLimits()) {
-						Element thresholdElement = new Element(XMLTags.THRESHOLD.toString());
-						thresholdElement.setAttribute(XMLAttributes.VALUE.toString(), String.valueOf(limit));
-						thresholdElement.setAttribute(XMLAttributes.BELONGS_TO.toString(),
-								partitionedInterval.getBelongsTo(i));
-						revelationConditions.addContent(thresholdElement);
-						i++;
+					    getThresholdElement(limit, revelationConditions, partitionedInterval, i++);
 					}
 				}
 			}
@@ -734,19 +739,6 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 			restrictionPotential.addContent(variables);
 			restrictionPotential.addContent(valuesElement);
 			linkElement.addContent(restrictionPotential);
-		}
-	}
-
-	/**
-	 * Adds an utility element when utility the utility variable exists.
-	 * @param potentialElement
-	 * @param utilityVariable
-	 */
-	protected void getUtilityElement(Element potentialElement, Variable utilityVariable) {
-		if (utilityVariable != null) {
-			Element utilityElement = new Element(XMLTags.UTILITY_VARIABLE.toString());
-			writeVariableName(utilityVariable, utilityElement);
-			potentialElement.addContent(utilityElement);
 		}
 	}
 
@@ -831,36 +823,17 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 	}
 
 	/**
-	 *
-	 * @param probNet
-	 * @param potential
+	 * Adds an utility element when utility the utility variable exists.
 	 * @param potentialElement
+	 * @param utilityVariable
 	 */
-	protected void getPotentialBody(ProbNet probNet, Potential potential, Element potentialElement) {
-		if (potential instanceof TablePotential) {
-			getValuesTablePotential((TablePotential)potential, potentialElement);
-		} else if (potential instanceof TreeADDPotential) {
-			getTreeAddPotential((TreeADDPotential)potential, potentialElement, probNet);
-		} else if (potential instanceof ICIPotential) {
-			getICIPotential((ICIPotential) potential, potentialElement);
-		} else if (potential instanceof FunctionPotential) {
-			potentialElement.addContent(getFunctionElement(((FunctionPotential) potential).getFunction()));
-		} else if (potential instanceof GLMPotential) { // Another type of GLMPotential, distinct from FunctionPotential
-			if (potential instanceof WeibullHazardPotential) {
-				if (potential instanceof ExponentialHazardPotential) {
-					getLogHazardPotential(potentialElement, (ExponentialHazardPotential) potential);
-				} else {
-					getWeibullHazardPotential((WeibullHazardPotential) potential, potentialElement);
-				}
-			}
-			getGLMPotential(potentialElement, (GLMPotential) potential);
-		} else if (potential instanceof DeltaPotential) {
-			getDeltaPotential(potentialElement, potential);
-		} else if (potential instanceof BinomialPotential) {
-			getBinomialPotential(potentialElement, potential);
+	protected void getUtilityElement(Element potentialElement, Variable utilityVariable) {
+		if (utilityVariable != null) {
+			Element utilityElement = new Element(XMLTags.UTILITY_VARIABLE.toString());
+			writeVariableName(utilityVariable, utilityElement);
+			potentialElement.addContent(utilityElement);
 		}
 	}
-
 
 	/**
 	 * @param potential
@@ -899,6 +872,40 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 			writePotentialVariables(potentialVariables, potentialElement);
 		}
 	}
+
+	/**
+	 *
+	 * @param probNet
+	 * @param potential
+	 * @param potentialElement
+	 */
+	protected void getPotentialBody(ProbNet probNet, Potential potential, Element potentialElement) {
+		if (potential instanceof ExactDistrPotential) {
+			getValuesTablePotential(((ExactDistrPotential) potential).getTablePotential(), potentialElement);
+		} else if (potential instanceof TablePotential) {
+			getValuesTablePotential((TablePotential)potential, potentialElement);
+		} else if (potential instanceof TreeADDPotential) {
+			getTreeAddPotential((TreeADDPotential)potential, potentialElement, probNet);
+		} else if (potential instanceof ICIPotential) {
+			getICIPotential((ICIPotential) potential, potentialElement);
+		} else if (potential instanceof FunctionPotential) {
+			potentialElement.addContent(getFunctionElement(((FunctionPotential) potential).getFunction()));
+		} else if (potential instanceof GLMPotential) { // Another type of GLMPotential, distinct from FunctionPotential
+			if (potential instanceof WeibullHazardPotential) {
+				if (potential instanceof ExponentialHazardPotential) {
+					getLogHazardPotential(potentialElement, (ExponentialHazardPotential) potential);
+				} else {
+					getWeibullHazardPotential((WeibullHazardPotential) potential, potentialElement);
+				}
+			}
+			getGLMPotential(potentialElement, (GLMPotential) potential);
+		} else if (potential instanceof DeltaPotential) {
+			getDeltaPotential(potentialElement, potential);
+		} else if (potential instanceof BinomialPotential) {
+			getBinomialPotential(potentialElement, potential);
+		}
+	}
+
 
 	/**
 	 * @param potential
