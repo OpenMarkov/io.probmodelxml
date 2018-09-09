@@ -9,9 +9,10 @@ package org.openmarkov.io.probmodel.reader;
 
 import org.openmarkov.core.exception.ParserException;
 
+/** Create readers given a version */
 public class ReaderFactory {
 
-	// Enum to define the parser version labels
+	/** Enum to define the parser version labels */
 	private enum Version {
 		V02("0.2"),
 		V05("0.5");  
