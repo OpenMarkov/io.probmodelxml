@@ -1338,7 +1338,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 		Element temporalOptions = new Element(XMLTags.TEMPORAL_OPTIONS.toString());
 
 		Element slices = new Element(XMLTags.SLICES.toString());
-		slices.addContent(String.valueOf(probNet.getInferenceOptions().getTemporalOptions().getNumberOfSlices()));
+		slices.addContent(String.valueOf(probNet.getInferenceOptions().getTemporalOptions().getHorizon()));
 		temporalOptions.addContent(slices);
 
 		Element transitionTime = new Element(XMLTags.TRANSITION.toString());

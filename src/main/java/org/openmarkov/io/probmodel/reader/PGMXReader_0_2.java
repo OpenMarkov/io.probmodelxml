@@ -468,7 +468,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
         {
 
             Element slices = temporalOptions.getChild( XMLTags.SLICES.toString() );
-            probNet.getInferenceOptions().getTemporalOptions().setNumberOfSlices( Integer.parseInt( slices.getValue() ) );
+            probNet.getInferenceOptions().getTemporalOptions().setHorizon( Integer.parseInt( slices.getValue() ) );
 
             Element transition = temporalOptions.getChild( XMLTags.TRANSITION.toString() );
             probNet.getInferenceOptions().getTemporalOptions().setTransition( TransitionTime.valueOf( transition.getText() ) );
