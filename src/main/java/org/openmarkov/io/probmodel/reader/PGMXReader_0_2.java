@@ -1004,7 +1004,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
         if ( coordinatesElement != null )
         {
             String xString = coordinatesElement.getAttributeValue( XMLAttributes.X.toString() );
-            xCoordinate = new Integer( xString );
+            xCoordinate = Integer.parseInt( xString );
         }
         return xCoordinate;
     }
@@ -1020,7 +1020,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
         if ( coordinatesElement != null )
         {
             String yString = coordinatesElement.getAttributeValue( XMLAttributes.Y.toString() );
-            yCoordinate = new Integer( yString );
+            yCoordinate = Integer.parseInt( yString );
         }
         return yCoordinate;
     }
