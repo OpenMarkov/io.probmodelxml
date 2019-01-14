@@ -132,7 +132,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
      * @return ProbNet
      * @throws PGMXParserException
      */
-    protected ProbNet getProbNet( Element root, String netName ) throws PGMXParserException {
+    public ProbNet getProbNet( Element root, String netName ) throws PGMXParserException {
         return getProbNet( root, netName, new HashMap<String, ProbNet>() );
     }
 
