@@ -642,7 +642,6 @@ public class PGMXReader_0_2 implements ProbNetReader {
             List<Element> xmlVariables = getVariablesElements( xmlVariablesRoot );
             loadVariables( xmlVariables, probNet );
         }
-
     }
 
     protected List<Element> getVariablesElements( Element xmlVariablesRoot )
