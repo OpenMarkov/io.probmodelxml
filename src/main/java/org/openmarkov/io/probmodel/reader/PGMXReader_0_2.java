@@ -632,21 +632,17 @@ public class PGMXReader_0_2 implements ProbNetReader {
     /**
      * Reads Nodes:
      *
-     * @param root . <code>Element</code>
-     * @param probNet . <code>ProbNet</code>
+     * @param root <code>Element</code>
+     * @param probNet <code>ProbNet</code>
      * @throws PGMXParserException
-     * @throws DataConversionException
      */
-    protected void getVariables( Element root, ProbNet probNet )
-            throws PGMXParserException
-    {
+    protected void getVariables( Element root, ProbNet probNet ) throws PGMXParserException {
         Element xmlVariablesRoot = getXMLVariables( root );
-        if ( xmlVariablesRoot == null )
-        {
-            throw new PGMXParserException( "Missing Variables node", root );
+        if (xmlVariablesRoot != null) {
+            List<Element> xmlVariables = getVariablesElements( xmlVariablesRoot );
+            loadVariables( xmlVariables, probNet );
         }
-        List<Element> xmlVariables = getVariablesElements( xmlVariablesRoot );
-        loadVariables( xmlVariables, probNet );
+
     }
 
     protected List<Element> getVariablesElements( Element xmlVariablesRoot )
