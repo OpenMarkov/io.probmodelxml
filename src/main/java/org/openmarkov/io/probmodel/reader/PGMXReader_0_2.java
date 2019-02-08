@@ -60,6 +60,11 @@ public class PGMXReader_0_2 implements ProbNetReader {
 
     // Methods
     @Override
+    /**
+     * @param netName = path + network name + extension. <code>String</code>
+     * @param inputStream InputStream[]
+     * @throws PGMXParserException
+     */
     public ProbNet loadProbNet(String netName, InputStream... inputStream ) throws ParserException {
         ProbNetInfo probNetInfo = loadProbNetInfo( netName, inputStream );
         if ( probNetInfo == null ) {
@@ -71,10 +76,75 @@ public class PGMXReader_0_2 implements ProbNetReader {
     /**
      * @param netName = path + network name + extension. <code>String</code>
      * @return The <code>ProbNet</code> readed or <code>null</code>
+     * @throws PGMXParserException
      */
     public ProbNetInfo loadProbNetInfo( String netName, InputStream... inputStream ) throws ParserException {
 
-        // Get file if not included.
+        InputStream stream = getStream(netName, inputStream);
+        Element root = getRootElement(stream, netName);
+
+        return loadProbNetInfo( root, netName );
+    }
+
+    /**
+     * @param root
+     * @param netName
+     * @return ProbNetInfo
+     * @throws PGMXParserException
+     */
+    public ProbNetInfo loadProbNetInfo( Element root, String netName ) throws ParserException {
+
+        String strVersion = root.getAttributeValue( XMLAttributes.FORMAT_VERSION.toString() );
+        PGMXReader_0_2 reader = ReaderFactory.getReader( strVersion );
+        ProbNet probNet = reader.getProbNet( root, netName );
+        reader.getInferenceOptions( root, probNet );
+        List<EvidenceCase> evidence = reader.getEvidence( root, probNet );
+        reader.getPolicies( root, probNet );
+        return new ProbNetInfo( probNet, evidence );
+    }
+
+    /**
+     * @param netName
+     * @param inputStream InputStream[]
+     * @return network version in a String
+     * @throws ParserException
+     */
+    public String getVersion( String netName, InputStream... inputStream ) throws ParserException {
+        Element root = getRootElement(getStream(netName, inputStream), netName);
+        return root.getAttributeValue( XMLAttributes.FORMAT_VERSION.toString() );
+    }
+
+    /**
+     * Gets the root element of a PGMX file
+     * @param stream
+     * @param netName
+     * @return root Element
+     * @throws ParserException
+     */
+    private Element getRootElement(InputStream stream, String netName) throws ParserException {
+        SAXBuilder builder = new SAXBuilder();
+        builder.setJDOMFactory( new LocatedJDOMFactory() );
+        Document document = null;
+        try {
+            document = builder.build( stream );
+        }
+        catch ( JDOMException e ) {
+            throw new ParserException( "Can not parse XML document " + netName + ":" + e.getMessage() );
+        }
+        catch ( IOException e ) {
+            throw new ParserException( "Error trying to open " + netName + ".\n" + e.getMessage() );
+        }
+        return document.getRootElement();
+    }
+
+    /**
+     * Get file if not included
+     * @param netName
+     * @param inputStream
+     * @return InputStream
+     * @throws ParserException
+     */
+    private InputStream getStream(String netName, InputStream... inputStream) throws ParserException {
         InputStream stream = null;
         if ( inputStream.length == 0 ) {
             try {
@@ -90,40 +160,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
             }
             stream = inputStream[0];
         }
-
-        // Get root element.
-        SAXBuilder builder = new SAXBuilder();
-        builder.setJDOMFactory( new LocatedJDOMFactory() );
-        Document document = null;
-        try {
-            document = builder.build( stream );
-        }
-        catch ( JDOMException e ) {
-            throw new ParserException( "Can not parse XML document " + netName + ":" + e.getMessage() );
-        }
-        catch ( IOException e ) {
-            throw new ParserException( "Error trying to open " + netName + ".\n" + e.getMessage() );
-        }
-        Element root = document.getRootElement();
-
-        return loadProbNetInfo( root, netName );
-    }
-
-    /**
-     * @param root
-     * @param netName
-     * @return ProbNetInfo
-     * @throws PGMXParserException
-     */
-    public ProbNetInfo loadProbNetInfo( Element root, String netName )
-            throws ParserException {
-        String strVersion = root.getAttributeValue( XMLAttributes.FORMAT_VERSION.toString() );
-        PGMXReader_0_2 reader = ReaderFactory.getReader( strVersion );
-        ProbNet probNet = reader.getProbNet( root, netName );
-        reader.getInferenceOptions( root, probNet );
-        List<EvidenceCase> evidence = reader.getEvidence( root, probNet );
-        reader.getPolicies( root, probNet );
-        return new ProbNetInfo( probNet, evidence );
+        return stream;
     }
 
     /**
