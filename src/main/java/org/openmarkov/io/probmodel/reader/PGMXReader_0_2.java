@@ -681,8 +681,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
         }
     }
 
-    protected List<Element> getVariablesElements( Element xmlVariablesRoot )
-    {
+    protected List<Element> getVariablesElements( Element xmlVariablesRoot ) {
         return xmlVariablesRoot.getChildren();
     }
 
@@ -812,7 +811,18 @@ public class PGMXReader_0_2 implements ProbNetReader {
         }
         // other additionalProperties
         HashMap<String, String> properties = getProperties( variableElement );
-        // comment
+
+        // Remove obsolete properties
+        if (properties.get(XMLTags.TITLE) != null) {
+            properties.remove(XMLTags.TITLE);
+        }
+        if (properties.get(XMLTags.RELEVANCE) != null) {
+            String relevance = properties.get(XMLTags.RELEVANCE);
+            if (Double.parseDouble(relevance) == Node.defaultRelevance) {
+                properties.remove(XMLTags.RELEVANCE);
+            }
+        }
+
         Node node = probNet.addNode( variable, nodeType );
         // always Observed property
         Element alwaysObserved = variableElement.getChild( XMLTags.ALWAYS_OBSERVED.toString() );

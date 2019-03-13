@@ -83,6 +83,7 @@ public enum XMLTags implements Serializable {
 	THETA("Theta"),
 	THRESHOLD("Threshold"),
 	THRESHOLDS("Thresholds"),
+	TITLE("Title"), // Obsolete. Included for compatibility with older networks
 	TIME_UNIT("TimeUnit"),
 	TIME_VARIABLE("TimeVariable"),
 	TOP_VARIABLE("TopVariable"),
