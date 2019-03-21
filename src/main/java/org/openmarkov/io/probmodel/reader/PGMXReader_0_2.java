@@ -441,7 +441,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
                                     element.getAttribute( XMLTags.CRITERION.toString() ).getValue();
                             if ( criterionVariableString.equals( probNetCriterion.getCriterionName() ) )
                             {
-                                probNetCriterion.setUnicriteriaScale( Double.parseDouble( element.getAttributeValue( XMLTags.VALUE.toString() ) ) );
+                                probNetCriterion.setUnicriterizationScale(Double.parseDouble(element.getAttributeValue(XMLTags.VALUE.toString())));
                             }
                         }
                     }

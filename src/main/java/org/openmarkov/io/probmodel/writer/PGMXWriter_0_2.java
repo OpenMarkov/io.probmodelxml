@@ -1284,7 +1284,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 			for (Criterion criterion : probNet.getDecisionCriteria()) {
 				Element scale = new Element(XMLTags.SCALE.toString());
 				scale.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());
-				scale.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getUnicriteriaScale()));
+                scale.setAttribute(XMLTags.VALUE.toString(), String.valueOf(criterion.getUnicriterizationScale()));
 				scales.addContent(scale);
 			}
 			unicriterionOptions.addContent(scales);
