@@ -191,6 +191,9 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		} else if (potential instanceof AugmentedTablePotential) { // New from the previous version of the writer
 			getAugmentedTablePotential(potentialElement, ((AugmentedTablePotential) potential).getAugmentedTable());
 		}
+		if ((potential instanceof EventTablePotential) || (potential instanceof EventTimeTablePotential)){
+			getValuesTablePotential(((EventTablePotential) potential).getTablePotential(), potentialElement);
+		}
 	}
 
 	/**
