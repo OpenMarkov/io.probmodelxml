@@ -730,6 +730,14 @@ public class PGMXReader_0_2 implements ProbNetReader {
         Double precision = getXMLPrecision( variableElement );
         // States & intervals
         State[] states = null;
+
+        if (nodeType ==NodeType.EVENT){
+
+            variable = new Variable( variableName);
+            variable.setVariableType(VariableType.EVENT);
+        } else
+
+
         if ( ( nodeType == NodeType.CHANCE ) || ( nodeType == NodeType.DECISION ) )
         {
             if ( ( variableType == VariableType.FINITE_STATES ) || ( variableType == VariableType.DISCRETIZED ) )
@@ -750,6 +758,8 @@ public class PGMXReader_0_2 implements ProbNetReader {
             {
                 variable = new Variable( variableName, states );
             }
+
+
             else
             {
                 // Common part to CONTINUOUS and DISCRETIZED
