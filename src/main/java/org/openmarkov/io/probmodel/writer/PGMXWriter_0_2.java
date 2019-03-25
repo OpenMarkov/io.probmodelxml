@@ -469,7 +469,9 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 		// TODO verificar que las coordenadas sean validas no null
 		getCoordinates(variableElement, node);
 		getAdditionalProperties(variableElement, new Element(XMLTags.ADDITIONAL_PROPERTIES.toString()), node);
-		if (node.getVariable().getVariableType() != VariableType.FINITE_STATES) {
+		if ( (node.getVariable().getVariableType() != VariableType.FINITE_STATES)
+		  && (node.getVariable().getVariableType() != VariableType.EVENT) )
+		{
 			String unit = node.getVariable().getUnit().getString();
 			if (unit != null) {
 				Element unitElement = new Element(XMLTags.UNIT.toString());
