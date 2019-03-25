@@ -108,6 +108,10 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
             potential = getBinomialPotential(eXMLPotential, probNet, xmlRole, variables);     
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(ExactDistrPotential.class))) {
                 potential = getExactDistrPotential(eXMLPotential, probNet, xmlRole, variables);
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(EventTablePotential.class))) {
+            potential = getEventTablePotential(eXMLPotential, probNet, xmlRole, variables);
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(EventTimeTablePotential.class))) {
+            potential = getEventTimeTablePotential(eXMLPotential, probNet, xmlRole, variables);
         } else {
             throw new PGMXParserException("Potential type " + sXMLPotentialType + " not supported", eXMLPotential);
         }
@@ -205,6 +209,66 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         } 
         return new AugmentedTable( finiteStatesVariables, xmlRole, functionValues);
     }
+
+
+    /**
+     * Reads an EventTablePotential from the Element xmlPotential
+     * @param xmlPotential
+     * @param xmlRole
+     * @param variables
+     * @return the EventTablePotential read
+     * @throws PGMXParserException
+     */
+    protected Potential getEventTablePotential
+    (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables) throws PGMXParserException {
+        Element xmlRootTable = getXMLRootTable( xmlPotential );
+        double[] table = parseDoubles( xmlRootTable.getTextNormalize() );
+        EventTablePotential potential;
+        try {
+            potential = new EventTablePotential(variables,xmlRole);
+            potential.getTablePotential().setValues(table);
+        } catch(Exception e) {
+            throw new PGMXParserException("Exception in .", xmlPotential);
+        }
+        return potential;
+
+    }
+
+    /**
+     * Reads an EventTablePotential from the Element xmlPotential
+     * @param xmlPotential
+     * @param xmlRole
+     * @param variables
+     * @return the EventTablePotential read
+     * @throws PGMXParserException
+     */
+    protected Potential getEventTimeTablePotential
+    (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables) throws PGMXParserException {
+        Element xmlRootTable = getXMLRootTable( xmlPotential );
+        double[] table = parseDoubles( xmlRootTable.getTextNormalize() );
+        EventTablePotential potential;
+        try {
+            potential = new EventTimeTablePotential(variables,xmlRole);
+            potential.getTablePotential().setValues(table);
+        } catch(Exception e) {
+            throw new PGMXParserException("Exception in .", xmlPotential);
+        }
+        return potential;
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 }	
 	
