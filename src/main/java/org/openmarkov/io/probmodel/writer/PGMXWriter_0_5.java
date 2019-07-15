@@ -18,6 +18,7 @@ import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.jdom2.Element;
@@ -146,20 +147,31 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 	 * @param potentialElement
 	 */
 	protected void getPotentialAttributesAndVariables(Potential potential, Element potentialElement) {
+		TablePotential tablePotential = null;
 		if (potential instanceof ExactDistrPotential) {
 			ExactDistrPotential exactDistrPotential = (ExactDistrPotential) potential;
-			potential = exactDistrPotential.getTablePotential();
+			tablePotential = exactDistrPotential.getTablePotential();
 		}
+		Potential wrapped = tablePotential == null ? potential : tablePotential;
 
-		String potentialType = potential.getClass().getAnnotation(PotentialType.class).name();
+		String potentialType = wrapped.getClass().getAnnotation(PotentialType.class).name();
 		if (potentialType.equals("AugmentedTable")){
 			potentialType = "Table";
 		}
-		potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
+
+		// This is a patch. TODO modify XML files to add Strings and other improvements
+		if (wrapped.getClass() == TablePotential.class) {
+			potentialType = "UnivariateDistr";
+			String distribution = "exact";
+			potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
+			potentialElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), distribution);
+		} else {
+			potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
+		}
 
 		// TODO add function attribute
 
-		getPotentialComment(potential, potentialElement);
+		getPotentialComment(wrapped, potentialElement);
 
 		// TODO add aditionalProperties child
 
