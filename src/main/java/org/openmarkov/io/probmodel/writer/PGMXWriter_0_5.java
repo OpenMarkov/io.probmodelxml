@@ -219,8 +219,13 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		// Write table values to the XML file
 		xmlElement.addContent(parametersElement);		
 	}
-	
-    protected void getAugmentedTablePotential(Element xmlElement, AugmentedTable augmentedTable){
+
+	/**
+	 *
+	 * @param xmlElement
+	 * @param augmentedTable
+	 */
+	protected void getAugmentedTablePotential(Element xmlElement, AugmentedTable augmentedTable){
         Element parametersElement = new Element(XMLTags.UNCERTAIN_VALUES.toString());
         
         String[] functionValues = augmentedTable.getFunctionValues();
