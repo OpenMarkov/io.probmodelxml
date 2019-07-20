@@ -7,6 +7,7 @@
 
 package org.openmarkov.io.probmodel.strings;
 
+/** A compound constraint defines a type of ProbNet and it contains a bundle of basic constraints. */
 public enum XMLCompoundConstraints {
 	BAYESIAN_NETWORK(0, "BayesianNetwork"),
 	DINAMIC_BAYESIAN_NETWORK(1, "DinamicBayesianNetwork"),

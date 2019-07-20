@@ -7,6 +7,7 @@
 
 package org.openmarkov.io.probmodel.strings;
 
+/** Names of attributes */
 public enum XMLAttributes {
 	BELONGS_TO("belongsTo"),
 	DIRECTED("directed"),

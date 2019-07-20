@@ -7,6 +7,7 @@
 
 package org.openmarkov.io.probmodel.strings;
 
+/** Constraints applicable to a ProbNet */
 public enum XMLBasicConstraints {
 	DISTINCT_VARIABLE_NAMES(0, "DistinctVariableNames"),
 	MAX_NUM_PARENTS(1, "MaxNumParents"),
