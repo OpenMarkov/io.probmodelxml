@@ -52,6 +52,20 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         // get type and role of potential
         String sXMLPotentialType = getStringXMLPotentialType(eXMLPotential);
         List<Variable> variables = getReferencedVariables(eXMLPotential, probNet);
+        //Fixing Issue 383 16-08-2019
+        if ( (sXMLPotentialType.equalsIgnoreCase("UnivariateDistr")) &&
+            (eXMLPotential.getAttributeValue(XMLAttributes.DISTRIBUTION.toString()).equalsIgnoreCase("exact")))
+        {
+            Element xmlRootTable = getXMLRootTable( eXMLPotential );
+            double[] table = parseDoubles( xmlRootTable.getTextNormalize() );
+            TablePotential tablePotential = new TablePotential( variables, xmlRole, table );
+            Element xmlRootUncertainValues = eXMLPotential.getChild( XMLTags.UNCERTAIN_VALUES.toString() );
+            if ( xmlRootUncertainValues != null ) {
+                tablePotential.setUncertainValues( getUncertainValues( xmlRootUncertainValues ) );
+            }
+            return tablePotential;
+        }
+        //End Fixing Issue 383 16-08-2019
         if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(UniformPotential.class))) {
             potential = getUniformPotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TablePotential.class))) {
@@ -76,7 +90,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
                     potential = getTablePotential(eXMLPotential, probNet, xmlRole, variables);
                 }
             }
-            //CMF
+
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TreeADDPotential.class))) {
             potential = getTreeADDPotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(CycleLengthShift.class))) {
