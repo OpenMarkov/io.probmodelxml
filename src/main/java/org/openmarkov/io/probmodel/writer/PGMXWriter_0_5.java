@@ -148,11 +148,13 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 	 */
 	protected void getPotentialAttributesAndVariables(Potential potential, Element potentialElement) {
 		TablePotential tablePotential = null;
-		if (potential instanceof ExactDistrPotential) {
-			ExactDistrPotential exactDistrPotential = (ExactDistrPotential) potential;
-			tablePotential = exactDistrPotential.getTablePotential();
-		}
-		Potential wrapped = tablePotential == null ? potential : tablePotential;
+		/*
+		 * if (potential instanceof ExactDistrPotential) { ExactDistrPotential
+		 * exactDistrPotential = (ExactDistrPotential) potential; tablePotential =
+		 * exactDistrPotential.getTablePotential(); } Potential wrapped = tablePotential
+		 * == null ? potential : tablePotential;
+		 */
+		Potential wrapped = potential;
 
 		String potentialType = wrapped.getClass().getAnnotation(PotentialType.class).name();
 		if (potentialType.equals("AugmentedTable")){
@@ -160,7 +162,7 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		}
 
 		// This is a patch. TODO modify XML files to add Strings and other improvements
-		if (wrapped.getClass() == TablePotential.class) {
+		if (wrapped.getClass() == TablePotential.class || wrapped.getClass() == ExactDistrPotential.class) {
 			potentialType = "UnivariateDistr";
 			String distribution = "exact";
 			potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
