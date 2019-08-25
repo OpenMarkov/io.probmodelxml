@@ -122,9 +122,9 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
             potential = getBinomialPotential(eXMLPotential, probNet, xmlRole, variables);     
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(ExactDistrPotential.class))) {
                 potential = getExactDistrPotential(eXMLPotential, probNet, xmlRole, variables);
-        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(EventTablePotential.class))) {
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TransitionTablePotential.class))) {
             potential = getEventTablePotential(eXMLPotential, probNet, xmlRole, variables);
-        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(EventTimeTablePotential.class))) {
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TimeToEventTablePotential.class))) {
             potential = getEventTimeTablePotential(eXMLPotential, probNet, xmlRole, variables);
         } else {
             throw new PGMXParserException("Potential type " + sXMLPotentialType + " not supported", eXMLPotential);
@@ -237,9 +237,9 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
     (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables) throws PGMXParserException {
         Element xmlRootTable = getXMLRootTable( xmlPotential );
         double[] table = parseDoubles( xmlRootTable.getTextNormalize() );
-        EventTablePotential potential;
+        TransitionTablePotential potential;
         try {
-            potential = new EventTablePotential(variables,xmlRole);
+            potential = new TransitionTablePotential(variables,xmlRole);
             potential.getTablePotential().setValues(table);
         } catch(Exception e) {
             throw new PGMXParserException("Exception in .", xmlPotential);
@@ -260,9 +260,9 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
     (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables) throws PGMXParserException {
         Element xmlRootTable = getXMLRootTable( xmlPotential );
         double[] table = parseDoubles( xmlRootTable.getTextNormalize() );
-        EventTablePotential potential;
+        TransitionTablePotential potential;
         try {
-            potential = new EventTimeTablePotential(variables,xmlRole);
+            potential = new TimeToEventTablePotential(variables,xmlRole);
             potential.getTablePotential().setValues(table);
         } catch(Exception e) {
             throw new PGMXParserException("Exception in .", xmlPotential);

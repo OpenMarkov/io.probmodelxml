@@ -18,7 +18,6 @@ import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.jdom2.Element;
@@ -205,8 +204,8 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		} else if (potential instanceof AugmentedTablePotential) { // New from the previous version of the writer
 			getAugmentedTablePotential(potentialElement, ((AugmentedTablePotential) potential).getAugmentedTable());
 		}
-		if ((potential instanceof EventTablePotential) || (potential instanceof EventTimeTablePotential)){
-			getValuesTablePotential(((EventTablePotential) potential).getTablePotential(), potentialElement);
+		if ((potential instanceof TransitionTablePotential) || (potential instanceof TimeToEventTablePotential)){
+			getValuesTablePotential(((TransitionTablePotential) potential).getTablePotential(), potentialElement);
 		}
 	}
 
