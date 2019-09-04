@@ -13,6 +13,7 @@ import java.util.List;
 import org.jdom2.Element;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
+import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.*;
@@ -52,7 +53,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         // get type and role of potential
         String sXMLPotentialType = getStringXMLPotentialType(eXMLPotential);
         List<Variable> variables = getReferencedVariables(eXMLPotential, probNet);
-        //Fixing Issue 383 16-08-2019
+        //CMI Fixing Issue 383 16-08-2019
         if ( (sXMLPotentialType.equalsIgnoreCase("UnivariateDistr")) &&
             (eXMLPotential.getAttributeValue(XMLAttributes.DISTRIBUTION.toString()).equalsIgnoreCase("exact")))
         {
@@ -63,9 +64,15 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
             if ( xmlRootUncertainValues != null ) {
                 tablePotential.setUncertainValues( getUncertainValues( xmlRootUncertainValues ) );
             }
+
+            if (probNet.getNode(variables.get(0)).getNodeType() == NodeType.UTILITY){
+                ExactDistrPotential exactDistrPotential = new ExactDistrPotential(variables, xmlRole, table);
+                return exactDistrPotential;
+            }
+
             return tablePotential;
         }
-        //End Fixing Issue 383 16-08-2019
+        //CMF End Fixing Issue 383 16-08-2019
         if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(UniformPotential.class))) {
             potential = getUniformPotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TablePotential.class))) {
