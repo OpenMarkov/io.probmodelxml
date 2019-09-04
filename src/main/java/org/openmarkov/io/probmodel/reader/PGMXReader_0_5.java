@@ -64,7 +64,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
             if ( xmlRootUncertainValues != null ) {
                 tablePotential.setUncertainValues( getUncertainValues( xmlRootUncertainValues ) );
             }
-
+            // 04/09/2019 Same problem with utility nodes and ExactDistrPotential
             if (probNet.getNode(variables.get(0)).getNodeType() == NodeType.UTILITY){
                 ExactDistrPotential exactDistrPotential = new ExactDistrPotential(variables, xmlRole, table);
                 return exactDistrPotential;
