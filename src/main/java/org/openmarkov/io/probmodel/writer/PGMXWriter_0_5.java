@@ -18,6 +18,7 @@ import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.jdom2.Element;
@@ -204,9 +205,49 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		} else if (potential instanceof AugmentedTablePotential) { // New from the previous version of the writer
 			getAugmentedTablePotential(potentialElement, ((AugmentedTablePotential) potential).getAugmentedTable());
 		}
-		if ((potential instanceof TransitionTablePotential) || (potential instanceof TimeToEventTablePotential)){
-			getValuesTablePotential(((TransitionTablePotential) potential).getTablePotential(), potentialElement);
+		//CMI distribution added 15/09/2019
+		if (potential instanceof TimeToEventTablePotential){
+			Element dElement = new Element(XMLTags.VALUE.toString());
+				dElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), ((TimeToEventTablePotential) potential).getDistributionName());
+			potentialElement.addContent(dElement);
+				getValuesTablePotential(((TimeToEventTablePotential) potential).getTableWithEvents().getTablePotential(), potentialElement);
+			if (	((TimeToEventTablePotential) potential).hasImpossibleConfiguration()){
+				writeImpossibleConfiguration(((TimeToEventTablePotential) potential).getImpossibleConfigurations(), potentialElement);
+			}
 		}
+		if (potential instanceof TransitionTablePotential)   {
+			getValuesTablePotential(((TransitionTablePotential) potential).getTablePotential(), potentialElement);
+			if (	((TransitionTablePotential) potential).hasImpossibleConfiguration()){
+				writeImpossibleConfiguration(((TransitionTablePotential) potential).getImpossibleConfigurations(), potentialElement);
+			}
+		}
+
+		//CMF
+	}
+
+	/**
+	 * TODO Look at Evidence Case and do the same
+	 * Write impossible configurations for Potentials implementing the ImpossibleConfiguration interface
+	 * @param impossibleConfigurations
+	 */
+	private void writeImpossibleConfiguration(ArrayList<Configuration> impossibleConfigurations,Element potentialElement) {
+		Element icElements = new Element("ImpossibleConfigurations");
+		for (Configuration iConfiguration:impossibleConfigurations){
+			Element icElement = new Element("ImpossibleConfiguration");
+			for (Finding finding: iConfiguration.getConfiguration()){
+				Element findingElement = new Element(XMLTags.FINDING.toString());
+				findingElement.setAttribute("variable", finding.getVariable().getName());
+				if (finding.getVariable().getVariableType() == VariableType.FINITE_STATES) {
+					findingElement.setAttribute("state", finding.getState());
+					} else {
+						findingElement.setAttribute("numericValue", new Double(finding.getNumericalValue()).toString());
+					}
+
+				icElement.addContent(findingElement);
+			}
+			icElements.addContent(icElement);
+		}
+		potentialElement.addContent(icElements);
 	}
 
 	/**
