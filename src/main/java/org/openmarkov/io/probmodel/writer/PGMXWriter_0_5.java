@@ -225,8 +225,9 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		//CMF
 	}
 
+	// CMI 09/2019
 	/**
-	 * TODO Look at Evidence Case and do the same
+	 * TODO Look at Evidence Case
 	 * Write impossible configurations for Potentials implementing the ImpossibleConfiguration interface
 	 * @param impossibleConfigurations
 	 */
@@ -249,6 +250,8 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		}
 		potentialElement.addContent(icElements);
 	}
+    //CMF
+
 
 	/**
 	 * Adds an UnivariateDistrPotential to the XML structure
