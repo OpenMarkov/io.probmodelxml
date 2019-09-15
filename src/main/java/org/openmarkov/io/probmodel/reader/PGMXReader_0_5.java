@@ -11,11 +11,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.jdom2.Element;
+import org.openmarkov.core.exception.InvalidStateException;
+import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
-import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.*;
 import org.openmarkov.core.model.network.potential.plugin.PotentialManager;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
@@ -130,9 +130,9 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(ExactDistrPotential.class))) {
                 potential = getExactDistrPotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TransitionTablePotential.class))) {
-            potential = getEventTablePotential(eXMLPotential, probNet, xmlRole, variables);
+            potential = getTransitionTablePotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TimeToEventTablePotential.class))) {
-            potential = getEventTimeTablePotential(eXMLPotential, probNet, xmlRole, variables);
+            potential = getTimeToEventTablePotential(eXMLPotential, probNet, xmlRole, variables);
         } else {
             throw new PGMXParserException("Potential type " + sXMLPotentialType + " not supported", eXMLPotential);
         }
@@ -231,7 +231,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         return new AugmentedTable( finiteStatesVariables, xmlRole, functionValues);
     }
 
-
+    // CMI created in 03/2019.   Impossible configurations added in 08/09/2019. Distributions 15/09/2019
     /**
      * Reads an EventTablePotential from the Element xmlPotential
      * @param xmlPotential
@@ -240,7 +240,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
      * @return the EventTablePotential read
      * @throws PGMXParserException
      */
-    protected Potential getEventTablePotential
+    protected Potential getTransitionTablePotential
     (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables) throws PGMXParserException {
         Element xmlRootTable = getXMLRootTable( xmlPotential );
         double[] table = parseDoubles( xmlRootTable.getTextNormalize() );
@@ -248,6 +248,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         try {
             potential = new TransitionTablePotential(variables,xmlRole);
             potential.getTablePotential().setValues(table);
+            addImpossibleConfigurations(xmlPotential, probNet, potential);
         } catch(Exception e) {
             throw new PGMXParserException("Exception in .", xmlPotential);
         }
@@ -263,14 +264,17 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
      * @return the EventTablePotential read
      * @throws PGMXParserException
      */
-    protected Potential getEventTimeTablePotential
+    protected Potential getTimeToEventTablePotential
     (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables) throws PGMXParserException {
+        Element distribution = xmlPotential.getChild(XMLTags.VALUE.toString());
+        String distributionName = distribution.getAttributeValue(XMLAttributes.DISTRIBUTION.toString());
         Element xmlRootTable = getXMLRootTable( xmlPotential );
         double[] table = parseDoubles( xmlRootTable.getTextNormalize() );
-        TransitionTablePotential potential;
+        TimeToEventTablePotential potential;
         try {
-            potential = new TimeToEventTablePotential(variables,xmlRole);
-            potential.getTablePotential().setValues(table);
+            potential = new TimeToEventTablePotential(variables,xmlRole,distributionName);
+            potential.getTableWithEvents().getTablePotential().setValues(table);
+            addImpossibleConfigurations(xmlPotential, probNet,  potential);
         } catch(Exception e) {
             throw new PGMXParserException("Exception in .", xmlPotential);
         }
@@ -278,11 +282,57 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
 
     }
 
+    /**
+     * Reads impossible configurations from potentials implementing the ImpossibleConfiguration interface
+     * TODO change configurations for being used by all potentials with ImpossibleConfigurations
+     * TODO create the strings variables
+     * @param xmlPotential
+     * @param probNet
+     * @param potential
+     */
+    private void addImpossibleConfigurations(Element xmlPotential, ProbNet probNet, ImpossibleConfiguration potential) {
+        List<Configuration> impossibleConfigurations = potential.getImpossibleConfigurations();
+        Element eICs = xmlPotential.getChild("ImpossibleConfigurations");
 
+        if (eICs != null) {
+            List<Element> iCElements = eICs.getChildren();
+            for (Element iC : iCElements) {
+                List<Element> eFindings = iC.getChildren();
+                List<Finding> configuration = new ArrayList<Finding>();
+                for (Element eFinding : eFindings) {
+                    String variableName = eFinding.getAttribute("variable").getValue();
+                    String stateName = eFinding.getAttribute("state").getValue();
+                    Variable variable = null;
+                    State state = null;
+                    try {
+                        //TODO Change; think about configurations/EvidenceCases and make it independant from potential
+                        if (variableName.compareTo("Events") ==0){
+                            List<Variable> variables=null;
+                            if (potential instanceof TransitionTablePotential) {
+                               variables = ((TransitionTablePotential) potential).getTablePotential().getVariables();
+                          } else if   (potential instanceof TimeToEventTablePotential){
+                               variables = ((TransitionTablePotential) potential).getTablePotential().getVariables();
+                          }
+                          variable = variables.stream().filter(v -> v.getName().equals("Events"))
+                                  .findAny()
+                                  .orElse(null);
+                        } else
+                            variable = probNet.getVariable(variableName);
+                             state = variable.getState(stateName);
+                    } catch (NodeNotFoundException e) {
+                        e.printStackTrace();
+                    } catch (InvalidStateException e) {
+                        e.printStackTrace();
+                    }
 
+                    configuration.add(new Finding(variable, state));
+                }
+                impossibleConfigurations.add(new Configuration(configuration));
+            }
+        }
+    }
 
-
-
+    //CMF
 
 
 
