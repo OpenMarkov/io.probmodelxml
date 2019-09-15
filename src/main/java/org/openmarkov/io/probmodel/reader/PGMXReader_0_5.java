@@ -130,9 +130,11 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(ExactDistrPotential.class))) {
                 potential = getExactDistrPotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TransitionTablePotential.class))) {
+        //CMI Added 08/2019
             potential = getTransitionTablePotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TimeToEventTablePotential.class))) {
             potential = getTimeToEventTablePotential(eXMLPotential, probNet, xmlRole, variables);
+        //CMF
         } else {
             throw new PGMXParserException("Potential type " + sXMLPotentialType + " not supported", eXMLPotential);
         }
