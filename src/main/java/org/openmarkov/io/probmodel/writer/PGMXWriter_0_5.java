@@ -206,33 +206,55 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		} else if (potential instanceof AugmentedTablePotential) { // New from the previous version of the writer
 			getAugmentedTablePotential(potentialElement, ((AugmentedTablePotential) potential).getAugmentedTable());
 		}
-		//CMI distribution added 15/09/2019
+		//CMI encapsulated in 16/12/2019
 		if (potential instanceof TimeToEventTablePotential){
-			TimeToEventTablePotential timeToEventTablePotential = (TimeToEventTablePotential)potential;
-			Element dElement = new Element(XMLTags.VALUE.toString());
-				dElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), timeToEventTablePotential.getDistributionName());
-			potentialElement.addContent(dElement);
-				getValuesTablePotential(timeToEventTablePotential.getTableWithEvents().getTablePotential(), potentialElement);
-
-		//15/12/2019 Added Function Values to TimeToEvent Table Potential, TODO check if these functions will be extended to every TableWithEvents
-			if (timeToEventTablePotential.hasFunctionValues()){
-				writeTableWithFunctions(timeToEventTablePotential, potentialElement);
-			}
-
-			if (	((TimeToEventTablePotential) potential).hasImpossibleConfiguration()){
-				writeImpossibleConfiguration(((TimeToEventTablePotential) potential).getImpossibleConfigurations(), potentialElement);
-			}
+			getTransitonTablePotential(potential, potentialElement);
 		}
 		if (potential instanceof TransitionTablePotential)   {
-			getValuesTablePotential(((TransitionTablePotential) potential).getTablePotential(), potentialElement);
-			if (	((TransitionTablePotential) potential).hasImpossibleConfiguration()){
-				writeImpossibleConfiguration(((TransitionTablePotential) potential).getImpossibleConfigurations(), potentialElement);
-			}
+			getTransitonTablePotential(potential, potentialElement);
 		}
 
 		//CMF
 	}
 
+	// CMI 16/12/2019
+
+	/**
+	 * This method writes a TimeToEventTablePotential in the .pgmx
+	 * @param potential
+	 * @param potentialElement
+	 */
+	private void getTransitonTablePotential(Potential potential, Element potentialElement){
+		getValuesTablePotential(((TransitionTablePotential) potential).getTablePotential(), potentialElement);
+		if (	((TransitionTablePotential) potential).hasImpossibleConfiguration()){
+			writeImpossibleConfiguration(((TransitionTablePotential) potential).getImpossibleConfigurations(), potentialElement);
+		}
+
+	}
+
+	/**
+	 * This method writes a TransitionTablePotential in the .pgmx
+	 * @param potential
+	 * @param potentialElement
+	 */
+	private void getTimeToEventTablePotential(Potential potential, Element potentialElement) {
+		TimeToEventTablePotential timeToEventTablePotential = (TimeToEventTablePotential)potential;
+		Element dElement = new Element(XMLTags.VALUE.toString());
+		dElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), timeToEventTablePotential.getDistributionName());
+		potentialElement.addContent(dElement);
+		getValuesTablePotential(timeToEventTablePotential.getTableWithEvents().getTablePotential(), potentialElement);
+
+		//15/12/2019 Added Function Values to TimeToEvent Table Potential, TODO check if these functions will be extended to every TableWithEvents
+		if (timeToEventTablePotential.hasFunctionValues()){
+			writeTableWithFunctions(timeToEventTablePotential, potentialElement);
+		}
+
+		if (	((TimeToEventTablePotential) potential).hasImpossibleConfiguration()){
+			writeImpossibleConfiguration(((TimeToEventTablePotential) potential).getImpossibleConfigurations(), potentialElement);
+		}
+
+	}
+	//CMF
 	// CMI 09/2019
 	/**
 	 * TODO Look at Evidence Case and add
