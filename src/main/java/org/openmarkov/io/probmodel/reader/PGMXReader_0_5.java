@@ -271,11 +271,17 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         Element distribution = xmlPotential.getChild(XMLTags.VALUE.toString());
         String distributionName = distribution.getAttributeValue(XMLAttributes.DISTRIBUTION.toString());
         Element xmlRootTable = getXMLRootTable( xmlPotential );
+
         double[] table = parseDoubles( xmlRootTable.getTextNormalize() );
         TimeToEventTablePotential potential;
         try {
             potential = new TimeToEventTablePotential(variables,xmlRole,distributionName);
-            potential.getTableWithEvents().getTablePotential().setValues(table);
+            potential.getTableWithEvents().setValues(table);
+            // 15/12/2019 added functionValues to tableWithEvents
+            if (potential.hasFunctionValues()){
+                addFunctionValues(xmlPotential, potential);
+
+            }
             addImpossibleConfigurations(xmlPotential, probNet,  potential);
         } catch(Exception e) {
             throw new PGMXParserException("Exception in .", xmlPotential);
@@ -285,15 +291,32 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
     }
 
     /**
+     * 15/12/2019
+     * Added function values to TimeToEventTable
+     * @param xmlPotential
+     * @param potential
+     */
+    private void addFunctionValues(Element xmlPotential, TimeToEventTablePotential potential){
+
+        Element eFunctionValues = xmlPotential.getChild("FunctionValues");
+        List<Element> eFunctionValuesList = eFunctionValues.getChildren();
+        List<String> sFunctionValues = new ArrayList<>();
+        for (Element eFunctionValue:eFunctionValuesList){
+            sFunctionValues.add(eFunctionValue.getText());
+        }
+        potential.getTableWithEvents().getTableWithFunctions().setFunctionValues(sFunctionValues.stream().toArray(String[]::new));
+    }
+
+    /**
      * Reads impossible configurations from potentials implementing the ImpossibleConfiguration interface
      * TODO change configurations for being used by all potentials with ImpossibleConfigurations
      * TODO create the strings variables
      * @param xmlPotential
      * @param probNet
-     * @param potential
+     * @param potentialWithImpossibleConfigurations
      */
-    private void addImpossibleConfigurations(Element xmlPotential, ProbNet probNet, ImpossibleConfiguration potential) {
-        List<Configuration> impossibleConfigurations = potential.getImpossibleConfigurations();
+    private void addImpossibleConfigurations(Element xmlPotential, ProbNet probNet, ImpossibleConfiguration potentialWithImpossibleConfigurations) {
+        List<Configuration> impossibleConfigurations = potentialWithImpossibleConfigurations.getImpossibleConfigurations();
         Element eICs = xmlPotential.getChild("ImpossibleConfigurations");
 
         if (eICs != null) {
@@ -310,10 +333,10 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
                         //TODO Change; think about configurations/EvidenceCases and make it independant from potential
                         if (variableName.compareTo("Events") ==0){
                             List<Variable> variables=null;
-                            if (potential instanceof TransitionTablePotential) {
-                               variables = ((TransitionTablePotential) potential).getTablePotential().getVariables();
-                          } else if   (potential instanceof TimeToEventTablePotential){
-                               variables = ((TransitionTablePotential) potential).getTablePotential().getVariables();
+                            if (potentialWithImpossibleConfigurations instanceof TransitionTablePotential) {
+                               variables = ((TransitionTablePotential) potentialWithImpossibleConfigurations).getTablePotential().getVariables();
+                          } else if   (potentialWithImpossibleConfigurations instanceof TimeToEventTablePotential){
+                               variables = ((TransitionTablePotential) potentialWithImpossibleConfigurations).getTablePotential().getVariables();
                           }
                           variable = variables.stream().filter(v -> v.getName().equals("Events"))
                                   .findAny()

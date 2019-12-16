@@ -7,6 +7,7 @@
 
 package org.openmarkov.io.probmodel.writer;
 
+import org.apache.poi.ss.formula.functions.T;
 import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.io.ProbNetWriter;
 import org.openmarkov.core.io.format.annotation.FormatType;
@@ -207,10 +208,17 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		}
 		//CMI distribution added 15/09/2019
 		if (potential instanceof TimeToEventTablePotential){
+			TimeToEventTablePotential timeToEventTablePotential = (TimeToEventTablePotential)potential;
 			Element dElement = new Element(XMLTags.VALUE.toString());
-				dElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), ((TimeToEventTablePotential) potential).getDistributionName());
+				dElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), timeToEventTablePotential.getDistributionName());
 			potentialElement.addContent(dElement);
-				getValuesTablePotential(((TimeToEventTablePotential) potential).getTableWithEvents().getTablePotential(), potentialElement);
+				getValuesTablePotential(timeToEventTablePotential.getTableWithEvents().getTablePotential(), potentialElement);
+
+		//15/12/2019 Added Function Values to TimeToEvent Table Potential, TODO check if these functions will be extended to every TableWithEvents
+			if (timeToEventTablePotential.hasFunctionValues()){
+				writeTableWithFunctions(timeToEventTablePotential, potentialElement);
+			}
+
 			if (	((TimeToEventTablePotential) potential).hasImpossibleConfiguration()){
 				writeImpossibleConfiguration(((TimeToEventTablePotential) potential).getImpossibleConfigurations(), potentialElement);
 			}
@@ -227,7 +235,7 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 
 	// CMI 09/2019
 	/**
-	 * TODO Look at Evidence Case
+	 * TODO Look at Evidence Case and add
 	 * Write impossible configurations for Potentials implementing the ImpossibleConfiguration interface
 	 * @param impossibleConfigurations
 	 */
@@ -235,7 +243,7 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		Element icElements = new Element("ImpossibleConfigurations");
 		for (Configuration iConfiguration:impossibleConfigurations){
 			Element icElement = new Element("ImpossibleConfiguration");
-			for (Finding finding: iConfiguration.getConfiguration()){
+			for (Finding finding: iConfiguration.getFindings()){
 				Element findingElement = new Element(XMLTags.FINDING.toString());
 				findingElement.setAttribute("variable", finding.getVariable().getName());
 				if (finding.getVariable().getVariableType() == VariableType.FINITE_STATES) {
@@ -251,6 +259,25 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		potentialElement.addContent(icElements);
 	}
     //CMF
+
+  //CMI 15/12/2019
+
+	/**
+	 * Writes the function values of a TimeToEventPotential
+	 * @param timeToEventTablePotential
+	 */
+	private void   writeTableWithFunctions(TimeToEventTablePotential timeToEventTablePotential, Element potentialElement){
+		Element functionValuesElement = new Element("FunctionValues");
+
+		String[] functionValues = timeToEventTablePotential.getTableWithEvents().getTableWithFunctions().getFunctionValues();
+		for (int i = 0; i < functionValues.length ; i++) {
+			functionValuesElement.addContent(getFunctionElement(functionValues[i])) ;
+		}
+		potentialElement.addContent(functionValuesElement);
+	}
+
+	//CMF
+
 
 
 	/**
