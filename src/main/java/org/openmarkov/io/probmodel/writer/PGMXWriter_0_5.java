@@ -208,7 +208,7 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		}
 		//CMI encapsulated in 16/12/2019
 		if (potential instanceof TimeToEventTablePotential){
-			getTransitonTablePotential(potential, potentialElement);
+			getTimeToEventTablePotential(potential, potentialElement);
 		}
 		if (potential instanceof TransitionTablePotential)   {
 			getTransitonTablePotential(potential, potentialElement);
