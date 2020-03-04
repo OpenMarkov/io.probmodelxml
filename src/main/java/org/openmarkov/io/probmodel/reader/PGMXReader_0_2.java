@@ -1227,8 +1227,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
     /**
      * @param root . <code>Element</code>
      * @param probNet . <code>ProbNet</code>
-     * @throws PGMXParserException
-     * @throws Exception
+     * @throws PGMXParserException PGMXParserException
      */
     protected void getLinks( Element root, ProbNet probNet )
             throws PGMXParserException
@@ -1533,8 +1532,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
      * @param probNet
      * @param xmlRole
      * @param variables
-     * @return
-     * @throws PGMXParserException
+     * @return UniformPotential
      */
     protected UniformPotential getUniformPotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
                                                    List<Variable> variables ) {
@@ -1546,7 +1544,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
      * @param probNet
      * @param xmlRole
      * @param variables
-     * @return
+     * @return ProductPotential
      */
     protected ProductPotential getProductPotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
                                                    List<Variable> variables ) {
@@ -2091,7 +2089,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
     }
 
     /***
-     * Gets the <code>CycleLengthShift<code> potential for temporal chance variable
+     * Gets the <code>CycleLengthShift</code> potential for temporal chance variable
      *
      * @param xmlPotential
      * @param probNet
@@ -2145,8 +2143,8 @@ public class PGMXReader_0_2 implements ProbNetReader {
 
     /**
      * transform a text in a HTML string, if possible by a full substitution of the special characters "SymbolLT" and
-     * "SymbolGT" in the equivalent "<" and ">" Please, pay attention that the equivalent format "&lt" and "&gt" are not
-     * used here as JDOM is using the character "&" to start a definition of an entity Ref class, so we need to avoid
+     * "SymbolGT" in the equivalent "&lt;" and "&gt;" Please, pay attention that the equivalent format "&amp;lt;" and "&amp;gt;" are not
+     * used here as JDOM is using the character "&amp;" to start a definition of an entity Ref class, so we need to avoid
      * it.
      */
     protected String textToHtml( String htmlSection )

@@ -132,8 +132,6 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 	 *            . <code>ProbNet</code>
 	 * @param root
 	 *            . <code>Element</code>
-	 * @throws Exception
-	 *             <code>Exception</code>
 	 */
 	protected void writeXMLProbNet(ProbNet probNet, Element root) {
 		Element probNetElement = new Element(XMLTags.PROB_NET.toString());
@@ -225,7 +223,6 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 	 *            . <code>ProbNet</code>
 	 * @param probNetElement
 	 *            . <code>Element</code>
-	 * @throws Exception
 	 */
 	protected void getProbNetChildren(ProbNet probNet, Element probNetElement) {
 		getAdditionalConstraints(probNet, probNetElement, new Element(XMLTags.ADDITIONAL_CONSTRAINTS.toString()));
@@ -1381,9 +1378,9 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 
 	/**
 	 * transform a HTML string in a pure String by a full substitution of the
-	 * special HTML characters "<" and ">" in the equivalent "SymbolLT" and
-	 * "SymbolGT" Please, pay attention that the equivalent format "&lt" and
-	 * "&gt" are not used here as JDOM is using the character "&" to start a
+	 * special HTML characters "&lt;" and "&gt;" in the equivalent "SymbolLT" and
+	 * "SymbolGT" Please, pay attention that the equivalent format "&amp;lt;" and
+	 * "&amp;gt;" are not used here as JDOM is using the character "&amp;" to start a
 	 * definition of an entity Ref class, so we need to avoid it.
 	 */
 	protected String htmlToText(String htmlSection) {
