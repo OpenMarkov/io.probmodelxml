@@ -336,7 +336,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
                             if (potentialWithImpossibleConfigurations instanceof TransitionTablePotential) {
                                variables = ((TransitionTablePotential) potentialWithImpossibleConfigurations).getTablePotential().getVariables();
                           } else if   (potentialWithImpossibleConfigurations instanceof TimeToEventTablePotential){
-                               variables = ((TransitionTablePotential) potentialWithImpossibleConfigurations).getTablePotential().getVariables();
+                               variables = ((TimeToEventTablePotential) potentialWithImpossibleConfigurations).getTableWithEvents().getTablePotential().getVariables();
                           }
                           variable = variables.stream().filter(v -> v.getName().equals("Events"))
                                   .findAny()
@@ -344,9 +344,11 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
                         } else
                             variable = probNet.getVariable(variableName);
                              state = variable.getState(stateName);
-                    } catch (NodeNotFoundException e) {
-                        e.printStackTrace();
-                    } catch (InvalidStateException e) {
+//                    } catch (NodeNotFoundException e) {
+//                        e.printStackTrace();
+//                    } catch (InvalidStateException e) {
+//                        e.printStackTrace();
+                    } catch (Exception e){
                         e.printStackTrace();
                     }
 
