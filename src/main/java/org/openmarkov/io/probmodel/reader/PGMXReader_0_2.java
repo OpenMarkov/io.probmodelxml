@@ -1381,6 +1381,13 @@ public class PGMXReader_0_2 implements ProbNetReader {
                 {
                     variables.add( variable );
                 }
+                //CMI 10/01/2020 -- self loop variables in event noces
+                else{
+                    if (variable.getVariableType()==VariableType.EVENT)
+                        variables.add(variable);
+                }
+                //CMF
+
             }
         }
 
