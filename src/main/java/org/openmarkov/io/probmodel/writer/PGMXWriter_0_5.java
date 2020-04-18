@@ -7,7 +7,6 @@
 
 package org.openmarkov.io.probmodel.writer;
 
-import org.apache.poi.ss.formula.functions.T;
 import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.io.ProbNetWriter;
 import org.openmarkov.core.io.format.annotation.FormatType;
@@ -16,6 +15,7 @@ import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.*;
 import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 
+import org.openmarkov.core.model.network.potential.treeadd.TreeWithEventsPotential;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 
@@ -206,7 +206,7 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		} else if (potential instanceof AugmentedTablePotential) { // New from the previous version of the writer
 			getAugmentedTablePotential(potentialElement, ((AugmentedTablePotential) potential).getAugmentedTable());
 		}
-		//CMI encapsulated in 16/12/2019
+		//CMI encapsulated in 16/12/2019 - 15/04/2020 added IncrementPotential and Tree With Events Ptential
 		if (potential instanceof TimeToEventTablePotential){
 			getTimeToEventTablePotential(potential, potentialElement);
 		}
@@ -214,7 +214,12 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 			getTransitonTablePotential(potential, potentialElement);
 		}
 
+		if (potential instanceof TreeWithEventsPotential)   {
+			getTreeWithEventsPotential( probNet, potential, potentialElement);
+		}
+
 		//CMF
+
 	}
 
 	// CMI 16/12/2019
@@ -289,6 +294,7 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 	 * @param timeToEventTablePotential
 	 */
 	private void   writeTableWithFunctions(TimeToEventTablePotential timeToEventTablePotential, Element potentialElement){
+		//TODO move "FunctionValues"
 		Element functionValuesElement = new Element("FunctionValues");
 
 		String[] functionValues = timeToEventTablePotential.getTableWithEvents().getTableWithFunctions().getFunctionValues();
@@ -300,6 +306,26 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 
 	//CMF
 
+
+
+	//CMI 15/04/2020
+
+
+	private void getTreeWithEventsPotential(ProbNet probNet, Potential potential, Element potentialElement) {
+		//TODO move "FunctionValues"
+		TreeWithEventsPotential treeWithEventsPotential = (TreeWithEventsPotential) potential;
+		List<Variable> events =treeWithEventsPotential.getEvents();
+
+		for (Variable event:events){
+//			writeVariableName(event, dElement);
+			getTreeAddPotential(treeWithEventsPotential.getTree(event), potentialElement, probNet);
+		}
+
+
+	}
+
+
+	//CMF
 
 
 	/**

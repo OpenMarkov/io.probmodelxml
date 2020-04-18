@@ -9,7 +9,9 @@ package org.openmarkov.io.probmodel.reader;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import org.jdom2.Content;
 import org.jdom2.Element;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NodeNotFoundException;
@@ -18,7 +20,9 @@ import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.*;
 import org.openmarkov.core.model.network.potential.plugin.PotentialManager;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeWithEventsPotential;
 import org.openmarkov.io.probmodel.exception.PGMXParserException;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
@@ -130,11 +134,15 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(ExactDistrPotential.class))) {
                 potential = getExactDistrPotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TransitionTablePotential.class))) {
-        //CMI Added 08/2019
+        //CMI Added 08/2019 - 15/04/2020 added IncrementPotential and TreeWithEventsPotential
             potential = getTransitionTablePotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TimeToEventTablePotential.class))) {
             potential = getTimeToEventTablePotential(eXMLPotential, probNet, xmlRole, variables);
-        //CMF
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(IncrementPotential.class))) {
+            potential = getIncrementPotential(eXMLPotential, probNet, xmlRole, variables);
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TreeWithEventsPotential.class))) {
+            potential = getTreeWithEventsPotential(eXMLPotential, probNet, xmlRole, variables);
+            //CMF
         } else {
             throw new PGMXParserException("Potential type " + sXMLPotentialType + " not supported", eXMLPotential);
         }
@@ -359,12 +367,54 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         }
     }
 
+
+    protected Potential getIncrementPotential
+            (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables) throws PGMXParserException {
+        IncrementPotential potential;
+        try {
+            potential = new IncrementPotential(variables,xmlRole);
+        } catch(Exception e) {
+            throw new PGMXParserException("Exception in .", xmlPotential);
+        }
+        return potential;
+
+    }
+
+    protected Potential getTreeWithEventsPotential
+            (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables) throws PGMXParserException {
+        Element xmlRootTable = getXMLRootTable( xmlPotential );
+
+        TreeWithEventsPotential potential=null;
+        try {
+            potential = new TreeWithEventsPotential(variables,xmlRole);
+            List<Variable> noEventVariables = variables.subList(1, variables.size()).stream().filter(variable -> variable.getVariableType()!=VariableType.EVENT ).collect(Collectors.toList());
+            int i=1;
+            while (xmlPotential.getChildren().size() >1) {
+                // Each TreeADD is encoded by two elements: Top Variable and Branches
+                // It is coded this way to use getTreeADDBranches instead of repeating code. TODO merge
+                //Top Variable + branches
+                Element xmlTopVariable = xmlPotential.getChild(XMLTags.TOP_VARIABLE.toString() );
+                Variable topVariable = getVariable(xmlTopVariable, probNet);
+                xmlPotential.removeContent(1);
+                List<Variable> branchVariables = new ArrayList<>();
+                branchVariables.add(variables.get(0));
+                branchVariables.add(topVariable);
+                branchVariables.addAll(noEventVariables);
+                List<TreeADDBranch> branches = getTreeADDBranches(xmlPotential, probNet, topVariable, xmlRole, branchVariables);
+                xmlPotential.removeContent(1);
+                TreeADDPotential treeADDPotential = new TreeADDPotential(variables, topVariable, xmlRole, branches);
+                potential.setTree(topVariable, treeADDPotential);
+
+            }
+        } catch(Exception e) {
+//            throw new PGMXParserException("Exception in .", xmlPotential);
+            e.printStackTrace();
+        }
+        return potential;
+
+    }
+
     //CMF
-
-
-
-
-
 
 
 

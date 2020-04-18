@@ -26,6 +26,7 @@ import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.Properties;
 import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
+import org.openmarkov.core.model.network.constraint.OnlySelfLoopsWithEventAndChanceNodes;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
@@ -1381,9 +1382,9 @@ public class PGMXReader_0_2 implements ProbNetReader {
                 {
                     variables.add( variable );
                 }
-                //CMI 10/01/2020 -- self loop variables in event noces
+                //CMI 10/01/2020 -- self loop variables in event noces; 18/04/2020 --self loop in Event an Chance nodes allowed in DESNets
                 else{
-                    if (variable.getVariableType()==VariableType.EVENT)
+                    if (probNet.hasConstraint(OnlySelfLoopsWithEventAndChanceNodes.class))
                         variables.add(variable);
                 }
                 //CMF
@@ -1460,6 +1461,16 @@ public class PGMXReader_0_2 implements ProbNetReader {
                             : new TreeADDBranch( thresholds.get( 0 ), thresholds.get( 1 ), rootVariable,
                             reference, parentVariables );
                 }
+                //CMI - 18/04/2020 - added type event for be used in TreeWithEventsPotential
+                else if (rootVariable.getVariableType() == VariableType.EVENT){
+                    List<State> states = new ArrayList<>();
+                    states.add(new State("event"));
+                            branch =
+                            ( potential != null ) ? new TreeADDBranch( Arrays.asList(rootVariable.getStates()), rootVariable, potential, parentVariables )
+                                    : new TreeADDBranch( states, rootVariable, reference, parentVariables );
+                }
+
+                //CMF
                 if ( xmlLabel != null )
                 {
                     branch.setLabel( xmlLabel.getText() );
