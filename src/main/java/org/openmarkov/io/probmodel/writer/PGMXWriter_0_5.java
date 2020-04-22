@@ -313,7 +313,6 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 
 
 	private void getTreeWithEventsPotential(ProbNet probNet, Potential potential, Element potentialElement) {
-		//TODO move "FunctionValues"
 		TreeWithEventsPotential treeWithEventsPotential = (TreeWithEventsPotential) potential;
 		List<Variable> events =treeWithEventsPotential.getEvents();
 
