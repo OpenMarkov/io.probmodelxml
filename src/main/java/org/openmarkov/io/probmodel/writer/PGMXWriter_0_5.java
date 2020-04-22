@@ -7,6 +7,7 @@
 
 package org.openmarkov.io.probmodel.writer;
 
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.io.ProbNetWriter;
 import org.openmarkov.core.io.format.annotation.FormatType;
@@ -318,7 +319,11 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 
 		for (Variable event:events){
 //			writeVariableName(event, dElement);
-			getTreeAddPotential(treeWithEventsPotential.getTree(event), potentialElement, probNet);
+			try {
+				getTreeAddPotential(treeWithEventsPotential.getTree(event), potentialElement, probNet);
+			} catch (IncompatibleEvidenceException e) {
+				e.printStackTrace();
+			}
 		}
 
 
