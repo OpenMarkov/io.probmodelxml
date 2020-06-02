@@ -14,20 +14,21 @@ import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.*;
 import org.openmarkov.core.model.network.potential.plugin.PotentialType;
-
+import org.openmarkov.core.oopn.OOPNet;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import org.jdom2.Element;
 
 /**
  * @author Manuel Arias
- * @version 0.2
+ * @version 0.5
  */
-@FormatType(name = "PGMXWriter0_2",  version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Writer")
+@FormatType(name = "PGMXWriter0_5",  version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Writer")
 public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 
 	// Methods
@@ -49,7 +50,73 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		formatVersionNumber= "0.5.0";
 		super.writeProbNet(netName, probNet, evidences);
 	}
+	
+	/**
+	 * @param probNet
+	 *            . <code>ProbNet</code>
+	 * @param probNetElement
+	 *            . <code>Element</code>
+	 */
+	protected void getProbNetChildren(ProbNet probNet, Element probNetElement) {
+		getAdditionalConstraints(probNet, probNetElement, new Element(XMLTags.ADDITIONAL_CONSTRAINTS.toString()));
+		getProbNetComment(probNet, probNetElement, new Element(XMLTags.COMMENT.toString()));
+		getDecisionCriteria(probNet, probNetElement, new Element(XMLTags.DECISION_CRITERIA.toString()));
+		getAgents(probNet, probNetElement, new Element(XMLTags.AGENTS.toString()));
+		getLanguage(probNet, probNetElement, new Element(XMLTags.LANGUAGE.toString()));
+		getTemporaUnit(probNet, probNetElement);
+		getAdditionalProperties(probNet, probNetElement);
+		getVariables(probNet, probNetElement, new Element(XMLTags.VARIABLES.toString()));
+		getLinks(probNet, probNetElement, new Element(XMLTags.LINKS.toString()));
+		getPotentials(probNet, probNetElement, new Element(XMLTags.POTENTIALS.toString()));
+
+		// OOPN start
+		if (probNet instanceof OOPNet)
+			getOOPN((OOPNet) probNet, probNetElement, new Element(XMLTags.OOPN.toString()));
+		// OOPN end
+	}
+
+	/**
+	 * @param probNet
+	 *            . <code>ProbNet</code>
+	 * @param probNetElement
+	 *            . <code>Element</code>
+	 * @param additionalPropertiesElement
+	 *            . <code>Properties</code>
+	 */
+	protected void getAdditionalProperties(ProbNet probNet, Element probNetElement) {
+		Element propertiesElement = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
+		Set<String> additionalProperties = probNet.additionalProperties.keySet();
+		if (additionalProperties != null && additionalProperties.size() > 0) {
+			for (String propertyName : additionalProperties) {
+				if (probNet.additionalProperties.get(propertyName) != null) {
+					Element propertyElement = new Element(XMLTags.PROPERTY.toString());
+					propertyElement.setAttribute(XMLAttributes.NAME.toString(), propertyName);
+					propertyElement.setAttribute(XMLAttributes.VALUE.toString(),
+							probNet.additionalProperties.get(propertyName).toString());
+					propertiesElement.addContent(propertyElement);
+				}
+			}
+			probNetElement.addContent(propertiesElement);
+		}
+	}
+
+
     
+	/**
+	 * @param properties
+	 * @return Element
+	 */
+	protected Element getPropertiesElement(Properties properties) {
+		Element additionalPropertiesElement = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
+		for (String propertyName : properties.getKeySet()) {
+			Element propertyElement = new Element(XMLTags.PROPERTY.toString());
+			propertyElement.setAttribute(XMLAttributes.NAME.toString(), propertyName);
+			propertyElement.setAttribute(XMLAttributes.VALUE.toString(), properties.get(propertyName).toString());
+			additionalPropertiesElement.addContent(propertyElement);
+		}
+		return additionalPropertiesElement;
+	}
+
 	/**
 	 * @param probNet
 	 * @param root

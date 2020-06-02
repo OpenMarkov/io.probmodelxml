@@ -231,7 +231,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 		getAgents(probNet, probNetElement, new Element(XMLTags.AGENTS.toString()));
 		getLanguage(probNet, probNetElement, new Element(XMLTags.LANGUAGE.toString()));
 		getTemporaUnit(probNet, probNetElement);
-		getAdditionalProperties(probNet, probNetElement, new Element(XMLTags.ADDITIONAL_PROPERTIES.toString()));
+		getAdditionalProperties(probNet, probNetElement);
 		getVariables(probNet, probNetElement, new Element(XMLTags.VARIABLES.toString()));
 		getLinks(probNet, probNetElement, new Element(XMLTags.LINKS.toString()));
 		getPotentials(probNet, probNetElement, new Element(XMLTags.POTENTIALS.toString()));
@@ -262,18 +262,18 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 	 * @param additionalPropertiesElement
 	 *            . <code>Properties</code>
 	 */
-	protected void getAdditionalProperties(ProbNet probNet, Element probNetElement,
-										   Element additionalPropertiesElement) {
+	protected void getAdditionalProperties(ProbNet probNet, Element probNetElement) {
+		Element propertiesElement = new Element(XMLTags.PROPERTIES.toString());
 		for (String propertyName : probNet.additionalProperties.keySet()) {
 			if (probNet.additionalProperties.get(propertyName) != null) {
 				Element propertyElement = new Element(XMLTags.PROPERTY.toString());
 				propertyElement.setAttribute(XMLAttributes.NAME.toString(), propertyName);
 				propertyElement.setAttribute(XMLAttributes.VALUE.toString(),
 						probNet.additionalProperties.get(propertyName).toString());
-				additionalPropertiesElement.addContent(propertyElement);
+				propertiesElement.addContent(propertyElement);
 			}
 		}
-		probNetElement.addContent(additionalPropertiesElement);
+		probNetElement.addContent(propertiesElement);
 	}
 
 	/**
@@ -315,7 +315,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 							Properties properties) {
 		agentElement.setAttribute(XMLAttributes.NAME.toString(), agentName);
 		if (properties != null && properties.size() > 0) {
-			Element additionalPropertiesElement = getAdditionalPropertiesElement(properties);
+			Element additionalPropertiesElement = getPropertiesElement(properties);
 			agentElement.addContent(additionalPropertiesElement);
 		}
 	}
@@ -359,8 +359,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 	 * @param properties
 	 * @return Element
 	 */
-	protected Element getAdditionalPropertiesElement(Properties properties) {
-		Element additionalPropertiesElement = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
+	protected Element getPropertiesElement(Properties properties) {
+		Element additionalPropertiesElement = new Element(XMLTags.PROPERTIES.toString());
 		for (String propertyName : properties.getKeySet()) {
 			Element propertyElement = new Element(XMLTags.PROPERTY.toString());
 			propertyElement.setAttribute(XMLAttributes.NAME.toString(), propertyName);
