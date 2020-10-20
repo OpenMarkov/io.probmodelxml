@@ -247,6 +247,8 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		TimeToEventTablePotential timeToEventTablePotential = (TimeToEventTablePotential)potential;
 		Element dElement = new Element(XMLTags.VALUE.toString());
 		dElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), timeToEventTablePotential.getDistributionName());
+		//08/10/2020
+		dElement.setAttribute(XMLAttributes.PARAMETRIZATION.toString(), timeToEventTablePotential.getParametrizationName());
 		potentialElement.addContent(dElement);
 		getValuesTablePotential(timeToEventTablePotential.getTableWithEvents().getTablePotential(), potentialElement);
 

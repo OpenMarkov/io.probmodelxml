@@ -278,12 +278,15 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
     (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables) throws PGMXParserException {
         Element distribution = xmlPotential.getChild(XMLTags.VALUE.toString());
         String distributionName = distribution.getAttributeValue(XMLAttributes.DISTRIBUTION.toString());
+        //08/10/2020 -parametrization added
+        String distributionParametrization = distribution.getAttributeValue(XMLAttributes.PARAMETRIZATION.toString());
+
         Element xmlRootTable = getXMLRootTable( xmlPotential );
 
         double[] table = parseDoubles( xmlRootTable.getTextNormalize() );
         TimeToEventTablePotential potential;
         try {
-            potential = new TimeToEventTablePotential(variables,xmlRole,distributionName);
+            potential = new TimeToEventTablePotential(variables,xmlRole,distributionName, distributionParametrization);
             potential.getTableWithEvents().setValues(table);
             // 15/12/2019 added functionValues to tableWithEvents
             if (potential.hasFunctionValues()){
@@ -402,7 +405,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
                 branchVariables.addAll(noEventVariables);
                 List<TreeADDBranch> branches = getTreeADDBranches(xmlPotential, probNet, topVariable, xmlRole, branchVariables);
                 xmlPotential.removeContent(1);
-                TreeADDPotential treeADDPotential = new TreeADDPotential(variables, topVariable, xmlRole, branches);
+                TreeADDPotential treeADDPotential = new TreeADDPotential(branchVariables, topVariable, xmlRole, branches);
                 potential.setTree(topVariable, treeADDPotential);
 
             }
