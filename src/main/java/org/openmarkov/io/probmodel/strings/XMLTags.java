@@ -55,6 +55,9 @@ public enum XMLTags implements Serializable {
     NUMERIC_VALUE("NumericValue"),
 	NUMERIC_VARIABLES("NumericVariables"),
 	OPEN_MARKOV_XML("OpenMarkov"),
+	//CMI - 24/10/2020 - Event queue behaviour in DESNets
+	ALWAYS_APPEND("AlwaysAppend"),
+	//CMF
 	//CMI
 	//For Univariate
 	PARAMETERS("Parameters"),
@@ -111,7 +114,7 @@ public enum XMLTags implements Serializable {
     OOPN("OON")	
     // TODO OOPN end
 	;
-	
+
 	private int type;
 	
 	private String name;

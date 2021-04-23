@@ -331,8 +331,27 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 	}
 
 
-	//CMF
+	//CMI 25/10/2020 - Method overridden to add property to events in DESNets
 
+
+	/**
+	 * @param variableElement
+	 * @param additionalElement
+	 * @param node
+	 */
+	@Override
+	protected void getAdditionalProperties(Element variableElement, Element additionalElement, Node node) {
+		super.getAdditionalProperties(variableElement, additionalElement, node);
+		if ((node.getNodeType() == NodeType.EVENT)){
+			if (additionalElement.getParent() ==null) variableElement.addContent(additionalElement);
+			Element propertyElement = new Element(XMLTags.PROPERTY.toString());
+			propertyElement.setAttribute(XMLAttributes.NAME.toString(), XMLTags.ALWAYS_APPEND.toString());
+			propertyElement.setAttribute(XMLAttributes.VALUE.toString(), Boolean.toString(node.isAlwaysAppend()));
+			additionalElement.addContent(propertyElement);
+		}
+	}
+
+	//CMF
 
 	/**
 	 * Adds an UnivariateDistrPotential to the XML structure

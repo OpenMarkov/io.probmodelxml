@@ -732,12 +732,6 @@ public class PGMXReader_0_2 implements ProbNetReader {
         // States & intervals
         State[] states = null;
 
-        if (nodeType ==NodeType.EVENT){
-            variable = new Variable( variableName);
-            variable.setVariableType(VariableType.EVENT);
-        } else
-
-
         if ( ( nodeType == NodeType.CHANCE ) || ( nodeType == NodeType.DECISION ) )
         {
             if ( ( variableType == VariableType.FINITE_STATES ) || ( variableType == VariableType.DISCRETIZED ) )

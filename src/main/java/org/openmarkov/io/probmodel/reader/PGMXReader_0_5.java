@@ -8,12 +8,11 @@
 package org.openmarkov.io.probmodel.reader;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.jdom2.Content;
 import org.jdom2.Element;
-import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
@@ -32,6 +31,42 @@ import org.openmarkov.io.probmodel.strings.XMLTags;
  */
 @FormatType(name = "PGMXReader", version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Reader")
 public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
+
+
+    //CMI 24/10/2020 - Added Event queue behaviour property
+    @Override
+    protected void loadVariableAdvancedInformation( Element variableElement, ProbNet probNet, VariableType variableType,
+                                                    NodeType nodeType, String variableName ) throws PGMXParserException{
+        super.loadVariableAdvancedInformation(variableElement,probNet,variableType,nodeType,variableName);
+        if (nodeType.equals(NodeType.EVENT)){
+            try {
+                Node node = probNet.getNode(variableName);
+                Variable variable = node.getVariable();
+                // 24/10/2020 moved from parent
+                variable.setVariableType(VariableType.EVENT);
+                //
+                // In parent method properties is a local variable. Consider moving to a class field
+                HashMap<String, String> properties = getProperties( variableElement );
+                //With conditional for compatibility with models created before adding events behaviour
+                if ( properties.get( XMLTags.ALWAYS_APPEND.toString() ) != null ) {
+                    boolean alwaysAppend =
+                            Boolean.parseBoolean( properties.get(XMLTags.ALWAYS_APPEND.toString()) );
+                    node.setAlwaysAppend(alwaysAppend);
+                    node.additionalProperties.remove(XMLTags.ALWAYS_APPEND.toString());
+
+                }
+
+            } catch (NodeNotFoundException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+    //CMF
+
+
+
+
+
 
     /**
      * @param probNet
