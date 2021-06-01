@@ -104,6 +104,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
             Temporal fix; to be reviewed when the new tables are implemented
             Currently, a "UnivariateDistr, exact" is mapped to a ExactDistrPotential when Nodetype is UTILITY or TablePotential otherwise
          */
+            //"exact" is hardcoded: to be replaced
          if (eXMLPotential.getAttributeValue(XMLAttributes.DISTRIBUTION.toString()).equalsIgnoreCase("exact")) {
              Element xmlRootTable = getXMLRootTable(eXMLPotential);
              double[] table = parseDoubles(xmlRootTable.getTextNormalize());
