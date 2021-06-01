@@ -13,6 +13,7 @@ import java.util.List;
 import org.jdom2.Element;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
+import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.*;
@@ -76,7 +77,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
                     potential = getTablePotential(eXMLPotential, probNet, xmlRole, variables);
                 }
             }
-            //CMF
+
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TreeADDPotential.class))) {
             potential = getTreeADDPotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(CycleLengthShift.class))) {
@@ -99,6 +100,29 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(FunctionPotential.class))) {
             potential = getFunctionPotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(UnivariateDistrPotential.class))) {
+         /* Issue 383 01/06/2021
+            Temporal fix; to be reviewed when the new tables are implemented
+            Currently, a "UnivariateDistr, exact" is mapped to a ExactDistrPotential when Nodetype is UTILITY or TablePotential otherwise
+         */
+         if (eXMLPotential.getAttributeValue(XMLAttributes.DISTRIBUTION.toString()).equalsIgnoreCase("exact")) {
+             Element xmlRootTable = getXMLRootTable(eXMLPotential);
+             double[] table = parseDoubles(xmlRootTable.getTextNormalize());
+             TablePotential tablePotential = new TablePotential(variables, xmlRole, table);
+             Element xmlRootUncertainValues = eXMLPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString());
+             if (xmlRootUncertainValues != null) {
+                 tablePotential.setUncertainValues(getUncertainValues(xmlRootUncertainValues));
+             }
+             // Same problem with utility nodes and ExactDistrPotential
+             if (probNet.getNode(variables.get(0)).getNodeType() == NodeType.UTILITY) {
+                 ExactDistrPotential exactDistrPotential = new ExactDistrPotential(variables, xmlRole, table);
+                 return exactDistrPotential;
+             }
+
+             return tablePotential;
+
+         }
+         //CMF End Fixing Issue 383
+
             potential = getUnivariateDistrPotential(eXMLPotential, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(DeltaPotential.class))) {
             potential = getDeltaPotential(eXMLPotential, probNet, xmlRole, variables); 
@@ -107,7 +131,9 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(BinomialPotential.class))) {
             potential = getBinomialPotential(eXMLPotential, probNet, xmlRole, variables);     
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(ExactDistrPotential.class))) {
-                potential = getExactDistrPotential(eXMLPotential, probNet, xmlRole, variables);
+            potential = getExactDistrPotential(eXMLPotential, probNet, xmlRole, variables);
+
+
         } else {
             throw new PGMXParserException("Potential type " + sXMLPotentialType + " not supported", eXMLPotential);
         }
