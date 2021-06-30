@@ -94,8 +94,8 @@ public class PGMXReader_0_2 implements ProbNetReader {
      */
     public ProbNetInfo loadProbNetInfo( Element root, String netName ) throws ParserException {
 
-        String strVersion = root.getAttributeValue( XMLAttributes.FORMAT_VERSION.toString() );
-        PGMXReader_0_2 reader = ReaderFactory.getReader( strVersion );
+        String formatVersion = root.getAttributeValue( XMLAttributes.FORMAT_VERSION.toString() );
+        PGMXReader_0_2 reader = ReaderFactory.getReader( formatVersion );
         ProbNet probNet = reader.getProbNet( root, netName );
         reader.getInferenceOptions( root, probNet );
         List<EvidenceCase> evidence = reader.getEvidence( root, probNet );
@@ -714,7 +714,8 @@ public class PGMXReader_0_2 implements ProbNetReader {
         return variableElement.getChild( XMLTags.STATES.toString() );
     }
 
-    protected void loadVariableAdvancedInformation( Element variableElement, ProbNet probNet, VariableType variableType,
+    @SuppressWarnings("unlikely-arg-type")
+	protected void loadVariableAdvancedInformation( Element variableElement, ProbNet probNet, VariableType variableType,
                                                     NodeType nodeType, String variableName )
             throws PGMXParserException
     {
@@ -813,7 +814,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
         HashMap<String, String> properties = getProperties( variableElement );
 
         // Remove obsolete properties
-        if (properties.get(XMLTags.TITLE) != null) {
+		if (properties.get(XMLTags.TITLE) != null) {
             properties.remove(XMLTags.TITLE);
         }
         if (properties.get(XMLTags.RELEVANCE) != null) {
@@ -1356,7 +1357,6 @@ public class PGMXReader_0_2 implements ProbNetReader {
             throws PGMXParserException
     {
         // get variables
-        int a;
         Element xmlRootVariables = getXMLPotentialVariables( xmlPotential );
         List<Variable> variables = new ArrayList<Variable>();
         // List of variables referenced in this potential

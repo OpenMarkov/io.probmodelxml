@@ -51,7 +51,7 @@ public class ReaderFactory {
     		reader = new PGMXReader_0_2();
     		break;
     	case V05:
-    		reader = new PGMXReader_0_5();
+    		reader = new PGMXReader_1_0();
     		break;
    		// Extension point in future parser versions.
     	default:

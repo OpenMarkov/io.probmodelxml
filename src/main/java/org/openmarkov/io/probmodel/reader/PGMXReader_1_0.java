@@ -13,7 +13,6 @@ import java.util.List;
 import org.jdom2.Element;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
-import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.*;
@@ -26,8 +25,8 @@ import org.openmarkov.io.probmodel.strings.XMLTags;
 /**
  * @author Manuel Arias
  */
-@FormatType(name = "PGMXReader", version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Reader")
-public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
+@FormatType(name = "PGMXReader", version = "1.0", extension = "pgmx", description = "OpenMarkov.1.0", role = "Reader")
+public class PGMXReader_1_0 extends PGMXReader_0_2 implements ProbNetReader {
 
 	/**
 	 * @param probNet

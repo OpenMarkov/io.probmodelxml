@@ -18,7 +18,6 @@ import org.openmarkov.core.oopn.OOPNet;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -28,8 +27,8 @@ import org.jdom2.Element;
  * @author Manuel Arias
  * @version 0.5
  */
-@FormatType(name = "PGMXWriter0_5",  version = "0.5", extension = "pgmx", description = "OpenMarkov.0.5", role = "Writer")
-public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
+@FormatType(name = "PGMXWriter0_5",  version = "1.0", extension = "pgmx", description = "OpenMarkov.1.0", role = "Writer")
+public class PGMXWriter_1_0 extends PGMXWriter_0_2 implements ProbNetWriter {
 
 	// Methods
 	/**
@@ -37,7 +36,7 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 	 * @param probNet
 	 */
 	public void writeProbNet(String netName, ProbNet probNet) throws WriterException {
-		formatVersionNumber= "0.5.0";
+		formatVersion= "1.0.0";
 		super.writeProbNet(netName, probNet);
 	}
 
@@ -47,7 +46,7 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 	 * @param evidences list of evidence cases
 	 */
 	public void writeProbNet(String netName, ProbNet probNet, List<EvidenceCase> evidences) throws WriterException {
-		formatVersionNumber= "0.5.0";
+		formatVersion= "1.0.0";
 		super.writeProbNet(netName, probNet, evidences);
 	}
 	
@@ -214,8 +213,8 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 	 * @param potentialElement
 	 */
 	protected void getPotentialAttributesAndVariables(Potential potential, Element potentialElement) {
-		TablePotential tablePotential = null;
 		/*
+         * TablePotential tablePotential = null;
 		 * if (potential instanceof ExactDistrPotential) { ExactDistrPotential
 		 * exactDistrPotential = (ExactDistrPotential) potential; tablePotential =
 		 * exactDistrPotential.getTablePotential(); } Potential wrapped = tablePotential

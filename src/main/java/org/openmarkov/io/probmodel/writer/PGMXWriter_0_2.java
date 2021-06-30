@@ -51,10 +51,10 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 
 	// Attributes
 	/** The version format */
-	protected String formatVersionNumber = "";
+	protected String formatVersion = "";
 
 	public PGMXWriter_0_2() {
-		formatVersionNumber= "0.2.0";
+		formatVersion= "0.2.0";
 	}
 
 	// Methods
@@ -75,7 +75,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 		UtilParameters.manageParametersWriter(netName, probNet);
 		// PrintWriter out = new PrintWriter(new FileOutputStream(netName));
 		Element root = new Element("ProbModelXML");
-		root.setAttribute(XMLAttributes.FORMAT_VERSION.toString(), formatVersionNumber.toString());
+		root.setAttribute(XMLAttributes.FORMAT_VERSION.toString(), formatVersion.toString());
 		try {
 			writeXMLProbNet(probNet, root);
 			writeInferenceOptions(probNet, root);
