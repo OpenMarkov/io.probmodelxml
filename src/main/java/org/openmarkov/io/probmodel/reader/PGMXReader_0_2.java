@@ -639,31 +639,27 @@ public class PGMXReader_0_2 implements ProbNetReader {
     /**
      * @param root . <code>Element</code>
      */
-    protected String getProbNetComment( Element root, ProbNet probNet )
-    {
+    protected String getProbNetComment( Element root, ProbNet probNet ) {
         Element xmlComments = root.getChild( XMLTags.COMMENT.toString() );
-        if ( xmlComments != null )
-        {
+        String comment = null;
+        if ( xmlComments != null) {
             String showCommentWhenOpening = xmlComments.getAttributeValue( XMLAttributes.SHOW_COMMENT.toString() );
             probNet.setShowCommentWhenOpening( Boolean.valueOf( showCommentWhenOpening ) );
-            String comment = xmlComments.getText();
-            return textToHtml( comment );
+            comment = textToHtml(xmlComments.getText());
         }
-        return "";
+        return comment = comment == null ? "" : comment;
     }
 
     /**
      * @param root . <code>Element</code>
      */
-    protected String getComment( Element root )
-    {
+    protected String getComment( Element root ) {
         Element xmlComments = root.getChild( XMLTags.COMMENT.toString() );
-        if ( xmlComments != null )
-        {
-            String comment = xmlComments.getText();
-            return textToHtml( comment );
+        String comment = null;
+        if ( xmlComments != null ) {
+            comment = textToHtml(xmlComments.getText());
         }
-        return "";
+        return comment = comment == null ? "" : comment;
     }
 
     /**
@@ -686,17 +682,14 @@ public class PGMXReader_0_2 implements ProbNetReader {
     }
 
     protected void loadVariables( List<Element> xmlVariables, ProbNet probNet )
-            throws PGMXParserException
-    {
-        for ( Element variableElement : xmlVariables )
-        { // Variables
+            throws PGMXParserException {
+        for ( Element variableElement : xmlVariables ) {
             loadVariable( variableElement, probNet );
         }
     }
 
     protected void loadVariable( Element variableElement, ProbNet probNet )
-            throws PGMXParserException
-    {
+            throws PGMXParserException {
         VariableType variableType = getXMLVariableType( variableElement );
         NodeType nodeType = getXMLNodeType( variableElement );
         String variableName = getVariableName( variableElement );
@@ -704,42 +697,53 @@ public class PGMXReader_0_2 implements ProbNetReader {
         loadVariableAdvancedInformation( variableElement, probNet, variableType, nodeType, variableName );
     }
 
-    protected String getVariableName( Element variableElement )
-    {
+    protected String getVariableName( Element variableElement ) {
         return variableElement.getAttributeValue( XMLAttributes.NAME.toString() );
     }
 
-    protected Element getXMLRootStates( Element variableElement )
-    {
+    protected Element getXMLRootStates( Element variableElement ) {
         return variableElement.getChild( XMLTags.STATES.toString() );
     }
 
+    /**
+     * @param variableElement
+     * @param probNet
+     * @param variableType
+     * @param nodeType
+     * @param variableName
+     * @throws PGMXParserException
+     */
     @SuppressWarnings("unlikely-arg-type")
-	protected void loadVariableAdvancedInformation( Element variableElement, ProbNet probNet, VariableType variableType,
-                                                    NodeType nodeType, String variableName )
-            throws PGMXParserException
-    {
+	protected void loadVariableAdvancedInformation(
+			Element variableElement, 
+			ProbNet probNet, 
+			VariableType variableType,
+            NodeType nodeType, 
+            String variableName )
+            		throws PGMXParserException {
+    	
         String stringTimeSlice = variableElement.getAttributeValue( XMLAttributes.TIMESLICE.toString() );
-        if ( stringTimeSlice != null )
-        {
+        if ( stringTimeSlice != null ) {
             variableName = variableName.replace( " [" + stringTimeSlice + "]", "" );
         }
-        Variable variable;
+        
         // Coordinates
         int x = getXMLXCoordinate( variableElement );
         int y = getXMLYCoordinate( variableElement );
+        
         Double precision = getXMLPrecision( variableElement );
+
         // States & intervals
         State[] states = null;
-        if ( ( nodeType == NodeType.CHANCE ) || ( nodeType == NodeType.DECISION ) )
-        {
+        Variable variable;
+        
+        if ( ( nodeType == NodeType.CHANCE ) || ( nodeType == NodeType.DECISION ) ) {
             if ( ( variableType == VariableType.FINITE_STATES ) || ( variableType == VariableType.DISCRETIZED ) )
             {
                 Element statesElement = getXMLRootStates( variableElement );
                 if ( statesElement != null )
                 { // jlgozalo. 25/10/2009
-                    states = getXMLStates( statesElement ); // previously
-                    // without null control
+                    states = getXMLStates( statesElement ); // previously without null control
                 }
                 else
                 {
@@ -766,9 +770,8 @@ public class PGMXReader_0_2 implements ProbNetReader {
                         variable = getXMLDiscretizedVariable( thresholdsElement, states, variableName );
                     }
                 }
-                catch ( DataConversionException e )
-                {
-                    throw new PGMXParserException( "Data conversion " + "problem with variable " + variableName + ".",
+                catch ( DataConversionException e ) {
+                    throw new PGMXParserException( "Data conversion problem with variable " + variableName + ".",
                             variableElement );
                 }
             }
@@ -798,11 +801,13 @@ public class PGMXReader_0_2 implements ProbNetReader {
                 }
             }
         }
+        
         // Set timeSlice
         if ( stringTimeSlice != null )
         {
             variable.setTimeSlice( Integer.parseInt( stringTimeSlice ) );
         }
+        
         // Set unit
         Element xMLUnit = variableElement.getChild( XMLTags.UNIT.toString() );
         if ( xMLUnit != null )
@@ -810,6 +815,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
             String unit = xMLUnit.getText();
             variable.setUnit( new StringWithProperties( unit ) );
         }
+        
         // other additionalProperties
         HashMap<String, String> properties = getProperties( variableElement );
 
@@ -854,22 +860,18 @@ public class PGMXReader_0_2 implements ProbNetReader {
         // with the created node, put position (x, y)
         node.setCoordinateX( x );
         node.setCoordinateY( y );
-        if ( precision != null )
-        {
+        if ( precision != null ) {
             node.getVariable().setPrecision( precision );
         }
-        if ( properties != null )
-        {
-            for ( String key : new ArrayList<>( properties.keySet() ) )
-            {
+        if ( properties != null ) {
+            for ( String key : new ArrayList<>( properties.keySet() ) ) {
                 node.additionalProperties.put( key, properties.get( key ) );
             }
         }
     }
 
     protected Variable getVariable( Element element, ProbNet probNet )
-            throws PGMXParserException
-    {
+            throws PGMXParserException {
         String variableName = getElementName( element );
         // strip the name from the time slice for backwards compatibility
         String timeSlice = element.getAttributeValue( XMLAttributes.TIMESLICE.toString() );
@@ -950,7 +952,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
      * @param variableElement . <code>Element</code>
      * @return A <code>HashMap</code> with <code>key = String</code> and <code>value = Object</code>
      */
-    protected HashMap<String, String> getProperties( Element variableElement )
+    protected HashMap<String, String> getProperties( Element variableElement ) 
     {
         HashMap<String, String> properties = new HashMap<String, String>();
         Element others = variableElement.getChild( XMLTags.ADDITIONAL_PROPERTIES.toString() );
@@ -1100,85 +1102,46 @@ public class PGMXReader_0_2 implements ProbNetReader {
      * @param variableName . <code>String</code>
      * @return A continuous variable. <code>Variable</code>
      */
-    protected Variable getXMLContinuousVariable( Element variableElement, String variableName )
-            throws DataConversionException
-    {
+    protected Variable getXMLContinuousVariable( 
+    		Element variableElement, 
+    		String variableName )
+    				throws DataConversionException {
+    	
+        boolean leftClosedDefined, leftClosed = false, rightClosedDefined = false, rightClosed = false;
+        double min = Double.NEGATIVE_INFINITY;  // Default value
+        double max = Double.POSITIVE_INFINITY;  // Default value
+
         // Get thresholds
-        List<Element> thresholds = null;
         Element thresholdsElement = variableElement.getChild( XMLTags.THRESHOLDS.toString() );
-        if ( thresholdsElement != null )
-        {
-            thresholds = thresholdsElement.getChildren( XMLTags.THRESHOLD.toString() );
-        }
-        boolean leftClosedDefined = false;
-        boolean leftClosed = false;
-        boolean rightClosedDefined = false;
-        boolean rightClosed = false;
-        double min = Double.NEGATIVE_INFINITY;
-        double max = Double.POSITIVE_INFINITY;
-        if ( ( thresholds != null ) && ( thresholds.size() > 1 ) )
-        {
+        List<Element> thresholds = thresholdsElement != null ? thresholdsElement.getChildren( XMLTags.THRESHOLD.toString()) : null;
+        if ( ( thresholds != null ) && ( thresholds.size() > 1 ) ) {
+        	
+        	// Left
             Element leftThreshold = thresholds.get( 0 );
             String minString = leftThreshold.getAttributeValue( XMLAttributes.VALUE.toString() );
-            if ( minString.contentEquals( "-Infinity" ) )
-            {
-                min = Double.NEGATIVE_INFINITY;
-                leftClosedDefined = true;
-                leftClosed = false;
-            }
-            else
-            {
-                min = Double.parseDouble( minString );
-            }
-            if ( !leftClosedDefined )
-            {
+            leftClosedDefined = minString.equalsIgnoreCase( "-Infinity" );
+            if ( !leftClosedDefined ) {
+            	min = Double.parseDouble( minString );
                 String leftClosedString = leftThreshold.getAttributeValue( XMLAttributes.BELONGS_TO.toString() );
-                if ( leftClosedString != null )
-                {
-                    if ( leftClosedString.contentEquals( XMLValues.LEFT.toString() ) )
-                    {
-                        leftClosed = true;
-                    }
-                    else if ( leftClosedString.contentEquals( XMLValues.RIGHT.toString() ) )
-                    {
-                        leftClosed = false;
-                    }
-                }
+                leftClosed = leftClosedString != null && leftClosedString.contentEquals( XMLValues.LEFT.toString());
             }
+            
+            // Right
             Element rightThreshold = thresholds.get( 1 );
             String maxString = rightThreshold.getAttributeValue( XMLAttributes.VALUE.toString() );
-            if ( maxString.contentEquals( "+Infinity" ) )
-            {
-                max = Double.POSITIVE_INFINITY;
-                rightClosedDefined = true;
-                rightClosed = false;
-            }
-            else
-            {
+            rightClosedDefined = maxString.equalsIgnoreCase("+Infinity");
+            if ( !rightClosedDefined ) {
                 max = Double.parseDouble( maxString );
-            }
-            if ( !rightClosedDefined )
-            {
                 String rightClosedString = rightThreshold.getAttributeValue( XMLAttributes.BELONGS_TO.toString() );
-                if ( rightClosedString != null )
-                {
-                    if ( rightClosedString.contentEquals( XMLValues.LEFT.toString() ) )
-                    {
-                        rightClosed = true;
-                    }
-                    else if ( rightClosedString.contentEquals( XMLValues.RIGHT.toString() ) )
-                    {
-                        rightClosed = false;
-                    }
-                }
+                rightClosed = rightClosedString != null && rightClosedString.contentEquals(XMLValues.LEFT.toString());
             }
         }
+        
+        // Precision
         double precision = 0.0;
         Element xMLPrecision = variableElement.getChild( XMLTags.PRECISION.toString() );
-        if ( xMLPrecision != null )
-        {
-            precision = Double.parseDouble( xMLPrecision.getText() );
-        }
+        precision = xMLPrecision != null ? Double.parseDouble( xMLPrecision.getText() ) : 0.0;
+
         Variable variable = new Variable( variableName, leftClosed, min, max, rightClosed, precision );
         return variable;
     }
@@ -1190,39 +1153,41 @@ public class PGMXReader_0_2 implements ProbNetReader {
      * @return A discretized continuous variable. <code>Variable</code>
      * @throws DataConversionException
      */
-    protected Variable getXMLDiscretizedVariable( Element variableElement, State[] states, String variableName )
-            throws DataConversionException
-    {
-        Variable variable;
-        // Continuous part. (continuous interval information is infered from
-        // sub-intervals in discretized part (further on)
-        if ( variableElement != null )
-        {
-            List<Element> subIntervals = getXMLChildren( variableElement );
-            int numSubIntervals = subIntervals.size();
-            double[] limits = new double[numSubIntervals];
-            boolean[] belongsToLeftSide = new boolean[numSubIntervals];
-            int numInterval = 0;
-            for ( Element subInterval : subIntervals )
-            {
-                limits[numInterval] = Double.valueOf( subInterval.getAttributeValue( XMLAttributes.VALUE.toString() ) );
-                if ( subInterval.getAttributeValue( XMLAttributes.BELONGS_TO.toString() ).contentEquals( "left" ) )
-                    belongsToLeftSide[numInterval] = true;
-                else
-                    belongsToLeftSide[numInterval] = false;
-                numInterval++;
-                // TODO Seguir por aqui leyendo los thresholds
-            }
-            PartitionedInterval partitionedInterval = new PartitionedInterval( limits, belongsToLeftSide );
-            variable = new Variable( variableName, states );
-            // partitionedInterval, precision);
-            // the order of the next two statement are important
-            variable.setVariableType( VariableType.DISCRETIZED );
-            variable.setPartitionedInterval( partitionedInterval );
-        }
-        else
-            variable = new Variable( variableName, states );
-        return variable;
+    protected Variable getXMLDiscretizedVariable( 
+    		Element variableElement, 
+    		State[] states, 
+    		String variableName )
+    				throws DataConversionException {
+    	
+    	Variable variable;
+    	// Continuous part. Continuous interval information is inferred from sub-intervals in discretized part (further on)
+    	if ( variableElement != null ) {
+    		List<Element> subIntervals = getXMLChildren( variableElement );
+    		if (subIntervals != null) {
+    			int numSubIntervals = subIntervals.size();
+    			double[] limits = new double[numSubIntervals];
+    			boolean[] belongsToLeftSide = new boolean[numSubIntervals];
+    			int numInterval = 0;
+    			for ( Element subInterval : subIntervals ) {
+    				limits[numInterval] = Double.valueOf( subInterval.getAttributeValue( 
+    						XMLAttributes.VALUE.toString()));
+    				belongsToLeftSide[numInterval] = subInterval.getAttributeValue( 
+    						XMLAttributes.BELONGS_TO.toString()).equalsIgnoreCase("left");
+    				numInterval++;
+    			}
+    			PartitionedInterval partitionedInterval = new PartitionedInterval( limits, belongsToLeftSide );
+    			variable = new Variable( variableName, states );
+    			// partitionedInterval, precision);
+    			// the order of the next two statement are important
+    			variable.setVariableType( VariableType.DISCRETIZED );
+    			variable.setPartitionedInterval( partitionedInterval );
+    		} else {
+    			variable = new Variable( variableName, states );
+    		}
+    	}
+    	else
+    		variable = new Variable( variableName, states );
+    	return variable;
     }
 
     /**
@@ -1230,9 +1195,11 @@ public class PGMXReader_0_2 implements ProbNetReader {
      * @param probNet . <code>ProbNet</code>
      * @throws PGMXParserException PGMXParserException
      */
-    protected void getLinks( Element root, ProbNet probNet )
-            throws PGMXParserException
-    {
+    protected void getLinks( 
+    		Element root, 
+    		ProbNet probNet )
+    				throws PGMXParserException {
+    	
         Element xmlLinksRoot = root.getChild( XMLTags.LINKS.toString() );
         if ( xmlLinksRoot != null )
         {
