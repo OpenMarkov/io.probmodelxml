@@ -15,7 +15,7 @@ public class ReaderFactory {
 	/** Enum to define the parser version labels */
 	private enum Version {
 		V02("0.2"),
-		V05("0.5");  
+		V10("1.0");  
 		// Extension point in future parser versions.
 		
 		private String label;
@@ -36,6 +36,7 @@ public class ReaderFactory {
 	 */
 	public static PGMXReader_0_2 getReader(String strVersion) throws ParserException {
 		Version version = Version.V02; // Default value
+		
 		for (Version oneVersion : Version.values()) {
 			if (strVersion.startsWith(oneVersion.toString())) { 
 				// This means that, for example, 0.5.0 will be considered equal to 0.5.1,
@@ -50,7 +51,7 @@ public class ReaderFactory {
     	case V02:
     		reader = new PGMXReader_0_2();
     		break;
-    	case V05:
+    	case V10:
     		reader = new PGMXReader_1_0();
     		break;
    		// Extension point in future parser versions.

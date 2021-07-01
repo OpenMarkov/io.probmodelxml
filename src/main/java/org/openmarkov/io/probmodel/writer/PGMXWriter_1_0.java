@@ -222,15 +222,15 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 implements ProbNetWriter {
 		 */
 		Potential wrapped = potential;
 
-		String potentialType = wrapped.getClass().getAnnotation(PotentialType.class).name();
-		if (potentialType.equals("AugmentedTable")){
-			potentialType = "Table";
+		Class<? extends Potential> class1 = wrapped.getClass();
+		String potentialType = class1.getAnnotation(PotentialType.class).name();
+		if (potentialType.equals("AugmentedTable") || (class1 == TablePotential.class)){
+			potentialType = "ProbTable";
 		}
-
-		// This is a patch. TODO modify XML files to add Strings and other improvements
-		if (wrapped.getClass() == TablePotential.class || wrapped.getClass() == ExactDistrPotential.class) {
+		
+		if (class1 == ExactDistrPotential.class) {
 			potentialType = "UnivariateDistr";
-			String distribution = "exact";
+			String distribution = "Exact";
 			potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
 			potentialElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), distribution);
 		} else {

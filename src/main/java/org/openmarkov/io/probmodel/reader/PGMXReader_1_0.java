@@ -53,30 +53,25 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 implements ProbNetReader {
 		List<Variable> variables = getReferencedVariables(eXMLPotential, probNet);
 		if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(UniformPotential.class))) {
 			potential = getUniformPotential(eXMLPotential, probNet, xmlRole, variables);
-		} else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TablePotential.class))) {
-			try {
-				Element child = eXMLPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString());
-				if (child != null) {
-					List<Element> uncertainParametersList = eXMLPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString())
-							.getChildren(XMLTags.UNCERT_PARAM.toString());
-					if (uncertainParametersList != null) {
-						for (Element uncertainParameter : uncertainParametersList) {
-							if ((uncertainParameter.getAttributeValue(XMLAttributes.TYPE.toString()))
-									.equals("Function")) {
-								potential = getAugmentedTablePotential(eXMLPotential, xmlRole, variables);
-								break;
-							}
-						}
-					}
-				}
-			} catch (Exception e) {
-				throw new PGMXParserException("Exception en getPotential", eXMLPotential);
-			} finally {
-				if (potential == null) {
-					potential = getTablePotential(eXMLPotential, probNet, xmlRole, variables);
-				}
-			}
-
+		//} else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TablePotential.class))) {
+		} else if (sXMLPotentialType.equalsIgnoreCase("ProbTable")) {
+			//TODO Manolo> Until it is clarified the design of tables, I leave commented a part of this code and use the same function 
+			//of PGMXReader_0_2 for reading probability tables, as it is more stable and this is a critical part of OpenMarkov
+			/*
+			 * try { Element child =
+			 * eXMLPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString()); if (child !=
+			 * null) { List<Element> uncertainParametersList =
+			 * eXMLPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString())
+			 * .getChildren(XMLTags.UNCERT_PARAM.toString()); if (uncertainParametersList !=
+			 * null) { for (Element uncertainParameter : uncertainParametersList) { if
+			 * ((uncertainParameter.getAttributeValue(XMLAttributes.TYPE.toString()))
+			 * .equals("Function")) { potential = getAugmentedTablePotential(eXMLPotential,
+			 * xmlRole, variables); break; } } } } } catch (Exception e) { throw new
+			 * PGMXParserException("Exception en getPotential", eXMLPotential); } finally {
+			 * if (potential == null) { potential = getTablePotential(eXMLPotential,
+			 * probNet, xmlRole, variables); } }
+			 */
+			potential = getTablePotential( eXMLPotential, probNet, xmlRole, variables );
 		} else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TreeADDPotential.class))) {
 			potential = getTreeADDPotential(eXMLPotential, probNet, xmlRole, variables);
 		} else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(CycleLengthShift.class))) {
