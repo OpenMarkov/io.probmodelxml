@@ -263,7 +263,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 	 *            . <code>Properties</code>
 	 */
 	protected void getAdditionalProperties(ProbNet probNet, Element probNetElement) {
-		Element propertiesElement = new Element(XMLTags.PROPERTIES.toString());
+		Element propertiesElement = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
 		for (String propertyName : probNet.additionalProperties.keySet()) {
 			if (probNet.additionalProperties.get(propertyName) != null) {
 				Element propertyElement = new Element(XMLTags.PROPERTY.toString());

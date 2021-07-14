@@ -817,7 +817,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
         }
         
         // other additionalProperties
-        HashMap<String, String> properties = getProperties( variableElement );
+        LinkedHashMap<String, String> properties = getProperties( variableElement );
 
         // Remove obsolete properties
 		if (properties.get(XMLTags.TITLE) != null) {
@@ -952,9 +952,9 @@ public class PGMXReader_0_2 implements ProbNetReader {
      * @param variableElement . <code>Element</code>
      * @return A <code>HashMap</code> with <code>key = String</code> and <code>value = Object</code>
      */
-    protected HashMap<String, String> getProperties( Element variableElement ) 
+    protected LinkedHashMap<String, String> getProperties( Element variableElement ) 
     {
-        HashMap<String, String> properties = new HashMap<String, String>();
+        LinkedHashMap<String, String> properties = new LinkedHashMap<String, String>();
         Element others = variableElement.getChild( XMLTags.ADDITIONAL_PROPERTIES.toString() );
         if ( others != null )
         {
