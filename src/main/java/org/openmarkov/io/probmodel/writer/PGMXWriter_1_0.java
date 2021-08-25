@@ -79,8 +79,6 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 implements ProbNetWriter {
 	 *            . <code>ProbNet</code>
 	 * @param probNetElement
 	 *            . <code>Element</code>
-	 * @param additionalPropertiesElement
-	 *            . <code>Properties</code>
 	 */
 	protected void getAdditionalProperties(ProbNet probNet, Element probNetElement) {
 		Element propertiesElement = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
