@@ -208,8 +208,8 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 			getAugmentedTablePotential(potentialElement, ((AugmentedTablePotential) potential).getAugmentedTable());
 		}
 		//CMI encapsulated in 16/12/2019 - 15/04/2020 added IncrementPotential and Tree With Events Ptential
-		if (potential instanceof TimeToEventTablePotential){
-			getTimeToEventTablePotential(potential, potentialElement);
+		if (potential instanceof DistributionTablePotential){
+			getDistributionTablePotential(potential, potentialElement);
 		}
 		if (potential instanceof TransitionTablePotential)   {
 			getTransitonTablePotential(potential, potentialElement);
@@ -223,10 +223,10 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 
 	}
 
-	// CMI 16/12/2019
+	// CMI 16/12/2019 - 24/05/2022 DistributionTablePotential renamed from TimeToEventTablePotential
 
 	/**
-	 * This method writes a TimeToEventTablePotential in the .pgmx
+	 * This method writes a DistributionTablePotential in the .pgmx
 	 * @param potential
 	 * @param potentialElement
 	 */
@@ -243,22 +243,22 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 	 * @param potential
 	 * @param potentialElement
 	 */
-	private void getTimeToEventTablePotential(Potential potential, Element potentialElement) {
-		TimeToEventTablePotential timeToEventTablePotential = (TimeToEventTablePotential)potential;
+	private void getDistributionTablePotential(Potential potential, Element potentialElement) {
+		DistributionTablePotential distributionTablePotential = (DistributionTablePotential)potential;
 		Element dElement = new Element(XMLTags.VALUE.toString());
-		dElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), timeToEventTablePotential.getDistributionName());
+		dElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), distributionTablePotential.getDistributionName());
 		//08/10/2020
-		dElement.setAttribute(XMLAttributes.PARAMETRIZATION.toString(), timeToEventTablePotential.getParametrizationName());
+		dElement.setAttribute(XMLAttributes.PARAMETRIZATION.toString(), distributionTablePotential.getParametrizationName());
 		potentialElement.addContent(dElement);
-		getValuesTablePotential(timeToEventTablePotential.getTableWithEvents().getTablePotential(), potentialElement);
+		getValuesTablePotential(distributionTablePotential.getTableWithEvents().getTablePotential(), potentialElement);
 
-		//15/12/2019 Added Function Values to TimeToEvent Table Potential, TODO check if these functions will be extended to every TableWithEvents
-		if (timeToEventTablePotential.hasFunctionValues()){
-			writeTableWithFunctions(timeToEventTablePotential, potentialElement);
+		//15/12/2019 Added Function Values to DistributionTablePotential (24/05/2022 renamed from TimeToEventTablePotential), TODO check if these functions will be extended to every TableWithEvents
+		if (distributionTablePotential.hasFunctionValues()){
+			writeTableWithFunctions(distributionTablePotential, potentialElement);
 		}
 
-		if (	((TimeToEventTablePotential) potential).hasImpossibleConfiguration()){
-			writeImpossibleConfiguration(((TimeToEventTablePotential) potential).getImpossibleConfigurations(), potentialElement);
+		if (	((DistributionTablePotential) potential).hasImpossibleConfiguration()){
+			writeImpossibleConfiguration(((DistributionTablePotential) potential).getImpossibleConfigurations(), potentialElement);
 		}
 
 	}
@@ -293,14 +293,14 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
   //CMI 15/12/2019
 
 	/**
-	 * Writes the function values of a TimeToEventPotential
-	 * @param timeToEventTablePotential
+	 * Writes the function values of a DistributionTablePotential
+	 * @param distributionTablePotential
 	 */
-	private void   writeTableWithFunctions(TimeToEventTablePotential timeToEventTablePotential, Element potentialElement){
+	private void   writeTableWithFunctions(DistributionTablePotential distributionTablePotential, Element potentialElement){
 		//TODO move "FunctionValues"
 		Element functionValuesElement = new Element("FunctionValues");
 
-		String[] functionValues = timeToEventTablePotential.getTableWithEvents().getTableWithFunctions().getFunctionValues();
+		String[] functionValues = distributionTablePotential.getTableWithEvents().getTableWithFunctions().getFunctionValues();
 		for (int i = 0; i < functionValues.length ; i++) {
 			functionValuesElement.addContent(getFunctionElement(functionValues[i])) ;
 		}

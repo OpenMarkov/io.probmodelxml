@@ -168,11 +168,11 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
             potential = getBinomialPotential(eXMLPotential, probNet, xmlRole, variables);     
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(ExactDistrPotential.class))) {
                 potential = getExactDistrPotential(eXMLPotential, probNet, xmlRole, variables);
+            //CMI Added 08/2019 - 15/04/2020 added IncrementPotential and TreeWithEventsPotential - 24/05/2022 TimeToEventTablePotential renamed to DistributionTablePotential
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TransitionTablePotential.class))) {
-        //CMI Added 08/2019 - 15/04/2020 added IncrementPotential and TreeWithEventsPotential
             potential = getTransitionTablePotential(eXMLPotential, probNet, xmlRole, variables);
-        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TimeToEventTablePotential.class))) {
-            potential = getTimeToEventTablePotential(eXMLPotential, probNet, xmlRole, variables);
+        } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(DistributionTablePotential.class))) {
+            potential = getDistributionTablePotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(IncrementPotential.class))) {
             potential = getIncrementPotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TreeWithEventsPotential.class))) {
@@ -276,7 +276,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         return new AugmentedTable( finiteStatesVariables, xmlRole, functionValues);
     }
 
-    // CMI created in 03/2019.   Impossible configurations added in 08/09/2019. Distributions 15/09/2019
+    // CMI created in 03/2019.   Impossible configurations added in 08/09/2019. Distributions 15/09/2019. getDistributionTablePotential renamed from getTimeToEventTablePotential 24/05/2022
     /**
      * Reads an EventTablePotential from the Element xmlPotential
      * @param xmlPotential
@@ -309,7 +309,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
      * @return the EventTablePotential read
      * @throws PGMXParserException
      */
-    protected Potential getTimeToEventTablePotential
+    protected Potential getDistributionTablePotential
     (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables) throws PGMXParserException {
         Element distribution = xmlPotential.getChild(XMLTags.VALUE.toString());
         String distributionName = distribution.getAttributeValue(XMLAttributes.DISTRIBUTION.toString());
@@ -319,9 +319,9 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         Element xmlRootTable = getXMLRootTable( xmlPotential );
 
         double[] table = parseDoubles( xmlRootTable.getTextNormalize() );
-        TimeToEventTablePotential potential;
+        DistributionTablePotential potential;
         try {
-            potential = new TimeToEventTablePotential(variables,xmlRole,distributionName, distributionParametrization);
+            potential = new DistributionTablePotential(variables,xmlRole,distributionName, distributionParametrization);
             potential.getTableWithEvents().setValues(table);
             // 15/12/2019 added functionValues to tableWithEvents
             if (potential.hasFunctionValues()){
@@ -342,7 +342,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
      * @param xmlPotential
      * @param potential
      */
-    private void addFunctionValues(Element xmlPotential, TimeToEventTablePotential potential){
+    private void addFunctionValues(Element xmlPotential, DistributionTablePotential potential){
 
         Element eFunctionValues = xmlPotential.getChild("FunctionValues");
         List<Element> eFunctionValuesList = eFunctionValues.getChildren();
@@ -381,8 +381,8 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
                             List<Variable> variables=null;
                             if (potentialWithImpossibleConfigurations instanceof TransitionTablePotential) {
                                variables = ((TransitionTablePotential) potentialWithImpossibleConfigurations).getTablePotential().getVariables();
-                          } else if   (potentialWithImpossibleConfigurations instanceof TimeToEventTablePotential){
-                               variables = ((TimeToEventTablePotential) potentialWithImpossibleConfigurations).getTableWithEvents().getTablePotential().getVariables();
+                          } else if   (potentialWithImpossibleConfigurations instanceof DistributionTablePotential){
+                               variables = ((DistributionTablePotential) potentialWithImpossibleConfigurations).getTableWithEvents().getTablePotential().getVariables();
                           }
                           variable = variables.stream().filter(v -> v.getName().equals("Events"))
                                   .findAny()
