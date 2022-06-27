@@ -207,7 +207,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 					if (finding.getVariable().getVariableType() == VariableType.FINITE_STATES) {
 						findingElement.setAttribute("state", finding.getState());
 					} else {
-						findingElement.setAttribute("numericValue", new Double(finding.getNumericalValue()).toString());
+						findingElement.setAttribute("numericValue", Double.toString(finding.getNumericalValue()));
 					}
 					evidenceCaseElement.addContent(findingElement);
 				}
@@ -597,9 +597,9 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 	protected void getCoordinates(Element variableElement, Node node) {
 		Element coordinatesElement = new Element(XMLTags.COORDINATES.toString());
 		coordinatesElement.setAttribute(XMLAttributes.X.toString(),
-				String.valueOf(new Double(node.getCoordinateX()).intValue()));
+				String.valueOf(Double.valueOf(node.getCoordinateX()).intValue()));
 		coordinatesElement.setAttribute(XMLAttributes.Y.toString(),
-				String.valueOf(new Double(node.getCoordinateY()).intValue()));
+				String.valueOf(Double.valueOf(node.getCoordinateY()).intValue()));
 		variableElement.addContent(coordinatesElement);
 	}
 

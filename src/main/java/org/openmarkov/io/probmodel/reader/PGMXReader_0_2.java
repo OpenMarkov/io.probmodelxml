@@ -624,7 +624,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
                 String constraintName = getElementName( constraintElement );
                 try
                 {
-                    probNet.addConstraint( (PNConstraint) Class.forName( constraintName ).newInstance() );
+                    probNet.addConstraint( (PNConstraint) Class.forName( constraintName ).getConstructor().newInstance() );
                 }
                 catch ( Exception e )
                 {
@@ -877,8 +877,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
         String timeSlice = element.getAttributeValue( XMLAttributes.TIMESLICE.toString() );
         variableName = variableName.replace( " [" + timeSlice + "]", "" );
         Variable variable = null;
-        try
-        {
+        try {
             variable = ( timeSlice == null ) ? probNet.getVariable( variableName )
                     : probNet.getVariable( variableName, Integer.parseInt( timeSlice ) );
         }
@@ -887,8 +886,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
             StringBuilder errorMessage = new StringBuilder();
             errorMessage.append( "Unknown variable name " );
             errorMessage.append( variableName );
-            if ( timeSlice != null )
-            {
+            if ( timeSlice != null ) {
                 errorMessage.append( " [" + timeSlice + "]" );
             }
             throw new PGMXParserException( errorMessage.toString(), element );
@@ -901,26 +899,20 @@ public class PGMXReader_0_2 implements ProbNetReader {
         return element.getAttributeValue( XMLAttributes.NAME.toString() );
     }
 
-    protected Double getXMLPrecision( Element variableElement )
-    {
+    protected Double getXMLPrecision( Element variableElement ) {
         Element precisionElement = variableElement.getChild( XMLTags.PRECISION.toString() );
         Double precision = null;
-        if ( precisionElement != null )
-        {
-            String pString = precisionElement.getText();
-            precision = new Double( pString );
+        if ( precisionElement != null ) {
+            precision = Double.valueOf(precisionElement.getText());
         }
         return precision;
     }
 
-    protected String getXMLPurpose( Element aditionalElement )
-    {
+    protected String getXMLPurpose( Element aditionalElement ) {
         String purpose = "";
-        if ( aditionalElement != null )
-        {
+        if ( aditionalElement != null ) {
             Element purposeElement = aditionalElement.getChild( XMLTags.PURPOSE.toString() );
-            if ( purposeElement != null )
-            {
+            if ( purposeElement != null ) {
                 purpose = purposeElement.getText();
             }
         }
@@ -931,16 +923,12 @@ public class PGMXReader_0_2 implements ProbNetReader {
      * @param aditionalElement . <code>Element</code>
      * @return Double
      */
-    protected Double getXMLRelevance( Element aditionalElement )
-    {
+    protected Double getXMLRelevance( Element aditionalElement ) {
         double relevance = Node.defaultRelevance;
-        if ( aditionalElement != null )
-        {
+        if ( aditionalElement != null ) {
             Element relevanceElement = aditionalElement.getChild( XMLTags.RELEVANCE.toString() );
-            if ( relevanceElement != null )
-            {
-                String relevanceString = relevanceElement.getText();
-                relevance = new Double( relevanceString );
+            if ( relevanceElement != null ) {
+                relevance = Double.valueOf(relevanceElement.getText());
             }
         }
         return relevance;
