@@ -16,7 +16,6 @@ import org.jdom2.output.XMLOutputter;
 import org.openmarkov.core.exception.NoFindingException;
 import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.io.ProbNetWriter;
-import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
@@ -46,7 +45,9 @@ import java.util.List;
  * @author Manuel Arias
  * @version 1.0
  */
-@FormatType(name = "PGMXWriter0_2",  version = "0.2", extension = "pgmx", description = "OpenMarkov.0.2", role = "Writer")
+//CMI 17/01/2023 FIXME remove; for evaluation jar
+//@FormatType(name = "PGMXWriter0_2",  version = "0.2", extension = "pgmx", description = "OpenMarkov.0.2", role = "Writer")
+//CMF
 public class PGMXWriter_0_2 implements ProbNetWriter {
 
 	// Attributes
@@ -1028,7 +1029,12 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 	 */
 	protected void getDeltaPotential(Element potentialElement, Potential potential) {
 		DeltaPotential deltaPotential = (DeltaPotential) potential;
-		if (deltaPotential.getConditionedVariable().getVariableType() == VariableType.NUMERIC) {
+		//CMI 14/01/2023 adapted to DESnets where variable type EVENT is added
+//			if (deltaPotential.getConditionedVariable().getVariableType() == VariableType.NUMERIC)
+			if ((deltaPotential.getConditionedVariable().getVariableType() == VariableType.NUMERIC)
+			|| (deltaPotential.getConditionedVariable().getVariableType() == VariableType.EVENT))
+		//CMF
+		{
 			Element numericValueElement = new Element(XMLTags.NUMERIC_VALUE.toString());
 			numericValueElement.setText(String.valueOf(deltaPotential.getNumericValue()));
 			potentialElement.addContent(numericValueElement);
