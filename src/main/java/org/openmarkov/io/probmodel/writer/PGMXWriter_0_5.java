@@ -223,7 +223,7 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 
 	}
 
-	// CMI 16/12/2019 - 24/05/2022 DistributionTablePotential renamed from TimeToEventTablePotential
+	// CMI 16/12/2019 - 24/05/2022 DistributionTablePotential renamed from TimeToEventTablePotential - 14/08/2022 impossibleConfiguration removed
 
 	/**
 	 * This method writes a DistributionTablePotential in the .pgmx
@@ -232,9 +232,10 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 	 */
 	private void getTransitonTablePotential(Potential potential, Element potentialElement){
 		getValuesTablePotential(((TransitionTablePotential) potential).getTablePotential(), potentialElement);
-		if (	((TransitionTablePotential) potential).hasImpossibleConfiguration()){
-			writeImpossibleConfiguration(((TransitionTablePotential) potential).getImpossibleConfigurations(), potentialElement);
-		}
+		//14/08/2022 impossibleConfiguration removed
+//		if (	((TransitionTablePotential) potential).hasImpossibleConfiguration()){
+//			writeImpossibleConfiguration(((TransitionTablePotential) potential).getImpossibleConfigurations(), potentialElement);
+//		}
 
 	}
 
@@ -256,10 +257,10 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		if (distributionTablePotential.hasFunctionValues()){
 			writeTableWithFunctions(distributionTablePotential, potentialElement);
 		}
-
-		if (	((DistributionTablePotential) potential).hasImpossibleConfiguration()){
-			writeImpossibleConfiguration(((DistributionTablePotential) potential).getImpossibleConfigurations(), potentialElement);
-		}
+		//14/08/2022 impossibleConfiguration removed
+//		if (	((DistributionTablePotential) potential).hasImpossibleConfiguration()){
+//			writeImpossibleConfiguration(((DistributionTablePotential) potential).getImpossibleConfigurations(), potentialElement);
+//		}
 
 	}
 	//CMF
