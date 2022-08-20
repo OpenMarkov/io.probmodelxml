@@ -277,6 +277,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
     }
 
     // CMI created in 03/2019.   Impossible configurations added in 08/09/2019. Distributions 15/09/2019. getDistributionTablePotential renamed from getTimeToEventTablePotential 24/05/2022
+    // 14/08/2022 impossibleConfiguration removed
     /**
      * Reads an EventTablePotential from the Element xmlPotential
      * @param xmlPotential
@@ -293,7 +294,8 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         try {
             potential = new TransitionTablePotential(variables,xmlRole);
             potential.getTablePotential().setValues(table);
-            addImpossibleConfigurations(xmlPotential, probNet, potential);
+            //14/08/2022 impossibleConfiguration removed
+//            addImpossibleConfigurations(xmlPotential, probNet, potential);
         } catch(Exception e) {
             throw new PGMXParserException("Exception in .", xmlPotential);
         }
@@ -328,7 +330,8 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
                 addFunctionValues(xmlPotential, potential);
 
             }
-            addImpossibleConfigurations(xmlPotential, probNet,  potential);
+            //14/08/2022 impossibleConfiguration removed
+//            addImpossibleConfigurations(xmlPotential, probNet,  potential);
         } catch(Exception e) {
             throw new PGMXParserException("Exception in .", xmlPotential);
         }
@@ -353,57 +356,58 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         potential.getTableWithEvents().getTableWithFunctions().setFunctionValues(sFunctionValues.stream().toArray(String[]::new));
     }
 
-    /**
-     * Reads impossible configurations from potentials implementing the ImpossibleConfiguration interface
-     * TODO change configurations for being used by all potentials with ImpossibleConfigurations
-     * TODO create the strings variables
-     * @param xmlPotential
-     * @param probNet
-     * @param potentialWithImpossibleConfigurations
-     */
-    private void addImpossibleConfigurations(Element xmlPotential, ProbNet probNet, ImpossibleConfiguration potentialWithImpossibleConfigurations) {
-        List<Configuration> impossibleConfigurations = potentialWithImpossibleConfigurations.getImpossibleConfigurations();
-        Element eICs = xmlPotential.getChild("ImpossibleConfigurations");
-
-        if (eICs != null) {
-            List<Element> iCElements = eICs.getChildren();
-            for (Element iC : iCElements) {
-                List<Element> eFindings = iC.getChildren();
-                List<Finding> configuration = new ArrayList<Finding>();
-                for (Element eFinding : eFindings) {
-                    String variableName = eFinding.getAttribute("variable").getValue();
-                    String stateName = eFinding.getAttribute("state").getValue();
-                    Variable variable = null;
-                    State state = null;
-                    try {
-                        //TODO Change; think about configurations/EvidenceCases and make it independant from potential
-                        if (variableName.compareTo("Events") ==0){
-                            List<Variable> variables=null;
-                            if (potentialWithImpossibleConfigurations instanceof TransitionTablePotential) {
-                               variables = ((TransitionTablePotential) potentialWithImpossibleConfigurations).getTablePotential().getVariables();
-                          } else if   (potentialWithImpossibleConfigurations instanceof DistributionTablePotential){
-                               variables = ((DistributionTablePotential) potentialWithImpossibleConfigurations).getTableWithEvents().getTablePotential().getVariables();
-                          }
-                          variable = variables.stream().filter(v -> v.getName().equals("Events"))
-                                  .findAny()
-                                  .orElse(null);
-                        } else
-                            variable = probNet.getVariable(variableName);
-                             state = variable.getState(stateName);
-//                    } catch (NodeNotFoundException e) {
+    //14/08/2022 impossibleConfiguration removed
+//    /**
+//     * Reads impossible configurations from potentials implementing the ImpossibleConfiguration interface
+//     * TODO change configurations for being used by all potentials with ImpossibleConfigurations
+//     * TODO create the strings variables
+//     * @param xmlPotential
+//     * @param probNet
+//     * @param potentialWithImpossibleConfigurations
+//     */
+//    private void addImpossibleConfigurations(Element xmlPotential, ProbNet probNet, ImpossibleConfiguration potentialWithImpossibleConfigurations) {
+//        List<Configuration> impossibleConfigurations = potentialWithImpossibleConfigurations.getImpossibleConfigurations();
+//        Element eICs = xmlPotential.getChild("ImpossibleConfigurations");
+//
+//        if (eICs != null) {
+//            List<Element> iCElements = eICs.getChildren();
+//            for (Element iC : iCElements) {
+//                List<Element> eFindings = iC.getChildren();
+//                List<Finding> configuration = new ArrayList<Finding>();
+//                for (Element eFinding : eFindings) {
+//                    String variableName = eFinding.getAttribute("variable").getValue();
+//                    String stateName = eFinding.getAttribute("state").getValue();
+//                    Variable variable = null;
+//                    State state = null;
+//                    try {
+//                        //TODO Change; think about configurations/EvidenceCases and make it independant from potential
+//                        if (variableName.compareTo("Events") ==0){
+//                            List<Variable> variables=null;
+//                            if (potentialWithImpossibleConfigurations instanceof TransitionTablePotential) {
+//                               variables = ((TransitionTablePotential) potentialWithImpossibleConfigurations).getTablePotential().getVariables();
+//                          } else if   (potentialWithImpossibleConfigurations instanceof DistributionTablePotential){
+//                               variables = ((DistributionTablePotential) potentialWithImpossibleConfigurations).getTableWithEvents().getTablePotential().getVariables();
+//                          }
+//                          variable = variables.stream().filter(v -> v.getName().equals("Events"))
+//                                  .findAny()
+//                                  .orElse(null);
+//                        } else
+//                            variable = probNet.getVariable(variableName);
+//                             state = variable.getState(stateName);
+////                    } catch (NodeNotFoundException e) {
+////                        e.printStackTrace();
+////                    } catch (InvalidStateException e) {
+////                        e.printStackTrace();
+//                    } catch (Exception e){
 //                        e.printStackTrace();
-//                    } catch (InvalidStateException e) {
-//                        e.printStackTrace();
-                    } catch (Exception e){
-                        e.printStackTrace();
-                    }
-
-                    configuration.add(new Finding(variable, state));
-                }
-                impossibleConfigurations.add(new Configuration(configuration));
-            }
-        }
-    }
+//                    }
+//
+//                    configuration.add(new Finding(variable, state));
+//                }
+//                impossibleConfigurations.add(new Configuration(configuration));
+//            }
+//        }
+//    }
 
 
     protected Potential getIncrementPotential
