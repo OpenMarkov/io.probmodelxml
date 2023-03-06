@@ -18,10 +18,8 @@ public enum XMLAttributes {
 	NAME("name"),
 	NUMERIC_VALUE("numericValue"),
 	ORDER("order"),
-	//CMI
 	//For Univariate
 	PARAMETRIZATION("parametrization"),
-	//CMF
 	REF("ref"),
 	ROLE("role"),
 	SHOW_COMMENT("showWhenOpeningNetwork"),

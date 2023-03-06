@@ -247,7 +247,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
     protected void getVariablesLinksAndPotentials( Element xMLProbNet, ProbNet probNet )
             throws PGMXParserException
     {
-        //CMI Proposed behaviour: if there is no variables exit silently and keep the network empty
+        //Proposed behaviour: if there is no variables exit silently and keep the network empty
         //getVariables( xMLProbNet, probNet );
         try {
             getVariables(xMLProbNet, probNet);
@@ -255,7 +255,6 @@ public class PGMXReader_0_2 implements ProbNetReader {
             System.err.println(e.getMessage());
             return;
         }
-        //CMF
         getLinks( xMLProbNet, probNet );
         getPotentials( xMLProbNet, probNet );
     }
@@ -1889,7 +1888,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
         }
     }
 
-    // CMI Function
+    // Function
     protected Potential getFunctionPotential( Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
                                               List<Variable> variables )
     {
@@ -1899,7 +1898,6 @@ public class PGMXReader_0_2 implements ProbNetReader {
         return potential;
     }
 
-    // CMF
 
     /**
      * @param xmlPotential
