@@ -226,7 +226,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
             {
                 // TODO - Check this exception
             }
-            String unitAttribute = temporalUnit.getAttributeValue( XMLTags.UNIT.toString() );
+            String unitAttribute = temporalUnit.getAttributeValue( XMLAttributes.UNIT.toString() );
             if ( unitAttribute != null )
             {
                 CycleLength.Unit unit = CycleLength.Unit.valueOf( unitAttribute );
