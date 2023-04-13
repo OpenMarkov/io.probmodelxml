@@ -41,6 +41,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author Manuel Arias
@@ -262,16 +263,19 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 	 */
 	protected void getAdditionalProperties(ProbNet probNet, Element probNetElement) {
 		Element propertiesElement = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
-		for (String propertyName : probNet.additionalProperties.keySet()) {
-			if (probNet.additionalProperties.get(propertyName) != null) {
-				Element propertyElement = new Element(XMLTags.PROPERTY.toString());
-				propertyElement.setAttribute(XMLAttributes.NAME.toString(), propertyName);
-				propertyElement.setAttribute(XMLAttributes.VALUE.toString(),
-						probNet.additionalProperties.get(propertyName).toString());
-				propertiesElement.addContent(propertyElement);
+		Set<String> additionalProperties = probNet.additionalProperties.keySet();
+		if (additionalProperties != null && additionalProperties.size() > 0) {
+			for (String propertyName : additionalProperties) {
+				if (probNet.additionalProperties.get(propertyName) != null) {
+					Element propertyElement = new Element(XMLTags.PROPERTY.toString());
+					propertyElement.setAttribute(XMLAttributes.NAME.toString(), propertyName);
+					propertyElement.setAttribute(XMLAttributes.VALUE.toString(),
+							probNet.additionalProperties.get(propertyName).toString());
+					propertiesElement.addContent(propertyElement);
+				}
 			}
+			probNetElement.addContent(propertiesElement);
 		}
-		probNetElement.addContent(propertiesElement);
 	}
 
 	/**

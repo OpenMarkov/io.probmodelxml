@@ -310,6 +310,20 @@ public class PGMXReader_0_2 implements ProbNetReader {
                 }
             }
         }
+        Element xmlProperties = root.getChild( XMLTags.PROPERTIES.toString() );
+        if ( xmlProperties != null )
+        {
+            List<Element> propertiesListElement = getXMLChildren( xmlProperties );
+            if ( propertiesListElement != null && propertiesListElement.size() > 0 )
+            {
+                for ( Element propertyElement : propertiesListElement )
+                {
+                    String propertyName = getElementName( propertyElement );
+                    String propertyValue = propertyElement.getAttributeValue( XMLAttributes.VALUE.toString() );
+                    probNet.additionalProperties.put( propertyName, propertyValue );
+                }
+            }
+        }
     }
 
     /**
