@@ -957,6 +957,10 @@ public class PGMXReader_0_2 implements ProbNetReader {
     {
         LinkedHashMap<String, String> properties = new LinkedHashMap<String, String>();
         Element others = variableElement.getChild( XMLTags.ADDITIONAL_PROPERTIES.toString() );
+        if (others == null){
+            others = variableElement.getChild( XMLTags.PROPERTIES.toString() );
+        }
+
         if ( others != null )
         {
             List<Element> xmlProperties = getXMLChildren( others );
