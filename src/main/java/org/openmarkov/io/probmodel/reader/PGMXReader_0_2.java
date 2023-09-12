@@ -65,7 +65,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
      * @param inputStream InputStream[]
      * @throws PGMXParserException
      */
-    public ProbNet loadProbNet(String netName, InputStream... inputStream ) throws ParserException {
+    public ProbNet loadProbNet(String netName, InputStream inputStream ) throws ParserException {
         ProbNetInfo probNetInfo = loadProbNetInfo( netName, inputStream );
         if ( probNetInfo == null ) {
             throw new ParserException( "No ProbNet in ProbNetInfo." );
@@ -73,14 +73,35 @@ public class PGMXReader_0_2 implements ProbNetReader {
         return probNetInfo.getProbNet();
     }
 
+    public ProbNet loadProbNet(String netName) throws ParserException {
+        ProbNetInfo probNetInfo = loadProbNetInfo(netName);
+        if ( probNetInfo == null ) {
+            throw new ParserException( "No ProbNet in ProbNetInfo." );
+        }
+        return probNetInfo.getProbNet();
+    }
+
+
     /**
      * @param netName = path + network name + extension. <code>String</code>
      * @return The <code>ProbNet</code> readed or <code>null</code>
      * @throws PGMXParserException
      */
-    public ProbNetInfo loadProbNetInfo( String netName, InputStream... inputStream ) throws ParserException {
+    public ProbNetInfo loadProbNetInfo( String netName, InputStream inputStream ) throws ParserException {
 
-        InputStream stream = getStream(netName, inputStream);
+        Element root = getRootElement(inputStream, netName);
+
+        return loadProbNetInfo( root, netName );
+    }
+
+    public ProbNetInfo loadProbNetInfo( String netName) throws ParserException {
+
+        InputStream stream = null;
+        try {
+            stream = new FileInputStream( netName );
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e);
+        }
         Element root = getRootElement(stream, netName);
 
         return loadProbNetInfo( root, netName );
