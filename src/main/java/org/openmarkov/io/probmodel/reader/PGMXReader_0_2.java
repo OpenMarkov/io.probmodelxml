@@ -16,11 +16,13 @@ import org.jdom2.input.SAXBuilder;
 import org.jdom2.located.LocatedJDOMFactory;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NodeNotFoundException;
+import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.TransitionTime;
 import org.openmarkov.core.io.ProbNetInfo;
 import org.openmarkov.core.io.ProbNetReader;
+import org.openmarkov.core.io.format.annotation.FormatManager;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.*;
@@ -48,7 +50,9 @@ import org.openmarkov.io.probmodel.exception.PGMXParserException;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
+import org.xml.sax.SAXException;
 
+import javax.xml.parsers.ParserConfigurationException;
 import java.io.*;
 import java.util.*;
 
@@ -74,6 +78,17 @@ public class PGMXReader_0_2 implements ProbNetReader {
     }
 
     public ProbNet loadProbNet(String netName) throws ParserException {
+        FormatManager formatManager = FormatManager.getInstance();
+
+        try {
+            formatManager.checkVersion(netName);
+            formatManager.checkStructure(netName);
+
+        } catch (Exception e) {
+            throw new ParserException( "Invalid PGMX Structure." );
+        }
+
+
         ProbNetInfo probNetInfo = loadProbNetInfo(netName);
         if ( probNetInfo == null ) {
             throw new ParserException( "No ProbNet in ProbNetInfo." );
