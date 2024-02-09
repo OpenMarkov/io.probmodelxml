@@ -7,17 +7,18 @@
 
 package org.openmarkov.io.probmodel;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.fail;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.WriterException;
@@ -44,7 +45,7 @@ public class PGMXReaderWriterTest {
     
 	private String networkTestName = "HPV-model-0.2.0.pgmx";
 
-	@Before
+	@BeforeAll
     public void setUp() throws Exception {
     	URL url = getClass().getClassLoader ().getResource (networkTestName);
 		File file = new File(url.getPath());
@@ -113,12 +114,12 @@ public class PGMXReaderWriterTest {
 			fail("Can not read network:" + e.getLocalizedMessage ());
         }
         
-        Assert.assertNotNull(readProbNet);
-        Assert.assertEquals(9, readProbNet.getNumNodes());
-        Assert.assertEquals(1, readProbNet.getNode("I").getNumPotentials());
-        Assert.assertTrue(readProbNet.getNode("I").getPotentials().get(0) instanceof TuningPotential);
-        Assert.assertEquals(1, readProbNet.getNode("H").getNumPotentials());
-        Assert.assertTrue(readProbNet.getNode("H").getPotentials().get(0) instanceof MaxPotential);
+        Assertions.assertNotNull(readProbNet);
+        Assertions.assertEquals(9, readProbNet.getNumNodes());
+        Assertions.assertEquals(1, readProbNet.getNode("I").getNumPotentials());
+        Assertions.assertTrue(readProbNet.getNode("I").getPotentials().get(0) instanceof TuningPotential);
+        Assertions.assertEquals(1, readProbNet.getNode("H").getNumPotentials());
+        Assertions.assertTrue(readProbNet.getNode("H").getPotentials().get(0) instanceof MaxPotential);
     }
     
     @Test
