@@ -7,23 +7,24 @@
 
 package org.openmarkov.io.probmodel.writer;
 
+import org.jdom2.Element;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.io.ProbNetWriter;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.*;
+import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.potential.*;
 import org.openmarkov.core.model.network.potential.plugin.PotentialType;
-
 import org.openmarkov.core.model.network.potential.treeadd.TreeWithEventsPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeWithExcludedEventsPotential;
+import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-
-import org.jdom2.Element;
 
 /**
  * @author Manuel Arias
@@ -212,16 +213,31 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 			getDistributionTablePotential(potential, potentialElement);
 		}
 		if (potential instanceof TransitionTablePotential)   {
-			getTransitonTablePotential(potential, potentialElement);
+			getTransitionTablePotential(potential, potentialElement);
 		}
 
 		if (potential instanceof TreeWithEventsPotential)   {
 			getTreeWithEventsPotential( probNet, potential, potentialElement);
 		}
+		//14/03/2023 TreeWithExcludedEvents
+		if (potential instanceof TreeWithExcludedEventsPotential)   {
+			getTreeWithExcludedEventsPotential( probNet, potential, potentialElement);
+		}
+
+		//18/03/2023 IndicatorPotential
+		if (potential instanceof IndicatorPotential)   {
+			getIndicatorPotential( probNet, potential, potentialElement);
+		}
+
+		//25/10/2023
+		if (potential instanceof PiecewiseExponentialPotential){
+			getPiecewiseExponentialPotential( probNet, potential, potentialElement);
+		}
 
 		//CMF
 
 	}
+
 
 	// CMI 16/12/2019 - 24/05/2022 DistributionTablePotential renamed from TimeToEventTablePotential - 14/08/2022 impossibleConfiguration removed
 
@@ -230,7 +246,7 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 	 * @param potential
 	 * @param potentialElement
 	 */
-	private void getTransitonTablePotential(Potential potential, Element potentialElement){
+	private void getTransitionTablePotential(Potential potential, Element potentialElement){
 		getValuesTablePotential(((TransitionTablePotential) potential).getTablePotential(), potentialElement);
 		//14/08/2022 impossibleConfiguration removed
 //		if (	((TransitionTablePotential) potential).hasImpossibleConfiguration()){
@@ -265,30 +281,30 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 	}
 	//CMF
 	// CMI 09/2019
-	/**
-	 * TODO Look at Evidence Case and add
-	 * Write impossible configurations for Potentials implementing the ImpossibleConfiguration interface
-	 * @param impossibleConfigurations
-	 */
-	private void writeImpossibleConfiguration(ArrayList<Configuration> impossibleConfigurations,Element potentialElement) {
-		Element icElements = new Element("ImpossibleConfigurations");
-		for (Configuration iConfiguration:impossibleConfigurations){
-			Element icElement = new Element("ImpossibleConfiguration");
-			for (Finding finding: iConfiguration.getFindings()){
-				Element findingElement = new Element(XMLTags.FINDING.toString());
-				findingElement.setAttribute("variable", finding.getVariable().getName());
-				if (finding.getVariable().getVariableType() == VariableType.FINITE_STATES) {
-					findingElement.setAttribute("state", finding.getState());
-					} else {
-						findingElement.setAttribute("numericValue", new Double(finding.getNumericalValue()).toString());
-					}
-
-				icElement.addContent(findingElement);
-			}
-			icElements.addContent(icElement);
-		}
-		potentialElement.addContent(icElements);
-	}
+//	/**
+//	 * TODO Look at Evidence Case and add
+//	 * Write impossible configurations for Potentials implementing the ImpossibleConfiguration interface
+//	 * @param impossibleConfigurations
+//	 */
+//	private void writeImpossibleConfiguration(ArrayList<Configuration> impossibleConfigurations,Element potentialElement) {
+//		Element icElements = new Element("ImpossibleConfigurations");
+//		for (Configuration iConfiguration:impossibleConfigurations){
+//			Element icElement = new Element("ImpossibleConfiguration");
+//			for (Finding finding: iConfiguration.getFindings()){
+//				Element findingElement = new Element(XMLTags.FINDING.toString());
+//				findingElement.setAttribute("variable", finding.getVariable().getName());
+//				if (finding.getVariable().getVariableType() == VariableType.FINITE_STATES) {
+//					findingElement.setAttribute("state", finding.getState());
+//					} else {
+//						findingElement.setAttribute("numericValue", new Double(finding.getNumericalValue()).toString());
+//					}
+//
+//				icElement.addContent(findingElement);
+//			}
+//			icElements.addContent(icElement);
+//		}
+//		potentialElement.addContent(icElements);
+//	}
     //CMF
 
   //CMI 15/12/2019
@@ -329,6 +345,99 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		}
 
 
+	}
+
+	//CMF
+	//CMI 14/03/2023
+	private void getTreeWithExcludedEventsPotential(ProbNet probNet, Potential potential, Element potentialElement) {
+		TreeWithExcludedEventsPotential treeWithExcludedEventsPotential = (TreeWithExcludedEventsPotential) potential;
+		List<Variable> events =treeWithExcludedEventsPotential.getEvents();
+		getTreeAddPotential(treeWithExcludedEventsPotential.getNoEventTree(), potentialElement, probNet);
+
+	}
+	//CMF
+
+	//CMI 18/03/2023
+	private void getIndicatorPotential(ProbNet probNet, Potential potential, Element potentialElement) {
+		IndicatorPotential indicatorPotential = (IndicatorPotential) potential;
+		Element tteElement = new Element(XMLTags.TTE.toString());
+		tteElement.setText(String.valueOf(indicatorPotential.getTte()));
+		potentialElement.addContent(tteElement);
+		Element pOccurrenceElement = new Element(XMLTags.P_OCCURRENCE.toString());
+		pOccurrenceElement.setText(String.valueOf(indicatorPotential.getpOccurrence()));
+		potentialElement.addContent(pOccurrenceElement);
+	}
+
+	//CMF
+
+	//CMI 25/10/2023
+	private void getPiecewiseExponentialPotential(ProbNet probNet, Potential potential, Element potentialElement) {
+		PiecewiseExponentialPotential piecewiseExponentialPotential = (PiecewiseExponentialPotential) potential;
+		Element initValueFunctionElement = getFunctionElement( piecewiseExponentialPotential.getInitTimeFunction().getFunction());
+		potentialElement.addContent(initValueFunctionElement);
+		Element useRatesElement = new Element(XMLTags.RATES.toString());
+		useRatesElement.setText(String.valueOf(piecewiseExponentialPotential.isUseRates()));
+		potentialElement.addContent(useRatesElement);
+		Element lifeTableValuesElement = new Element(XMLTags.SLICES.toString());
+		lifeTableValuesElement.addContent(Arrays.toString(piecewiseExponentialPotential.getPiecewiseTable().keySet().toArray(new Double[0])).replaceAll("[\\[\\],]" , ""));
+		potentialElement.addContent(lifeTableValuesElement);
+		Element lifeTableProbElement = new Element(XMLTags.VALUES.toString());
+		lifeTableProbElement.addContent(Arrays.toString(piecewiseExponentialPotential.getPiecewiseTable().values().toArray(new Double[0])).replaceAll("[\\[\\],]" , ""));
+		potentialElement.addContent(lifeTableProbElement);
+	}
+	// CMF
+
+	//CMI 28/08/2023 writing Monte Carlo options for DES
+	/**
+	 * Writes Inference Options in the PGMX
+	 *
+	 * FIXME to be merged with super class when DESnets are integrated
+	 *
+	 * @param probNet
+	 * @param root
+	 */
+	@Override
+	protected void writeInferenceOptions(ProbNet probNet, Element root) {
+		Element inferenceOptionsElement = new Element(XMLTags.INFERENCE_OPTIONS.toString());
+
+		if (probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType() != null) {
+			getMulticriteriaOptions(probNet, inferenceOptionsElement);
+		}
+
+		if (!probNet.hasConstraint(OnlyAtemporalVariables.class)) {
+			getTemporalOptions(probNet, inferenceOptionsElement);
+		}
+		// Added; the rest is the same code in the parent class
+		if (probNet.getNetworkType() instanceof DESNetworkType)		{
+			getMonteCarloOptions(probNet, inferenceOptionsElement);
+		}
+		//
+		root.addContent(inferenceOptionsElement);
+
+	}
+
+	/**
+	 * Writes Monte Carlo Options for DESnets in the PGMX
+	 * @param probNet
+	 * @param inferenceOptionsElement
+	 */
+	protected void getMonteCarloOptions(ProbNet probNet, Element inferenceOptionsElement) {
+		Element monteCarloOptions = new Element(XMLTags.MONTE_CARLO_OPTIONS.toString());
+
+		Element numSimulations = new Element(XMLTags.NUMBER_OF_SIMULATIONS.toString());
+		numSimulations.addContent(String.valueOf(probNet.getInferenceOptions().getMonteCarloOptions().getNumSimulations()));
+		monteCarloOptions.addContent(numSimulations);
+
+		Element numSeries = new Element(XMLTags.NUMBER_OF_SERIES.toString());
+		numSeries.addContent(String.valueOf(probNet.getInferenceOptions().getMonteCarloOptions().getNumSeries()));
+		monteCarloOptions.addContent(numSeries);
+
+		if (probNet.getInferenceOptions().getMonteCarloOptions().getInputFilePath()!=null){
+			Element inputFile = new Element(XMLTags.INPUT_DATA_FILE.toString());
+			inputFile.addContent(probNet.getInferenceOptions().getMonteCarloOptions().getInputFilePath().toString());
+			monteCarloOptions.addContent(inputFile);
+		}
+		inferenceOptionsElement.addContent(monteCarloOptions);
 	}
 
 
