@@ -17,6 +17,7 @@ import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.NodeNotFoundException;
@@ -81,7 +82,7 @@ public class PGMXReaderWriterTest {
 		// Compare both networks
 		ProbNetTest.compareNetworks(trivialNet, trivialNetRead);
 	}
-	
+	@Ignore("Ignored because a deprecated network")
 	@Test
 	public void readHPVNetwork() { 
 		ProbNet probNet1;
