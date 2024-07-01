@@ -19,6 +19,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.Disabled;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.WriterException;
@@ -82,7 +83,7 @@ public class PGMXReaderWriterTest {
 		// Compare both networks
 		ProbNetTest.compareNetworks(trivialNet, trivialNetRead);
 	}
-	
+	@Disabled("Ignored because a deprecated network")
 	@Test
 	public void readHPVNetwork() { 
 		ProbNet probNet1;
