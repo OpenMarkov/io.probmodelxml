@@ -16,7 +16,6 @@ import org.jdom2.input.SAXBuilder;
 import org.jdom2.located.LocatedJDOMFactory;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NodeNotFoundException;
-import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.TransitionTime;
@@ -50,9 +49,7 @@ import org.openmarkov.io.probmodel.exception.PGMXParserException;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
-import org.xml.sax.SAXException;
 
-import javax.xml.parsers.ParserConfigurationException;
 import java.io.*;
 import java.util.*;
 
@@ -63,13 +60,14 @@ import java.util.*;
 public class PGMXReader_0_2 implements ProbNetReader {
 
     // Methods
-    @Override
     /**
+     * Loads a ProbNet from a PGMX file.
+     *
      * @param netName = path + network name + extension. <code>String</code>
      * @param inputStream InputStream[]
      * @throws PGMXParserException
      */
-    public ProbNet loadProbNet(String netName, InputStream inputStream ) throws ParserException {
+    @Override public ProbNet loadProbNet(String netName, InputStream inputStream ) throws ParserException {
         ProbNetInfo probNetInfo = loadProbNetInfo( netName, inputStream );
         if ( probNetInfo == null ) {
             throw new ParserException( "No ProbNet in ProbNetInfo." );
@@ -77,7 +75,14 @@ public class PGMXReader_0_2 implements ProbNetReader {
         return probNetInfo.getProbNet();
     }
 
-    public ProbNet loadProbNet(String netName) throws ParserException {
+    /**
+     * Loads a ProbNet from a PGMX file given by its name.
+     *
+     * @param netName = path + network name + extension. <code>String</code>
+     * @return The <code>ProbNet</code> readed or <code>null</code>
+     * @throws ParserException if there is an error parsing the XML
+     */
+    @Override public ProbNet loadProbNet(String netName) throws ParserException {
         FormatManager formatManager = FormatManager.getInstance();
 
         try {
@@ -88,7 +93,6 @@ public class PGMXReader_0_2 implements ProbNetReader {
             throw new ParserException( "Invalid PGMX Structure." );
         }
 
-
         ProbNetInfo probNetInfo = loadProbNetInfo(netName);
         if ( probNetInfo == null ) {
             throw new ParserException( "No ProbNet in ProbNetInfo." );
@@ -98,35 +102,43 @@ public class PGMXReader_0_2 implements ProbNetReader {
 
 
     /**
+     * Loads a ProbNetInfo from a PGMX file given by netName.
+     *
      * @param netName = path + network name + extension. <code>String</code>
      * @return The <code>ProbNet</code> readed or <code>null</code>
-     * @throws PGMXParserException
+     * @throws PGMXParserException if there is an error parsing the XML
      */
-    public ProbNetInfo loadProbNetInfo( String netName, InputStream inputStream ) throws ParserException {
+    @Override public ProbNetInfo loadProbNetInfo( String netName, InputStream inputStream ) throws ParserException {
 
         Element root = getRootElement(inputStream, netName);
 
         return loadProbNetInfo( root, netName );
     }
 
-    public ProbNetInfo loadProbNetInfo( String netName) throws ParserException {
+    /**
+     * Loads a ProbNetInfo from a PGMX file given by netName.
+     *
+     * @param netName = path + network name + extension. <code>String</code>
+     * @return The <code>ProbNet</code> readed or <code>null</code>
+     * @throws PGMXParserException if there is an error parsing the XML
+     */
+    @Override public ProbNetInfo loadProbNetInfo( String netName) throws ParserException {
 
-        InputStream stream = null;
+        InputStream stream;
         try {
             stream = new FileInputStream( netName );
+            Element root = getRootElement(stream, netName);
+            return loadProbNetInfo( root, netName );
         } catch (FileNotFoundException e) {
             throw new RuntimeException(e);
         }
-        Element root = getRootElement(stream, netName);
-
-        return loadProbNetInfo( root, netName );
     }
 
     /**
-     * @param root
-     * @param netName
-     * @return ProbNetInfo
-     * @throws PGMXParserException
+     * @param root Root element
+     * @param netName Network name
+     * @return ProbNetInfo with the ProbNet and the evidence
+     * @throws PGMXParserException if there is an error parsing the XML
      */
     public ProbNetInfo loadProbNetInfo( Element root, String netName ) throws ParserException {
 
@@ -140,20 +152,22 @@ public class PGMXReader_0_2 implements ProbNetReader {
     }
 
     /**
-     * @param netName
-     * @param inputStream InputStream[]
+     *
+     * @param netName Network name
+     * @param inputStream InputStream[] of the network
      * @return network version in a String
-     * @throws ParserException
+     * @throws ParserException if the file is not found
      */
     public String getVersion( String netName, InputStream... inputStream ) throws ParserException {
+
         Element root = getRootElement(getStream(netName, inputStream), netName);
         return root.getAttributeValue( XMLAttributes.FORMAT_VERSION.toString() );
     }
 
     /**
      * Gets the root element of a PGMX file
-     * @param stream
-     * @param netName
+     * @param stream InputStream
+     * @param netName Network name
      * @return root Element
      * @throws ParserException
      */
@@ -175,13 +189,13 @@ public class PGMXReader_0_2 implements ProbNetReader {
 
     /**
      * Get file if not included
-     * @param netName
-     * @param inputStream
-     * @return InputStream
-     * @throws ParserException
+     * @param netName Network name
+     * @param inputStream InputStream
+     * @return InputStream of the network
+     * @throws ParserException  if the file is not found
      */
     private InputStream getStream(String netName, InputStream... inputStream) throws ParserException {
-        InputStream stream = null;
+        InputStream stream;
         if ( inputStream.length == 0 ) {
             try {
                 stream = new FileInputStream( netName );
@@ -202,23 +216,23 @@ public class PGMXReader_0_2 implements ProbNetReader {
     /**
      * @param root Root element
      * @param netName Network name
-     * @return ProbNet
+     * @return ProbNet or null
      * @throws PGMXParserException
      */
     public ProbNet getProbNet( Element root, String netName ) throws PGMXParserException {
-        return getProbNet( root, netName, new HashMap<String, ProbNet>() );
+        return getProbNet( root, netName, new HashMap<>() );
     }
 
     /**
      * @param root Root element
      * @param netName Network name
      * @param classes Classes
-     * @return ProbNet
+     * @return ProbNet or null
      * @throws PGMXParserException
      */
     protected ProbNet getProbNet( Element root, String netName, Map<String, ProbNet> classes ) throws PGMXParserException {
-        ProbNet probNet = null;
         Element xMLProbNet = root.getChild( getStringTagNetwork() );
+        ProbNet probNet = null;
         if ( xMLProbNet != null ) { // Read prob net if the xml file exists
             probNet = initializeProbNet( xMLProbNet, netName );
             getVariablesLinksAndPotentials( xMLProbNet, probNet );
@@ -229,9 +243,9 @@ public class PGMXReader_0_2 implements ProbNetReader {
 
     /**
      * Reads agents, temporal unit, additional properties and OOPN
-     * @param xMLProbNet
-     * @param probNet
-     * @param netName
+     * @param xMLProbNet Root element
+     * @param probNet ProbNet
+     * @param netName Network name
      * @param classes
      * @throws PGMXParserException
      */
@@ -1500,36 +1514,27 @@ public class PGMXReader_0_2 implements ProbNetReader {
     }
 
     /**
-     * author mayebra
+     * Gets the states of a branch.
      *
-     * @param xmlBranch
-     * @param topVariable
-     * @return
-     * @throws PGMXParserException
+     * @param xmlBranch  <code>Element</code>
+     * @param topVariable  <code>Variable</code>
+     * @return <code>List</code> of <code>State</code>
+     * @throws PGMXParserException if there is one state that is not in the topVariable
      */
     protected List<State> getBranchStates( Element xmlBranch, Variable topVariable )
             throws PGMXParserException
     {
-        List<State> states = new ArrayList<State>();
+        List<State> states = new ArrayList<>();
         Element xmlRootStates = xmlBranch.getChild( XMLTags.STATES.toString() );
-        if ( xmlRootStates != null )
-        {
+        if ( xmlRootStates != null ) {
             List<Element> xmlStates = getXMLChildren( xmlRootStates );
-            int numStates = xmlStates.size();
-            for ( int i = 0; i < numStates; i++ )
-            {
-                Element xmlState = xmlStates.get( i );
+            for (Element xmlState : xmlStates) {
                 String stateName = getElementName( xmlState );
-                int stateIndex = -1;
-                try
-                {
-                    stateIndex = topVariable.getStateIndex( stateName );
+                try {
+                    states.add( topVariable.getStates()[topVariable.getStateIndex( stateName )] );
+                } catch (InvalidStateException e) {
+                    throw new PGMXParserException("Unknown state name +'" + stateName + "'", xmlState);
                 }
-                catch ( InvalidStateException e )
-                {
-                    throw new PGMXParserException( "Unknown state name +'" + stateName + "'", xmlState );
-                }
-                states.add( topVariable.getStates()[stateIndex] );
             }
         }
         return states;
@@ -1679,7 +1684,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
      * @return <code>Potential</code>
      * @throws PGMXParserException
      */
-    protected Potential getPotential( Element xmlPotential, ProbNet probNet, PotentialRole xmlRole )
+    protected Potential getPotential( Element xmlPotential, ProbNet probNet, PotentialRole potentialRole )
             throws PGMXParserException {
         Potential potential = null;
         // get type and role of potential
@@ -1693,74 +1698,74 @@ public class PGMXReader_0_2 implements ProbNetReader {
             utilityVariableElement=true;
         }
         if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( UniformPotential.class ) ) ) {
-            potential = getUniformPotential( xmlPotential, probNet, xmlRole, variables );
+            potential = getUniformPotential( xmlPotential, probNet, potentialRole, variables );
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( TablePotential.class ) ) ) {
             // Compatibility with old utility variable use
             if (utilityVariableElement) {
-                potential = getExactDistrPotential( xmlPotential, probNet, xmlRole, variables );
+                potential = getExactDistrPotential( xmlPotential, probNet, potentialRole, variables );
             }
             else {
-                potential = getTablePotential( xmlPotential, probNet, xmlRole, variables );
+                potential = getTablePotential( xmlPotential, probNet, potentialRole, variables );
             }
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( TreeADDPotential.class ) ) ) {
-            potential = getTreeADDPotential( xmlPotential, probNet, xmlRole, variables );
+            potential = getTreeADDPotential( xmlPotential, probNet, potentialRole, variables );
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( CycleLengthShift.class ) ) )
         {
-            potential = getCycleLengthShiftPotential( xmlPotential, probNet, xmlRole, variables );
+            potential = getCycleLengthShiftPotential( xmlPotential, probNet, potentialRole, variables );
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( SameAsPrevious.class ) ) ) {
-            potential = getSameAsPrevious( xmlPotential, probNet, xmlRole, variables );
+            potential = getSameAsPrevious( xmlPotential, variables );
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( SumPotential.class ) ) ) {
             if (utilityVariableElement) {
-                xmlRole = PotentialRole.UNSPECIFIED;
-                potential = getSumPotential( xmlPotential, probNet, xmlRole, variables );
+                potentialRole = PotentialRole.UNSPECIFIED;
+                potential = getSumPotential( potentialRole, variables );
             }
             else {
-                xmlRole = PotentialRole.CONDITIONAL_PROBABILITY;
-                potential = getSumPotential( xmlPotential, probNet, xmlRole, variables );
+                potentialRole = PotentialRole.CONDITIONAL_PROBABILITY;
+                potential = getSumPotential( potentialRole, variables );
             }
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( ProductPotential.class ) ) ) {
             if (utilityVariableElement) {
-                xmlRole = PotentialRole.UNSPECIFIED;
-                potential = getProductPotential( xmlPotential, probNet, xmlRole, variables );
+                potentialRole = PotentialRole.UNSPECIFIED;
+                potential = getProductPotential( xmlPotential, probNet, potentialRole, variables );
             }
             else {
-                xmlRole = PotentialRole.CONDITIONAL_PROBABILITY;
-                potential = getProductPotential( xmlPotential, probNet, xmlRole, variables );
+                potentialRole = PotentialRole.CONDITIONAL_PROBABILITY;
+                potential = getProductPotential( xmlPotential, probNet, potentialRole, variables );
             }
         }
         else if ( sXmlPotentialType.equals( "ICIModel" ) ) {
-            potential = getICIPotential( xmlPotential, probNet, xmlRole, variables );
+            potential = getICIPotential( xmlPotential, probNet, potentialRole, variables );
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( WeibullHazardPotential.class ) ) ) {
-            potential = getWeibullPotential( xmlPotential, probNet, xmlRole, variables );
+            potential = getWeibullPotential( xmlPotential, probNet, potentialRole, variables );
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( ExponentialHazardPotential.class ) ) ) {
-            potential = getExponentialHazardPotential( xmlPotential, probNet, xmlRole, variables );
+            potential = getExponentialHazardPotential( xmlPotential, probNet, potentialRole, variables );
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( LinearCombinationPotential.class ) )
                 || PotentialManager.getAlternativeNames( LinearCombinationPotential.class ).contains( sXmlPotentialType ) ) {
-            potential = getLinearRegressionPotential( xmlPotential, probNet, xmlRole, variables );
+            potential = getLinearRegressionPotential( xmlPotential, probNet, potentialRole, variables );
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( FunctionPotential.class ) ) ) {
-            potential = getFunctionPotential( xmlPotential, probNet, xmlRole, variables );
+            potential = getFunctionPotential( xmlPotential, probNet, potentialRole, variables );
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( DeltaPotential.class ) ) ) {
-            potential = getDeltaPotential( xmlPotential, probNet, xmlRole, variables );
+            potential = getDeltaPotential( xmlPotential, probNet, potentialRole, variables );
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( ExponentialPotential.class ) ) ) {
-            potential = getExponentialPotential( xmlPotential, probNet, xmlRole, variables );
+            potential = getExponentialPotential( xmlPotential, probNet, potentialRole, variables );
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( BinomialPotential.class ) ) ) {
-            potential = getBinomialPotential( xmlPotential, probNet, xmlRole, variables );
+            potential = getBinomialPotential( xmlPotential, probNet, potentialRole, variables );
         }
         else if ( sXmlPotentialType.equals( PotentialManager.getPotentialName( ExactDistrPotential.class ) ) ) {
-            potential = getExactDistrPotential( xmlPotential, probNet, xmlRole, variables );
+            potential = getExactDistrPotential( xmlPotential, probNet, potentialRole, variables );
         } else {
             throw new PGMXParserException( "Potential type " + sXmlPotentialType + " not supported", xmlPotential );
         }
@@ -2071,58 +2076,48 @@ public class PGMXReader_0_2 implements ProbNetReader {
         // return potential;
     }
 
-    protected Potential getSumPotential( Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
-                                         List<Variable> variables )
-    {
+    protected Potential getSumPotential( PotentialRole xmlRole, List<Variable> variables ) {
+
         return new SumPotential( variables, xmlRole );
     }
 
-    protected Potential getSameAsPrevious( Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
-                                           List<Variable> variables )
-            throws PGMXParserException
-    {
-        SameAsPrevious sameAsPrevious = null;
-        Variable variable = variables.get( 0 );
-        if ( variable.isTemporal() )
-        {
-            sameAsPrevious = new SameAsPrevious( variables );
-        }
-        else
-        {
+    /**
+     * @param xmlPotential XML element
+     * @param variables List of variables
+     * @return <code>SameAsPrevious</code> potential
+     * @throws PGMXParserException
+     */
+    protected Potential getSameAsPrevious( Element xmlPotential, List<Variable> variables )
+            throws PGMXParserException {
+
+        if ( !variables.get( 0 ).isTemporal() ) {
             throw new PGMXParserException( "XMLReader exception: "
                     + "can not assign a SameAsPrevious potential to static variable", xmlPotential );
         }
-        return sameAsPrevious;
+        return new SameAsPrevious( variables );
     }
 
     /***
      * Gets the <code>CycleLengthShift</code> potential for temporal chance variable
      *
-     * @param xmlPotential
-     * @param probNet
-     * @param xmlRole
-     * @param variables
-     * @return
+     * @param xmlPotential XML element
+     * @param probNet ProbNet
+     * @param xmlRole PotentialRole
+     * @param variables List of variables
+     * @return <code>CycleLengthShift</code> potential
      * @throws PGMXParserException
      */
     protected Potential getCycleLengthShiftPotential( Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
                                                       List<Variable> variables )
-            throws PGMXParserException
-    {
-        Potential cycleLengthShift;
+            throws PGMXParserException  {
 
         Variable variable = variables.get( 0 );
-        if ( variable.isTemporal() )
-        {
-            cycleLengthShift = new CycleLengthShift( variables, probNet.getCycleLength() );
-        }
-        else
-        {
-            throw new PGMXParserException( "XMLReader exception: " + "can not assign a CycleLengthShift potential: "
+        if ( !variable.isTemporal() ) {
+            throw new PGMXParserException( "XMLReader exception: can not assign a CycleLengthShift potential: "
                     + variables + " to a static variable: " + variable, xmlPotential );
         }
 
-        return cycleLengthShift;
+        return new CycleLengthShift( variables, probNet.getCycleLength() );
     }
 
     protected double[] parseDoubles( String string )
@@ -2279,16 +2274,16 @@ public class PGMXReader_0_2 implements ProbNetReader {
             }
         }
     }
-
     // OOPN end
+
     /**
-     * @param root
-     * @param probNet
+     * @param root <code>Element</code>
+     * @param probNet <code>ProbNet</code>
      * @throws PGMXParserException
      */
     protected void getPolicies( Element root, ProbNet probNet )
-            throws PGMXParserException
-    {
+            throws PGMXParserException {
+
         Element policiesRoot = root.getChild( XMLTags.POLICIES.toString() );
         if ( policiesRoot != null )
         {
@@ -2301,18 +2296,31 @@ public class PGMXReader_0_2 implements ProbNetReader {
         }
     }
 
-    protected Element getXMLVariables( Element rootNetwork )
-    {
+    /**
+     * @param rootNetwork <code>Element</code>
+     * @return <code>Element</code>
+     */
+    protected Element getXMLVariables( Element rootNetwork ) {
+
         return rootNetwork.getChild( XMLTags.VARIABLES.toString() );
     }
 
-    protected Element getXMLPotentialVariables( Element xmlPotential )
-    {
+    /**
+     * @param xmlPotential <code>Element</code>
+     * @return <code>Element</code>
+     */
+    protected Element getXMLPotentialVariables( Element xmlPotential ) {
+
         return xmlPotential.getChild( XMLTags.VARIABLES.toString() );
     }
 
-    protected List<Element> getXMLChildren( Element xmlRootVariables )
-    {
+    /**
+     * @param xmlRootVariables <code>Element</code>
+     * @return <code>List</code> of <code>Element</code>
+     */
+    protected List<Element> getXMLChildren( Element xmlRootVariables ) {
+
         return xmlRootVariables.getChildren();
     }
+
 }

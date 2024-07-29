@@ -9,44 +9,23 @@ package org.openmarkov.io.probmodel.reader;
 
 import org.openmarkov.core.exception.ParserException;
 
+import java.util.Arrays;
+
 /** Create readers given a version */
 public class ReaderFactory {
 
-	/** Enum to define the parser version labels */
-	private enum Version {
-		V02("0.2"),
-		V10("1.0");  
-		// Extension point in future parser versions.
-		
-		private String label;
-		
-		Version(String label) {
-			this.label = label;
-		}
-		
-		public String toString() {
-			return label;
-		}
-	}
-	
 	/**
 	 * @param strVersion, read from the PGXML file. <code>String</code>
 	 * @return PGMXReader 0_2 or newer
-	 * @throws ParserException 
+	 * @throws ParserException when the version is missing.
 	 */
 	public static PGMXReader_0_2 getReader(String strVersion) throws ParserException {
-		Version version = Version.V02; // Default value
-		
-		for (Version oneVersion : Version.values()) {
-			if (strVersion.startsWith(oneVersion.toString())) { 
-				// This means that, for example, 0.5.0 will be considered equal to 0.5.1,
-				// because last digit is used to correct bugs. As consequence, both will use the same Reader.
+		Version version = Arrays.stream(Version.values()).filter(
+				iteratorVersion -> strVersion.startsWith(iteratorVersion.toString())).findFirst().orElse(Version.V02); // Default value
 
-				version = oneVersion;
-				break;
-			}
-		}
-    	PGMXReader_0_2 reader = null;
+        // This means that, for example, 0.5.0 will be considered equal to 0.5.1,
+        // because last digit is used to correct bugs. As consequence, both will use the same Reader.
+        PGMXReader_0_2 reader;
     	switch (version) {
     	case V02:
     		reader = new PGMXReader_0_2();
