@@ -10,15 +10,14 @@ package org.openmarkov.io.probmodel;
 import java.io.File;
 import java.net.URL;
 
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.io.probmodel.reader.PGMXReader_0_2;
 import org.openmarkov.io.probmodel.writer.PGMXWriter_0_2;
 
+@TestInstance(TestInstance.Lifecycle.PER_METHOD)
 public class ImposedPolicyTest {
 
 	private String networkTestName = "ImposedPolicy.pgmx";
@@ -31,7 +30,7 @@ public class ImposedPolicyTest {
 	
 	private PGMXReader_0_2 reader;
 	
-	@BeforeAll
+	@BeforeEach
     public void setUp() throws Exception {
     	URL url = getClass().getClassLoader ().getResource (networkTestName);
 		File file = new File(url.getPath());

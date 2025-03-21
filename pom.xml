@@ -22,8 +22,8 @@
             <groupId>org.openmarkov</groupId>
             <artifactId>org.openmarkov.core</artifactId>
             <version>0.3.0-SNAPSHOT</version>
-            <scope>test</scope>
             <type>test-jar</type>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 </project>

@@ -7,9 +7,7 @@
 
 package org.openmarkov.io.probmodel;
 
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -23,6 +21,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.io.probmodel.reader.PGMXReader_0_2;
 
+@TestInstance(TestInstance.Lifecycle.PER_METHOD)
 public class AgentsTest {
 
     private static String rootPath;
@@ -34,7 +33,7 @@ public class AgentsTest {
 	/**
 	 * @throws java.lang.Exception
 	 */
-	@BeforeAll
+	@BeforeEach
 	public void setUp() throws Exception {
 		URL url = getClass().getClassLoader ().getResource (probNetManualName);
 		File file = new File(url.getPath());
