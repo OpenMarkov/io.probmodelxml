@@ -23,7 +23,7 @@ import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.ProbNetTest;
+//import org.openmarkov.core.model.network.ProbNetTest;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
@@ -53,7 +53,9 @@ public class PGMXReaderWriterTest {
 		writer = new PGMXWriter_0_2();
 		reader = new PGMXReader_0_2();
     }
-	
+
+	//TODO fix this
+	/*
 	@Disabled("Temporarily disabled as it uses tests classes from openmarkov.core (ProbNetTest)")
 	@Test
 	public void readWriteNetwork() {
@@ -81,7 +83,10 @@ public class PGMXReaderWriterTest {
 		
 		// Compare both networks
 		ProbNetTest.compareNetworks(trivialNet, trivialNetRead);
-	}
+	}*/
+
+	//TODO fix this
+	/*
 	@Disabled("Ignored because a deprecated network")
 	@Test
 	public void readHPVNetwork() { 
@@ -99,7 +104,7 @@ public class PGMXReaderWriterTest {
 		} catch (WriterException e) {
 			fail("Writer exception: " + e.getLocalizedMessage());
 		}
-	}
+	}*/
 	
 	@Test
     public void iciPotentialsReadingTest() throws NodeNotFoundException {
@@ -121,7 +126,9 @@ public class PGMXReaderWriterTest {
         Assertions.assertEquals(1, readProbNet.getNode("H").getNumPotentials());
         Assertions.assertTrue(readProbNet.getNode("H").getPotentials().get(0) instanceof MaxPotential);
     }
-	
+
+	//TODO fix this
+	/*
 	@Disabled("Temporarily disabled as it uses tests classes from openmarkov.core (ProbNetTest)")
 	@Test
     public void iciPotentialsWritingTest() {
@@ -146,8 +153,10 @@ public class PGMXReaderWriterTest {
         
         // Compare both networks
         ProbNetTest.compareNetworks(probNet, readProbNet);        
-    }
-	
+    }*/
+
+	//TODO fix this
+	/*
 	@Disabled("Temporarily disabled as it uses tests classes from openmarkov.core (ProbNetTest)")
 	@Test
 	public void decisionAnalysisNetTest() {
@@ -173,7 +182,7 @@ public class PGMXReaderWriterTest {
 
 		// Compare both networks
 		ProbNetTest.compareNetworks(probNet, readProbNet);
-	}
+	}*/
 
 	private ProbNet createDecisionAnalysisNet() {
 		ProbNet probNet = new ProbNet(
