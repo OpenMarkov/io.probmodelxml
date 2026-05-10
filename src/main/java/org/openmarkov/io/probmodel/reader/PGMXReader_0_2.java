@@ -23,8 +23,8 @@ import org.openmarkov.core.io.ProbNetInfo;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
-import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.Properties;
+import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.core.model.network.constraint.OnlySelfLoopsWithEventAndChanceNodes;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
@@ -248,7 +248,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
     protected void getVariablesLinksAndPotentials( Element xMLProbNet, ProbNet probNet )
             throws PGMXParserException
     {
-        //CMI Proposed behaviour: if there is no variables exit silently and keep the network empty
+        // Proposed behaviour: if there is no variables exit silently and keep the network empty
         //getVariables( xMLProbNet, probNet );
         try {
             getVariables(xMLProbNet, probNet);
@@ -256,7 +256,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
             System.err.println(e.getMessage());
             return;
         }
-        //CMF
+        //
         getLinks( xMLProbNet, probNet );
         getPotentials( xMLProbNet, probNet );
     }
@@ -1376,12 +1376,12 @@ public class PGMXReader_0_2 implements ProbNetReader {
                 {
                     variables.add( variable );
                 }
-                //CMI 10/01/2020 -- self loop variables in event noces; 18/04/2020 --self loop in Event an Chance nodes allowed in DESNets
+                // 10/01/2020 -- self loop variables in event noces; 18/04/2020 --self loop in Event an Chance nodes allowed in DESNets
                 else{
                     if (probNet.hasConstraint(OnlySelfLoopsWithEventAndChanceNodes.class))
                         variables.add(variable);
                 }
-                //CMF
+                //
 
             }
         }
@@ -1455,7 +1455,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
                             : new TreeADDBranch( thresholds.get( 0 ), thresholds.get( 1 ), rootVariable,
                             reference, parentVariables );
                 }
-                //CMI - 18/04/2020 - added type event for be used in TreeWithEventsPotential
+                // - 18/04/2020 - added type event for be used in TreeWithEventsPotential
                 else if (rootVariable.getVariableType() == VariableType.EVENT){
                     List<State> states = new ArrayList<>();
                     states.add(new State("event"));
@@ -1464,7 +1464,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
                                     : new TreeADDBranch( states, rootVariable, reference, parentVariables );
                 }
 
-                //CMF
+                //
                 if ( xmlLabel != null )
                 {
                     branch.setLabel( xmlLabel.getText() );
@@ -1957,7 +1957,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
         }
     }
 
-    // CMI Function
+    //  Function
     protected Potential getFunctionPotential( Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
                                               List<Variable> variables )
     {
@@ -1967,7 +1967,7 @@ public class PGMXReader_0_2 implements ProbNetReader {
         return potential;
     }
 
-    // CMF
+    // 
 
     /**
      * @param xmlPotential

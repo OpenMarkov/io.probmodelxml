@@ -45,9 +45,9 @@ import java.util.List;
  * @author Manuel Arias
  * @version 1.0
  */
-//CMI 17/01/2023 FIXME remove; for evaluation jar
+// 17/01/2023 FIXME remove; for evaluation jar
 //@FormatType(name = "PGMXWriter0_2",  version = "0.2", extension = "pgmx", description = "OpenMarkov.0.2", role = "Writer")
-//CMF
+//
 public class PGMXWriter_0_2 implements ProbNetWriter {
 
 	// Attributes
@@ -1029,11 +1029,11 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
 	 */
 	protected void getDeltaPotential(Element potentialElement, Potential potential) {
 		DeltaPotential deltaPotential = (DeltaPotential) potential;
-		//CMI 14/01/2023 adapted to DESnets where variable type EVENT is added
+		// 14/01/2023 adapted to DESnets where variable type EVENT is added
 //			if (deltaPotential.getConditionedVariable().getVariableType() == VariableType.NUMERIC)
 			if ((deltaPotential.getConditionedVariable().getVariableType() == VariableType.NUMERIC)
 			|| (deltaPotential.getConditionedVariable().getVariableType() == VariableType.EVENT))
-		//CMF
+		//
 		{
 			Element numericValueElement = new Element(XMLTags.NUMERIC_VALUE.toString());
 			numericValueElement.setText(String.valueOf(deltaPotential.getNumericValue()));

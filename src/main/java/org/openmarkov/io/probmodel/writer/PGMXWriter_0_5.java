@@ -208,7 +208,7 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		} else if (potential instanceof AugmentedTablePotential) { // New from the previous version of the writer
 			getAugmentedTablePotential(potentialElement, ((AugmentedTablePotential) potential).getAugmentedTable());
 		}
-		//CMI encapsulated in 16/12/2019 - 15/04/2020 added IncrementPotential and Tree With Events Ptential
+		// encapsulated in 16/12/2019 - 15/04/2020 added IncrementPotential and Tree With Events Ptential
 		if (potential instanceof DistributionTablePotential){
 			getDistributionTablePotential(potential, potentialElement);
 		}
@@ -234,12 +234,12 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 			getPiecewiseExponentialPotential( probNet, potential, potentialElement);
 		}
 
-		//CMF
+		//
 
 	}
 
 
-	// CMI 16/12/2019 - 24/05/2022 DistributionTablePotential renamed from TimeToEventTablePotential - 14/08/2022 impossibleConfiguration removed
+	//  16/12/2019 - 24/05/2022 DistributionTablePotential renamed from TimeToEventTablePotential - 14/08/2022 impossibleConfiguration removed
 
 	/**
 	 * This method writes a DistributionTablePotential in the .pgmx
@@ -279,8 +279,8 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 //		}
 
 	}
-	//CMF
-	// CMI 09/2019
+	//
+	//  09/2019
 //	/**
 //	 * TODO Look at Evidence Case and add
 //	 * Write impossible configurations for Potentials implementing the ImpossibleConfiguration interface
@@ -305,9 +305,9 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 //		}
 //		potentialElement.addContent(icElements);
 //	}
-    //CMF
+    //
 
-  //CMI 15/12/2019
+  // 15/12/2019
 
 	/**
 	 * Writes the function values of a DistributionTablePotential
@@ -324,11 +324,11 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		potentialElement.addContent(functionValuesElement);
 	}
 
-	//CMF
+	//
 
 
 
-	//CMI 15/04/2020
+	// 15/04/2020
 
 
 	private void getTreeWithEventsPotential(ProbNet probNet, Potential potential, Element potentialElement) {
@@ -347,17 +347,17 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 
 	}
 
-	//CMF
-	//CMI 14/03/2023
+	//
+	// 14/03/2023
 	private void getTreeWithExcludedEventsPotential(ProbNet probNet, Potential potential, Element potentialElement) {
 		TreeWithExcludedEventsPotential treeWithExcludedEventsPotential = (TreeWithExcludedEventsPotential) potential;
 		List<Variable> events =treeWithExcludedEventsPotential.getEvents();
 		getTreeAddPotential(treeWithExcludedEventsPotential.getNoEventTree(), potentialElement, probNet);
 
 	}
-	//CMF
+	//
 
-	//CMI 18/03/2023
+	// 18/03/2023
 	private void getIndicatorPotential(ProbNet probNet, Potential potential, Element potentialElement) {
 		IndicatorPotential indicatorPotential = (IndicatorPotential) potential;
 		Element tteElement = new Element(XMLTags.TTE.toString());
@@ -368,9 +368,9 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		potentialElement.addContent(pOccurrenceElement);
 	}
 
-	//CMF
+	//
 
-	//CMI 25/10/2023
+	// 25/10/2023
 	private void getPiecewiseExponentialPotential(ProbNet probNet, Potential potential, Element potentialElement) {
 		PiecewiseExponentialPotential piecewiseExponentialPotential = (PiecewiseExponentialPotential) potential;
 		Element initValueFunctionElement = getFunctionElement( piecewiseExponentialPotential.getInitTimeFunction().getFunction());
@@ -385,9 +385,9 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		lifeTableProbElement.addContent(Arrays.toString(piecewiseExponentialPotential.getPiecewiseTable().values().toArray(new Double[0])).replaceAll("[\\[\\],]" , ""));
 		potentialElement.addContent(lifeTableProbElement);
 	}
-	// CMF
+	// 
 
-	//CMI 28/08/2023 writing Monte Carlo options for DES
+	// 28/08/2023 writing Monte Carlo options for DES
 	/**
 	 * Writes Inference Options in the PGMX
 	 *
@@ -441,7 +441,7 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 	}
 
 
-	//CMI 25/10/2020 - Method overridden to add property to events in DESNets
+	// 25/10/2020 - Method overridden to add property to events in DESNets
 
 
 	/**
@@ -461,7 +461,7 @@ public class PGMXWriter_0_5 extends PGMXWriter_0_2 implements ProbNetWriter {
 		}
 	}
 
-	//CMF
+	//
 
 	/**
 	 * Adds an UnivariateDistrPotential to the XML structure

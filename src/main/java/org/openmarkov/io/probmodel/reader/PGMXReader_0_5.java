@@ -12,6 +12,7 @@ import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.network.*;
+import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.*;
 import org.openmarkov.core.model.network.potential.plugin.PotentialManager;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
@@ -34,7 +35,7 @@ import java.util.stream.Collectors;
 public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
 
 
-    //CMI 24/10/2020 - Added Event queue behaviour property
+    // 24/10/2020 - Added Event queue behaviour property
     @Override
     protected void loadVariableAdvancedInformation( Element variableElement, ProbNet probNet, VariableType variableType,
                                                     NodeType nodeType, String variableName ) throws PGMXParserException{
@@ -62,7 +63,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
             }
         }
     }
-    //CMF
+    //
 
 
 
@@ -93,7 +94,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         // get type and role of potential
         String sXMLPotentialType = getStringXMLPotentialType(eXMLPotential);
         List<Variable> variables = getReferencedVariables(eXMLPotential, probNet);
-        //CMI Fixing Issue 383 16-08-2019
+        // Fixing Issue 383 16-08-2019
         if ( (sXMLPotentialType.equalsIgnoreCase("UnivariateDistr")) &&
             (eXMLPotential.getAttributeValue(XMLAttributes.DISTRIBUTION.toString()).equalsIgnoreCase("exact")))
         {
@@ -112,7 +113,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
 
             return tablePotential;
         }
-        //CMF End Fixing Issue 383 16-08-2019
+        // End Fixing Issue 383 16-08-2019
         if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(UniformPotential.class))) {
             potential = getUniformPotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TablePotential.class))) {
@@ -169,7 +170,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
             potential = getBinomialPotential(eXMLPotential, probNet, xmlRole, variables);     
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(ExactDistrPotential.class))) {
                 potential = getExactDistrPotential(eXMLPotential, probNet, xmlRole, variables);
-            //CMI Added 08/2019 - 15/04/2020 added IncrementPotential and TreeWithEventsPotential - 24/05/2022 TimeToEventTablePotential renamed to DistributionTablePotential; 28/08/2023 ExternalPotential added
+            // Added 08/2019 - 15/04/2020 added IncrementPotential and TreeWithEventsPotential - 24/05/2022 TimeToEventTablePotential renamed to DistributionTablePotential; 28/08/2023 ExternalPotential added
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(TransitionTablePotential.class))) {
             potential = getTransitionTablePotential(eXMLPotential, probNet, xmlRole, variables);
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(DistributionTablePotential.class))) {
@@ -190,7 +191,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
             //25/10/2023 - PiecewiseExponentialPotential
         } else if (sXMLPotentialType.equalsIgnoreCase(PotentialManager.getPotentialName(PiecewiseExponentialPotential.class))) {
             potential = getPiecewiseExponentialPotential(eXMLPotential, probNet, xmlRole, variables);
-            //CMF
+            //
         } else {
             throw new PGMXParserException("Potential type " + sXMLPotentialType + " not supported", eXMLPotential);
         }
@@ -289,7 +290,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
         return new AugmentedTable( finiteStatesVariables, xmlRole, functionValues);
     }
 
-    // CMI created in 03/2019.   Impossible configurations added in 08/09/2019. Distributions 15/09/2019. getDistributionTablePotential renamed from getTimeToEventTablePotential 24/05/2022
+    //  created in 03/2019.   Impossible configurations added in 08/09/2019. Distributions 15/09/2019. getDistributionTablePotential renamed from getTimeToEventTablePotential 24/05/2022
     // 14/08/2022 impossibleConfiguration removed
     // 28/08/2023 ExternalPotential added; MontecarloOptions added
 
@@ -374,13 +375,22 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
             //08/10/2020 -parametrization added
             String distributionParametrization = distribution.getAttributeValue(XMLAttributes.PARAMETRIZATION.toString());
 
+
             Element xmlRootTable = getXMLRootTable( xmlPotential );
+            Element xmlUncertain =  xmlPotential.getChild(XMLTags.UNCERTAIN_VALUES.toString());
 
             double[] table = parseDoubles( xmlRootTable.getTextNormalize() );
             DistributionTablePotential potential;
             try {
                 potential = new DistributionTablePotential(variables,xmlRole,distributionName, distributionParametrization);
                 potential.getTableWithEvents().setValues(table);
+                // 20/05/2024 Begin PSA
+                UncertainValue[] uncertainValues;
+                if (xmlUncertain != null) {
+                    uncertainValues = getUncertainValues(xmlUncertain);
+                    potential.getTableWithEvents().setUncertainValues(uncertainValues);
+                }
+                // End PSA
                 // 15/12/2019 added functionValues to tableWithEvents
                 if (potential.hasFunctionValues()){
                     addFunctionValues(xmlPotential, potential);
@@ -604,7 +614,7 @@ public class PGMXReader_0_5 extends PGMXReader_0_2 implements ProbNetReader {
             }
             return potential;
         }
-        //CMF
+        //
 }	
 	
 	

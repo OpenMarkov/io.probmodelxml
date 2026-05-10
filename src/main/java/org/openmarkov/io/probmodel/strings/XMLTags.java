@@ -55,7 +55,7 @@ public enum XMLTags implements Serializable {
     NUMERIC_VALUE("NumericValue"),
 	NUMERIC_VARIABLES("NumericVariables"),
 	OPEN_MARKOV_XML("OpenMarkov"),
-	//CMI - 24/10/2020 - Event queue behaviour in DESNets
+	// - 24/10/2020 - Event queue behaviour in DESNets
 	ALWAYS_APPEND("AlwaysAppend"),
 	//	18/03/2023 for Indicator
 	TTE("TTE"),
@@ -67,11 +67,11 @@ public enum XMLTags implements Serializable {
 	INPUT_DATA_FILE("InputDataFile"),
 	//26/04/2024; for piecewise exponential indicating if it is defined with rates or probabilities
 	RATES("Rates"),
-	//CMF
-	//CMI
+	//
+	//
 	//For Univariate
 	PARAMETERS("Parameters"),
-	//CMF
+	//
 	POLICIES("Policies"),
 	POLICY("Policy"),
 	POTENTIAL("Potential"),
@@ -102,9 +102,9 @@ public enum XMLTags implements Serializable {
 	TOP_VARIABLE("TopVariable"),
 	TRANSITION("Transition"),
 	UNCERTAIN_VALUES("UncertainValues"),
-	//CMI For AugmentedTable
+	// For AugmentedTable
 	UNCERT_PARAM("UncertParam"),
-	//CMF
+	//
 	UNICRITERION("Unicriterion"),
 	UNIT("Unit"),
 	UTILITY_VARIABLE("UtilityVariable"),
